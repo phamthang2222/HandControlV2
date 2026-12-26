@@ -7,6 +7,14 @@ import kotlin.math.roundToInt
 /** Names the phone in the log. */
 class DeviceName(val value: String)
 
+/** What the hand detection is busy with. */
+enum class DetectionStep(val text: String) {
+    WAITING("waiting for a camera frame"),
+    LOADING("loading the hand model"),
+    DETECTING("looking for hands"),
+    FAILED("waiting to try again after an error")
+}
+
 /**
  * Writes to the log how long every step takes between the camera and the screen, and which one holds
  * up the others. Phones differ a lot in that.
@@ -47,6 +55,9 @@ class TrackingReport @Inject constructor(
 
     private var period: Period? = null
     private var lastFrameMillis = 0L
+    private var step = DetectionStep.WAITING
+    private var stepSinceMillis = clock.nowMillis()
+    private var failure: Throwable? = null
     private var sceneMillis: Float? = null
     private var sceneScale = 1f
 
@@ -84,6 +95,20 @@ class TrackingReport @Inject constructor(
         if (hands == 1) current.detectionsWithOne++
     }
 
+    /** Tells what holds up the detection if none is ever done. */
+    @Synchronized
+    fun onDetectionStep(step: DetectionStep) {
+        this.step = step
+        stepSinceMillis = clock.nowMillis()
+    }
+
+    @Synchronized
+    fun onDetectionFailed(cause: Throwable) {
+        failure = cause
+        onDetectionStep(DetectionStep.FAILED)
+        onFailure("Hand detection failed", cause)
+    }
+
     /** @param distance how far the followed fingers had strayed, as a part of the picture's height */
     @Synchronized
     fun onCorrected(distance: Float) {
@@ -116,7 +141,10 @@ class TrackingReport @Inject constructor(
             add("2 follow: ${period.follow.average.short()} ms, max ${period.follow.max.short()} ms")
         }
         val detections = period.model.count
-        add(
+        if (detections == 0) {
+            val stepSeconds = (clock.nowMillis() - stepSinceMillis) / 1000f
+            add("3 detect: none finished, ${step.text} for ${stepSeconds.short()} s" + failure?.let { ", last error: $it" }.orEmpty())
+        } else add(
             "3 detect: ${(detections / seconds).short()} times/s, model ${period.model.average.short()} ms, " +
                 "max ${period.model.max.short()} ms, image ${period.convert.average.short()} ms, " +
                 "result ${period.resultAge.average.short()} ms old"
@@ -142,7 +170,16 @@ class TrackingReport @Inject constructor(
         val problems = buildList {
             if (cameraRate < SLOW_CAMERA) add("the camera is slow, maybe because it is dark")
             if (period.follow.average > SLOW_FOLLOW) add("following the fingers is slow")
-            if (period.model.count == 0) add("no detection has finished")
+            if (period.model.count == 0) {
+                add(
+                    when (step) {
+                        DetectionStep.LOADING -> "the hand model is still loading"
+                        DetectionStep.DETECTING -> "looking for hands takes very long"
+                        DetectionStep.FAILED -> "the hand detection fails"
+                        DetectionStep.WAITING -> "no detection has finished"
+                    }
+                )
+            }
             if (period.model.average > SLOW_MODEL) add("the hand model is slow")
             if (period.detectionsWithOne > period.detectionsWithBoth && period.follow.count > 0) {
                 add("only one hand is found")

@@ -1,6 +1,7 @@
 package com.phamthang.base.core.di
 
 import android.os.Build
+import android.os.Process
 import android.util.Log
 import com.phamthang.base.BuildConfig
 import com.phamthang.base.domain.hand.BackgroundThread
@@ -36,7 +37,7 @@ object AppModule {
     @Singleton
     fun provideDeviceName(): DeviceName = DeviceName(
         "${Build.MANUFACTURER} ${Build.MODEL}, chip ${Build.HARDWARE}, " +
-            "${Runtime.getRuntime().availableProcessors()} cores, Android ${Build.VERSION.RELEASE}"
+            "${Runtime.getRuntime().availableProcessors()} cores, ${if (Process.is64Bit()) 64 else 32}-bit, Android ${Build.VERSION.RELEASE}"
     )
 
     @Provides

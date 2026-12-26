@@ -29,16 +29,24 @@ class MediaPipeHandDetector @Inject constructor(
     private var bitmap: Bitmap? = null
     private var lastTimeMillis = 0L
 
+    override fun load(search: HandSearch): Result<Unit> = runCatching {
+        when (search) {
+            HandSearch.GESTURES -> {
+                loadSingle()
+                loadPair()
+            }
+            HandSearch.FINGERTIPS -> loadFingertips()
+        }
+    }
+
     override fun detect(
         image: UprightImage,
         timeMillis: Long,
         search: HandSearch
     ): Result<List<HandObservation>> = runCatching {
         val landmarker = when (search) {
-            HandSearch.GESTURES -> gestureLandmarker(timeMillis)
-            HandSearch.FINGERTIPS -> fingertipLandmarker
-                ?: createLandmarker(LITE_MODEL_PATH, hands = 2, minFollowConfidence = LITE_MIN_FOLLOW_CONFIDENCE)
-                    .also { fingertipLandmarker = it }
+            HandSearch.GESTURES -> if (secondHand.isDue(timeMillis)) loadPair() else loadSingle()
+            HandSearch.FINGERTIPS -> loadFingertips()
         }
         val bitmap = bitmap?.takeIf { it.width == image.width && it.height == image.height }
             ?: createBitmap(image.width, image.height).also { bitmap = it }
@@ -49,14 +57,14 @@ class MediaPipeHandDetector @Inject constructor(
             .also { secondHand.onResult(it.size, timeMillis) }
     }
 
-    private fun gestureLandmarker(timeMillis: Long): HandLandmarker {
-        // Both are loaded at once: loading one later would stall just when the first hand comes up.
-        val pair = pairLandmarker
-            ?: createLandmarker(MODEL_PATH, hands = 2, MIN_CONFIDENCE).also { pairLandmarker = it }
-        val single = singleLandmarker
-            ?: createLandmarker(MODEL_PATH, hands = 1, MIN_CONFIDENCE).also { singleLandmarker = it }
-        return if (secondHand.isDue(timeMillis)) pair else single
-    }
+    private fun loadSingle(): HandLandmarker = singleLandmarker
+        ?: createLandmarker(MODEL_PATH, hands = 1, MIN_CONFIDENCE).also { singleLandmarker = it }
+
+    private fun loadPair(): HandLandmarker = pairLandmarker
+        ?: createLandmarker(MODEL_PATH, hands = 2, MIN_CONFIDENCE).also { pairLandmarker = it }
+
+    private fun loadFingertips(): HandLandmarker = fingertipLandmarker
+        ?: createLandmarker(LITE_MODEL_PATH, hands = 2, LITE_MIN_FOLLOW_CONFIDENCE).also { fingertipLandmarker = it }
 
     override fun close() {
         singleLandmarker?.close()

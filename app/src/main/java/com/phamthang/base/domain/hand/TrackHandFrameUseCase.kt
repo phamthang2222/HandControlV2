@@ -13,10 +13,10 @@ import kotlinx.coroutines.flow.asStateFlow
 class TrackHandFrameUseCase @Inject constructor(
     private val detection: BackgroundHandDetection,
     private val follower: HandFrameFollower,
-    private val clock: MonotonicClock,
-    private val logger: DiagnosticLogger,
-    val report: TrackingReport
+    private val clock: MonotonicClock
 ) {
+    val report: TrackingReport get() = detection.report
+
     /** @property hands null if the detection failed */
     private class Found(val hands: List<HandObservation>?, val frameNumber: Long)
 
@@ -28,11 +28,14 @@ class TrackHandFrameUseCase @Inject constructor(
     /** Null while there are fewer than two hands. */
     val handFrame: StateFlow<HandFrame?> = _handFrame.asStateFlow()
 
+    /** Loads the hand model ahead of the first frame. */
+    fun prepare() = detection.prepare(HandSearch.FINGERTIPS)
+
     /** Takes about as long as copying the frame. */
     fun onFrame(frame: CameraFrame, viewAspect: Float) {
         // The camera library hides exceptions from here, so nobody would know about them.
         runCatching { follow(frame, viewAspect) }.onFailure {
-            logger.error(TAG, "Cannot follow fingers in ${frame.width}x${frame.height} turned ${frame.rotation}", it)
+            report.onFailure("Cannot follow fingers in ${frame.width}x${frame.height} turned ${frame.rotation}", it)
             follower.reset()
             _handFrame.value = null
         }
@@ -62,8 +65,4 @@ class TrackHandFrameUseCase @Inject constructor(
     }
 
     fun close() = detection.close()
-
-    private companion object {
-        const val TAG = "TrackHandFrameUseCase"
-    }
 }

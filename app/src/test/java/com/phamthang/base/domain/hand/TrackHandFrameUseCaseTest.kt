@@ -7,18 +7,19 @@ import io.mockk.runs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TrackHandFrameUseCaseTest {
 
-    private val detector = mockk<HandDetector>()
+    private val detector = mockk<HandDetector> { every { load(any()) } returns Result.success(Unit) }
     private var nowMillis = 1_000L
     private val clock = MonotonicClock { nowMillis * 1_000_000 }
     private val logger = FakeLogger()
     private val report = TrackingReport(clock, logger, DeviceName("test"))
     private val thread = FakeThread(isManual = true)
     private val useCase = TrackHandFrameUseCase(
-        BackgroundHandDetection(detector, thread, clock, logger, report), HandFrameFollower(), clock, logger, report
+        BackgroundHandDetection(detector, thread, clock, report), HandFrameFollower(), clock
     )
 
     private fun onFrame(movedX: Float = 0f) {
@@ -52,6 +53,19 @@ class TrackHandFrameUseCaseTest {
         thread.runNext()
         onFrame()
         assertNull(useCase.handFrame.value)
+    }
+
+    @Test
+    fun `the log tells of the detections as well as of the camera`() {
+        every { detector.detect(any(), any(), any()) } returns Result.success(listOf(handAt(0.2f), handAt(0.7f)))
+        repeat(62) {
+            onFrame()
+            thread.runNext()
+        }
+        val summary = logger.infos.toString()
+        assertTrue(summary, "1 camera: 30.3 fps" in summary)
+        assertTrue(summary, "3 detect: 30.3 times/s" in summary)
+        assertTrue(summary, "4 hands: both in 61, one in 0 of 61 detections, shown 98% of the time" in summary)
     }
 
     @Test

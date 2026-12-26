@@ -92,7 +92,7 @@ com.phamthang.base
 - Keep camera capture and Filament 3D rendering isolated inside `engine/camera/` and `engine/render/`.
 - Keep high-frequency frame/pose streams (e.g., `TrackHandsUseCase.hands: StateFlow<List<HandPose?>>`) separate from low-frequency `UiState` so UI updates are never spammed by per-frame emissions.
 - Never do slow work in the camera's frame callback: frames that wait there make the hands trail behind. Detection runs in `BackgroundHandDetection`, and `HandFrameFollower` moves the fingertips on with every frame in between.
-- `TrackingReport` logs the speed of every step under the tag `HandPerf` in debug builds. Add new steps to it.
+- `TrackingReport` logs the speed of every step, and every failure of the hand detection, under the tag `HandPerf` in debug builds. It is not scoped, so take it from `BackgroundHandDetection.report` instead of injecting another one.
 - Always release GL/Filament and native detector resources (e.g., `stage.destroy()`, `handTracking.close()`) in `onDestroy()`.
 
 ---

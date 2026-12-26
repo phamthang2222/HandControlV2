@@ -31,6 +31,7 @@ class CameraVM @Inject constructor(
     val hands: StateFlow<List<HandPose?>> = handTracking.hands
 
     init {
+        handTracking.prepare()
         val asked = savedState.get<String>(KEY_EFFECT)?.let(Effect::valueOf)
         if (asked != null) {
             onEffectClick(asked)

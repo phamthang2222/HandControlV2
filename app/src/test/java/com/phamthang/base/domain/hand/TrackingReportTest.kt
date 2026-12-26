@@ -54,6 +54,28 @@ class TrackingReportTest {
         )
     }
 
+    private fun runWithoutDetection(): List<String> {
+        logger.infos.clear()
+        repeat(51) {
+            report.onCameraFrame(frame)
+            nowMillis += 40
+        }
+        return logger.infos
+    }
+
+    @Test
+    fun `tells what holds up the first detection`() {
+        report.onDetectionStep(DetectionStep.LOADING)
+        val loading = runWithoutDetection()
+        assertTrue("$loading", "3 detect: none finished, loading the hand model for 2.0 s" in loading)
+        assertEquals("=> the hand model is still loading", loading.last())
+
+        report.onDetectionFailed(IllegalStateException("no memory"))
+        val failed = runWithoutDetection()
+        assertTrue("$failed", failed.any { it.endsWith("last error: java.lang.IllegalStateException: no memory") })
+        assertEquals("=> the hand detection fails", failed.last())
+    }
+
     @Test
     fun `leaves out the steps that a screen does not have`() {
         repeat(60) {

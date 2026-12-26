@@ -37,6 +37,10 @@ class SceneCameraVM @Inject constructor(
     /** Where the drawing adds its share to the log. */
     val report: TrackingReport get() = handTracking.report
 
+    init {
+        handTracking.prepare()
+    }
+
     override fun updateCapture(change: (CaptureState) -> CaptureState) =
         _uiState.update { it.copy(capture = change(it.capture)) }
 

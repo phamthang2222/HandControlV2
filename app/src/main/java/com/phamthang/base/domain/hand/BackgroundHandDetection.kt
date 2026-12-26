@@ -16,8 +16,8 @@ class BackgroundHandDetection @Inject constructor(
     private val detector: HandDetector,
     private val thread: BackgroundThread,
     private val clock: MonotonicClock,
-    private val logger: DiagnosticLogger,
-    private val report: TrackingReport
+    /** The steps before and after have to add to this very report, or the log shows only a part of them. */
+    val report: TrackingReport
 ) {
     private val converter = FrameConverter(MAX_IMAGE_SIDE)
     private val isBusy = AtomicBoolean()
@@ -28,7 +28,15 @@ class BackgroundHandDetection @Inject constructor(
 
     @Volatile
     private var retryAtMillis: Long? = null
+
+    @Volatile
     private var isLoaded = false
+
+    /** Loads the model ahead of the first frame, while the camera is still opening. */
+    fun prepare(search: HandSearch) {
+        if (!isBusy.compareAndSet(false, true)) return
+        runInBackground { load(search).onFailure(::recover) }
+    }
 
     /**
      * Takes the frame if there is time for it, and otherwise ignores it.
@@ -46,44 +54,46 @@ class BackgroundHandDetection @Inject constructor(
         if (buffer.size != frame.data.size) buffer = ByteArray(frame.data.size)
         frame.data.copyInto(buffer)
         val copy = CameraFrame(buffer, frame.width, frame.height, frame.rotation, frame.isMirrored)
-        val isAccepted = runUnlessClosed {
-            try {
-                onResult(detect(copy, timeMillis, search))
-            } finally {
-                isBusy.set(false)
-            }
+        runInBackground {
+            val result = load(search).mapCatching { detect(copy, timeMillis, search) }.onFailure(::recover)
+            onResult(result)
         }
-        if (!isAccepted) isBusy.set(false)
     }
 
-    private fun detect(frame: CameraFrame, timeMillis: Long, search: HandSearch): Result<DetectedHands> =
-        runCatching {
-            val startedAt = clock.nowNanos()
-            val image = converter.convert(frame)
-            val convertedAt = clock.nowNanos()
-            val hands = detector.detect(image, timeMillis, search).getOrThrow()
-            val detectedAt = clock.nowNanos()
-            if (isLoaded) {
-                report.onDetected(
-                    convertNanos = convertedAt - startedAt,
-                    modelNanos = detectedAt - convertedAt,
-                    ageMillis = clock.nowMillis() - timeMillis,
-                    hands = hands.size
-                )
-            } else {
-                // The first time includes loading the model, which would spoil the average.
-                isLoaded = true
-                report.note("hand model ready after ${(detectedAt - convertedAt) / 1_000_000} ms")
-            }
-            retryAtMillis = null
-            DetectedHands(hands, image.width / image.height.toFloat())
-        }.onFailure {
-            logger.error(TAG, "Hand detection failed for ${frame.width}x${frame.height} turned ${frame.rotation}", it)
-            // It starts afresh with the next frame after the wait.
-            detector.close()
-            isLoaded = false
-            retryAtMillis = clock.nowMillis() + MILLIS_TO_RETRY
+    private fun load(search: HandSearch): Result<Unit> {
+        if (isLoaded) return Result.success(Unit)
+        report.onDetectionStep(DetectionStep.LOADING)
+        val startedAt = clock.nowMillis()
+        return detector.load(search).onSuccess {
+            isLoaded = true
+            report.note("hand model loaded in ${clock.nowMillis() - startedAt} ms")
+            report.onDetectionStep(DetectionStep.WAITING)
         }
+    }
+
+    private fun detect(frame: CameraFrame, timeMillis: Long, search: HandSearch): DetectedHands {
+        report.onDetectionStep(DetectionStep.DETECTING)
+        val startedAt = clock.nowNanos()
+        val image = converter.convert(frame)
+        val convertedAt = clock.nowNanos()
+        val hands = detector.detect(image, timeMillis, search).getOrThrow()
+        report.onDetected(
+            convertNanos = convertedAt - startedAt,
+            modelNanos = clock.nowNanos() - convertedAt,
+            ageMillis = clock.nowMillis() - timeMillis,
+            hands = hands.size
+        )
+        report.onDetectionStep(DetectionStep.WAITING)
+        return DetectedHands(hands, image.width / image.height.toFloat())
+    }
+
+    /** Starts afresh with the next frame after a wait. */
+    private fun recover(cause: Throwable) {
+        report.onDetectionFailed(cause)
+        isLoaded = false
+        retryAtMillis = clock.nowMillis() + MILLIS_TO_RETRY
+        runCatching(detector::close).onFailure { report.onFailure("Cannot close the hand model", it) }
+    }
 
     /** Returns without waiting for a detection that is still running. */
     fun close() {
@@ -95,13 +105,22 @@ class BackgroundHandDetection @Inject constructor(
         }
     }
 
+    /** Call it after setting [isBusy]. */
+    private fun runInBackground(task: () -> Unit) {
+        val isAccepted = runUnlessClosed {
+            // Nobody else would catch it here, and the app would crash.
+            runCatching(task).onFailure { report.onFailure("Cannot use the detected hands", it) }
+            isBusy.set(false)
+        }
+        if (!isAccepted) isBusy.set(false)
+    }
+
     private fun runUnlessClosed(task: () -> Unit): Boolean = synchronized(this) {
         if (!isClosed) thread.run(task)
         !isClosed
     }
 
     private companion object {
-        const val TAG = "HandDetection"
         const val MAX_IMAGE_SIDE = 512
         const val MILLIS_TO_RETRY = 2_000L
     }

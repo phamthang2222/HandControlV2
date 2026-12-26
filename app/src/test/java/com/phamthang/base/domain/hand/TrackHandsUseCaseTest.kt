@@ -10,13 +10,13 @@ import org.junit.Test
 
 class TrackHandsUseCaseTest {
 
-    private val detector = mockk<HandDetector>()
+    private val detector = mockk<HandDetector> { every { load(any()) } returns Result.success(Unit) }
     private val tracker = mockk<HandsTracker>()
     private val clock = MonotonicClock { 1_234_000_000 }
     private val logger = FakeLogger()
     private val report = TrackingReport(clock, logger, DeviceName("test"))
     private val useCase = TrackHandsUseCase(
-        BackgroundHandDetection(detector, FakeThread(), clock, logger, report), tracker, clock, report
+        BackgroundHandDetection(detector, FakeThread(), clock, report), tracker, clock
     )
 
     private val frame = CameraFrame(ByteArray(4 * 4 * 3 / 2), width = 4, height = 4, rotation = 0, isMirrored = false)
