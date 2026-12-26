@@ -12,7 +12,12 @@ import java.nio.FloatBuffer
  * It cycles through a few textures, because the video encoder may still be reading the previous
  * copy while the next one is drawn. Leaves its own program, framebuffer and viewport bound.
  */
-internal class TextureCopy(private val width: Int, private val height: Int) {
+internal class TextureCopy(
+    private val width: Int,
+    private val height: Int,
+    /** Adds smaller versions, for blurred reads. Both sides must be powers of two. */
+    private val hasMipmaps: Boolean = false
+) {
 
     private val textures = IntArray(COPIES) { newTexture(GLES20.GL_TEXTURE_2D) }
     private val framebuffers = IntArray(COPIES).also { GLES20.glGenFramebuffers(COPIES, it, 0) }
@@ -29,6 +34,11 @@ internal class TextureCopy(private val width: Int, private val height: Int) {
     init {
         for (index in 0 until COPIES) {
             GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textures[index])
+            if (hasMipmaps) {
+                GLES20.glTexParameteri(
+                    GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR_MIPMAP_LINEAR
+                )
+            }
             GLES20.glTexImage2D(
                 GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, width, height, 0,
                 GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, null
@@ -57,6 +67,10 @@ internal class TextureCopy(private val width: Int, private val height: Int) {
         GLES20.glVertexAttribPointer(positionAttribute, 2, GLES20.GL_FLOAT, false, 0, quad)
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, QUAD.size / 2)
         GLES20.glDisableVertexAttribArray(positionAttribute)
+        if (hasMipmaps) {
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textures[index])
+            GLES20.glGenerateMipmap(GLES20.GL_TEXTURE_2D)
+        }
         // Makes the copy visible to the encoder's GL context.
         GLES20.glFlush()
         return textures[index]
@@ -104,7 +118,7 @@ internal fun newTexture(target: Int): Int {
     return id
 }
 
-private fun linkProgram(vertexSource: String, fragmentSource: String): Int {
+internal fun linkProgram(vertexSource: String, fragmentSource: String): Int {
     val vertex = compileShader(GLES20.GL_VERTEX_SHADER, vertexSource)
     val fragment = compileShader(GLES20.GL_FRAGMENT_SHADER, fragmentSource)
     val program = GLES20.glCreateProgram()

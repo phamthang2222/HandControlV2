@@ -44,20 +44,23 @@ com.phamthang.base
 │   ├── effect/         # EffectRepositoryImpl
 │   ├── hand/           # MediaPipeHandDetector, SecondHandSearch
 │   ├── local/          # AppPreferencesImpl
-│   ├── placeholder/    # Stand-ins for templates, characters and sounds until there is real data
+│   ├── placeholder/    # Stand-ins for characters and sounds until there is real data
+│   ├── template/       # TemplateRepositoryImpl: names and pictures of the Hand Tracking and Reverse Effects scenes
 │   └── video/          # VideoStoreImpl
 ├── engine/             # Real-time camera & Filament 3D rendering engines
 │   ├── camera/         # CameraController, CameraViewController, ReopenPolicy
 │   └── render/         # FilamentStage, EffectLayer, EffectOverlayFilter, GlbMaterials, meshes/loaders
+│       ├── scene/      # Hand Tracking and Reverse Effects: Scene, SceneLayer, SceneFilter. Shaders are in assets/scenes
 │       └── effect/     # EffectDirector, PoseGlide, EffectModel, Curve, Joint, design, effect definitions
 └── presentation/       # Activities, Fragments, Adapters, UiStates, ViewModels
     ├── default_ui/     # splash, language, no_internet, permission, setting, tutorial, welcome_back
     ├── home/           # HomeActivity, HomeVM, HomeUiState, home/, collection/, settings/
     ├── feature/        # Shared by the list screens: FeatureAdapter, ListUiState
     ├── effect/         # Effect Control: EffectListActivity, names and pictures of the effects
-    ├── template/       # Hand Tracking and Reverse Effects: list and preview (placeholder data)
+    ├── template/       # Hand Tracking and Reverse Effects: list and preview
     ├── character/      # Finger Character: list and AddCharacterActivity (placeholder data)
     ├── camera/         # CaptureActivity/CaptureVM (shared), CameraActivity (Effect Control),
+    │                   # SceneCameraActivity (Hand Tracking, Reverse Effects),
     │                   # PlainCameraActivity (features without effects yet), CaptureResultActivity
     └── player/         # PlayerActivity: photo and video viewer
 ```

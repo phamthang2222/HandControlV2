@@ -9,6 +9,7 @@ import javax.inject.Inject
 class TrackHandsUseCase @Inject constructor(
     private val detector: HandDetector,
     private val tracker: HandsTracker,
+    private val frameTracker: HandFrameTracker,
     private val clock: MonotonicClock,
     private val logger: DiagnosticLogger
 ) {
@@ -22,6 +23,11 @@ class TrackHandsUseCase @Inject constructor(
     /** Each hand keeps its place in the list, which is null while that hand makes no known gesture. */
     val hands: StateFlow<List<HandPose?>> = _hands.asStateFlow()
 
+    private val _handFrame = MutableStateFlow<HandFrame?>(null)
+
+    /** The frame between both hands, whatever gesture they make. */
+    val handFrame: StateFlow<HandFrame?> = _handFrame.asStateFlow()
+
     /** Blocks until the frame is processed. The camera drops the frames that arrive meanwhile. */
     @Synchronized
     fun onFrame(frame: CameraFrame, viewAspect: Float) {
@@ -32,6 +38,8 @@ class TrackHandsUseCase @Inject constructor(
         runCatching { track(frame, viewAspect, time) }.onFailure {
             logger.error(TAG, "Hand detection failed for ${frame.width}x${frame.height} turned ${frame.rotation}", it)
             _hands.value = emptyList()
+            frameTracker.reset()
+            _handFrame.value = null
             // It starts afresh with the next frame after the wait.
             detector.close()
             retryAtMillis = clock.nowMillis() + MILLIS_TO_RETRY
@@ -44,7 +52,9 @@ class TrackHandsUseCase @Inject constructor(
         val observations = detector.detect(image, time).getOrThrow()
         stats.add(frame, observations.isNotEmpty(), time, convertedAt, clock.nowMillis())
             ?.let { logger.info(TAG, it) }
-        _hands.value = tracker.update(observations, image.width / image.height.toFloat(), viewAspect, time)
+        val imageAspect = image.width / image.height.toFloat()
+        _hands.value = tracker.update(observations, imageAspect, viewAspect, time)
+        _handFrame.value = frameTracker.update(observations, imageAspect, viewAspect, time)
     }
 
     @Synchronized

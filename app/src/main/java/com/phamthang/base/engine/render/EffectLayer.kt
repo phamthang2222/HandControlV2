@@ -51,7 +51,7 @@ class EffectLayer(private val producer: EffectProducer) {
 
     val isReady: Boolean get() = frontTexture != 0
 
-    fun create(width: Int, height: Int) = preservingState {
+    fun create(width: Int, height: Int) = preservingGlState {
         externalTexture = newTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES)
         copy = TextureCopy(width, height)
 
@@ -73,10 +73,10 @@ class EffectLayer(private val producer: EffectProducer) {
         val source = surfaceTexture ?: return
         val frames = pendingFrames.getAndSet(0)
         if (frames > 0) {
-            preservingState {
+            preservingGlState {
                 // Buffers come out in order, so older ones have to be passed over to reach the
                 // newest. This also binds the external texture to the active texture unit, which
-                // is where CameraView has bound the camera image: preservingState puts it back.
+                // is where CameraView has bound the camera image: preservingGlState puts it back.
                 repeat(frames) { source.updateTexImage() }
                 source.getTransformMatrix(transform)
                 copy?.let { frontTexture = it.draw(externalTexture, transform) }
@@ -107,29 +107,4 @@ class EffectLayer(private val producer: EffectProducer) {
             oldTexture.release()
         }
     }
-
-    /** Runs [block] on texture unit 0 and then restores what CameraView had set up for drawing. */
-    private inline fun preservingState(block: () -> Unit) {
-        val unit = getInteger(GLES20.GL_ACTIVE_TEXTURE)
-        GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
-        val external = getInteger(GLES11Ext.GL_TEXTURE_BINDING_EXTERNAL_OES)
-        val regular = getInteger(GLES20.GL_TEXTURE_BINDING_2D)
-        val program = getInteger(GLES20.GL_CURRENT_PROGRAM)
-        val framebuffer = getInteger(GLES20.GL_FRAMEBUFFER_BINDING)
-        val viewport = IntArray(4).also { GLES20.glGetIntegerv(GLES20.GL_VIEWPORT, it, 0) }
-        try {
-            block()
-        } finally {
-            GLES20.glViewport(viewport[0], viewport[1], viewport[2], viewport[3])
-            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, framebuffer)
-            GLES20.glUseProgram(program)
-            GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
-            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, regular)
-            GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, external)
-            GLES20.glActiveTexture(unit)
-        }
-    }
-
-    private fun getInteger(name: Int): Int =
-        IntArray(1).also { GLES20.glGetIntegerv(name, it, 0) }[0]
 }

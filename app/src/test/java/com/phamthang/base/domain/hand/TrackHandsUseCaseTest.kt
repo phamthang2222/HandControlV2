@@ -37,11 +37,11 @@ class TrackHandsUseCaseTest {
         isMirrored = false
     )
 
-    private fun useCase() = TrackHandsUseCase(detector, tracker, clock, logger)
+    private fun useCase() = TrackHandsUseCase(detector, tracker, HandFrameTracker(), clock, logger)
 
     @Test
     fun `onFrame detects with clock time, tracks poses, and emits updated hands`() = runTest {
-        val observations = listOf(mockk<HandObservation>())
+        val observations = listOf(HandObservation(List(HandPoint.COUNT) { Vec3(0.5f, 0.5f, 0f) }))
         val expectedPoses: List<HandPose?> = listOf(mockk<HandPose>(), null)
         val viewAspect = 0.75f
         every { detector.detect(any(), nowMillis) } returns Result.success(observations)
@@ -86,6 +86,22 @@ class TrackHandsUseCaseTest {
         useCase.onFrame(frame(), viewAspect = 0.5f)
         assertEquals(poses, useCase.hands.value)
         verify(exactly = 2) { detector.detect(any(), any()) }
+    }
+
+    @Test
+    fun `finds the frame between two hands and drops it when detection fails`() {
+        fun hand(x: Float) = HandObservation(List(HandPoint.COUNT) { Vec3(x, it * 0.02f, 0f) })
+        every { detector.detect(any(), any()) } returns Result.success(listOf(hand(0.2f), hand(0.8f)))
+        every { detector.close() } just runs
+        every { tracker.update(any(), any(), any(), any()) } returns emptyList()
+
+        val useCase = useCase()
+        useCase.onFrame(frame(), viewAspect = 1f)
+        assertEquals(0.8f, checkNotNull(useCase.handFrame.value).second.index.x, 1e-4f)
+
+        every { detector.detect(any(), any()) } returns Result.failure(IllegalStateException())
+        useCase.onFrame(frame(), viewAspect = 1f)
+        assertEquals(null, useCase.handFrame.value)
     }
 
     @Test

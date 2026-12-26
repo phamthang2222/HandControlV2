@@ -6,7 +6,7 @@ import com.phamthang.base.data.hand.MediaPipeHandDetector
 import com.phamthang.base.data.local.AppPreferencesImpl
 import com.phamthang.base.data.placeholder.PlaceholderCharacterRepository
 import com.phamthang.base.data.placeholder.PlaceholderSoundRepository
-import com.phamthang.base.data.placeholder.PlaceholderTemplateRepository
+import com.phamthang.base.data.template.TemplateRepositoryImpl
 import com.phamthang.base.data.video.VideoStoreImpl
 import com.phamthang.base.domain.character.CharacterRepository
 import com.phamthang.base.domain.collection.CollectionRepository
@@ -51,7 +51,7 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindTemplateRepository(
-        placeholderTemplateRepository: PlaceholderTemplateRepository
+        templateRepositoryImpl: TemplateRepositoryImpl
     ): TemplateRepository
 
     @Binds

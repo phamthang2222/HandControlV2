@@ -10,7 +10,7 @@ import com.phamthang.base.core.extension.collectLifecycleFlow
 import com.phamthang.base.core.extension.tap
 import com.phamthang.base.databinding.ActivityTemplatePreviewBinding
 import com.phamthang.base.domain.template.TemplateKind
-import com.phamthang.base.presentation.camera.PlainCameraActivity
+import com.phamthang.base.presentation.camera.SceneCameraActivity
 import dagger.hilt.android.AndroidEntryPoint
 
 /** Shows what an effect looks like before the camera opens. */
@@ -30,7 +30,7 @@ class TemplatePreviewActivity : BaseActivity<TemplatePreviewVM, ActivityTemplate
         binding.rvFilters.adapter = adapter
         binding.btnTry.tap {
             viewModel.uiState.value.chosen?.let { template ->
-                startActivity(PlainCameraActivity.newIntent(this, template.thumbnail))
+                startActivity(SceneCameraActivity.newIntent(this, template))
             }
         }
     }

@@ -13,9 +13,9 @@ import com.phamthang.base.engine.camera.CameraViewController
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
- * The camera of Hand Tracking, Reverse Effects and Finger Character.
+ * The camera of Finger Character.
  *
- * It records without an effect until those features have effects of their own.
+ * It records without an effect until that feature has effects of its own.
  */
 @AndroidEntryPoint
 class PlainCameraActivity : CaptureActivity<PlainCameraVM>() {

@@ -12,6 +12,7 @@ data class HandObservation(
 /** Indices of the hand points that the app uses. */
 object HandPoint {
     const val WRIST = 0
+    const val THUMB_TIP = 4
     const val INDEX_BASE = 5
     const val INDEX_TIP = 8
     const val MIDDLE_BASE = 9

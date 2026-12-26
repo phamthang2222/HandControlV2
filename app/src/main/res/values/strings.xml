@@ -91,6 +91,26 @@
     <!-- Home -->
     <string name="logo_hand" translatable="false">Hand</string>
     <string name="logo_magic" translatable="false">Magic</string>
+    <string name="template_galaxy">Galaxy</string>
+    <string name="template_meadow">Sunset meadow</string>
+    <string name="template_aurora">Northern lights</string>
+    <string name="template_ocean">Coral reef</string>
+    <string name="template_sakura">Cherry blossom</string>
+    <string name="template_neon_city">Neon city</string>
+    <string name="template_cloud_sea">Sea of clouds</string>
+    <string name="template_lanterns">Sky lanterns</string>
+    <string name="template_black_hole">Black hole</string>
+    <string name="template_crystal_cave">Crystal cave</string>
+    <string name="template_frost">Frozen glass</string>
+    <string name="template_rain">Rainy window</string>
+    <string name="template_ink">Ink painting</string>
+    <string name="template_kaleidoscope">Kaleidoscope</string>
+    <string name="template_stained_glass">Stained glass</string>
+    <string name="template_starry_oil">Starry oil</string>
+    <string name="template_mandala">Golden mandala</string>
+    <string name="template_petal_storm">Petal storm</string>
+    <string name="template_underwater">Underwater</string>
+    <string name="template_pearl_silk">Pearl silk</string>
     <string name="hand_tracking">Hand Tracking</string>
     <string name="hand_tracking_note">Effects inside your frame</string>
     <string name="explore_effects">Explore effects</string>
