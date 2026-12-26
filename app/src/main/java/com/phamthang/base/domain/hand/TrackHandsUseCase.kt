@@ -14,7 +14,8 @@ class TrackHandsUseCase @Inject constructor(
 ) {
     private val converter = FrameConverter(MAX_IMAGE_SIDE)
     private var isClosed = false
-    private var hasFailed = false
+    private val stats = TrackingStats()
+    private var retryAtMillis: Long? = null
 
     private val _hands = MutableStateFlow(emptyList<HandPose?>())
 
@@ -24,14 +25,25 @@ class TrackHandsUseCase @Inject constructor(
     /** Blocks until the frame is processed. The camera drops the frames that arrive meanwhile. */
     @Synchronized
     fun onFrame(frame: CameraFrame, viewAspect: Float) {
-        if (isClosed || hasFailed) return
         val time = clock.nowMillis()
-        val image = converter.convert(frame)
-        val observations = detector.detect(image, time).getOrElse {
-            logger.error(TAG, "Hand detection failed", it)
-            hasFailed = true
-            emptyList()
+        if (isClosed || retryAtMillis?.let { time < it } == true) return
+        retryAtMillis = null
+        // The camera library hides exceptions from here, so nobody would know about them.
+        runCatching { track(frame, viewAspect, time) }.onFailure {
+            logger.error(TAG, "Hand detection failed for ${frame.width}x${frame.height} turned ${frame.rotation}", it)
+            _hands.value = emptyList()
+            // It starts afresh with the next frame after the wait.
+            detector.close()
+            retryAtMillis = clock.nowMillis() + MILLIS_TO_RETRY
         }
+    }
+
+    private fun track(frame: CameraFrame, viewAspect: Float, time: Long) {
+        val image = converter.convert(frame)
+        val convertedAt = clock.nowMillis()
+        val observations = detector.detect(image, time).getOrThrow()
+        stats.add(frame, observations.isNotEmpty(), time, convertedAt, clock.nowMillis())
+            ?.let { logger.info(TAG, it) }
         _hands.value = tracker.update(observations, image.width / image.height.toFloat(), viewAspect, time)
     }
 
@@ -44,5 +56,6 @@ class TrackHandsUseCase @Inject constructor(
     private companion object {
         const val TAG = "TrackHandsUseCase"
         const val MAX_IMAGE_SIDE = 512
+        const val MILLIS_TO_RETRY = 2_000L
     }
 }

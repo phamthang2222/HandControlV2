@@ -1,6 +1,8 @@
 package com.phamthang.base.engine.camera
 
 import android.graphics.ImageFormat
+import android.os.SystemClock
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import com.otaliastudios.cameraview.CameraException
 import com.otaliastudios.cameraview.CameraListener
@@ -30,6 +32,8 @@ class CameraViewController(
     private val _events = MutableSharedFlow<CameraEvent>(extraBufferCapacity = EVENT_BUFFER)
     override val events: SharedFlow<CameraEvent> = _events.asSharedFlow()
 
+    private val reopenPolicy = ReopenPolicy()
+    private var owner: LifecycleOwner? = null
     private var photoOutput: File? = null
 
     private val listener = object : CameraListener() {
@@ -57,7 +61,15 @@ class CameraViewController(
         }
 
         override fun onCameraError(exception: CameraException) {
-            _events.tryEmit(CameraEvent.Failed(exception))
+            // CameraView has closed the camera by now, and would leave the preview black.
+            val delay = if (exception.isUnrecoverable) reopenPolicy.onFailure(SystemClock.uptimeMillis()) else null
+            if (delay == null) {
+                _events.tryEmit(CameraEvent.Failed(exception))
+                return
+            }
+            photoOutput = null
+            _events.tryEmit(CameraEvent.Reopening(exception))
+            cameraView.postDelayed(::reopen, delay)
         }
     }
 
@@ -75,11 +87,23 @@ class CameraViewController(
                 SizeSelectors.biggest()
             )
         )
+        // Photos are taken from the preview. The camera reserves memory for full ones all the same,
+        // so ask for small ones: cheap phones run short of it.
+        cameraView.setPictureSize(
+            SizeSelectors.and(SizeSelectors.minWidth(MIN_PICTURE_WIDTH), SizeSelectors.smallest())
+        )
+    }
+
+    /** If the screen is in the background, CameraView opens the camera when it comes back. */
+    private fun reopen() {
+        val state = owner?.lifecycle?.currentState ?: return
+        if (state.isAtLeast(Lifecycle.State.RESUMED) && !cameraView.isOpened) cameraView.open()
     }
 
     override fun start(owner: LifecycleOwner, withAudio: Boolean) {
         // CameraView refuses to open when audio is on and the microphone permission is missing.
         setAudio(withAudio)
+        this.owner = owner
         cameraView.setLifecycleOwner(owner)
     }
 
@@ -125,5 +149,6 @@ class CameraViewController(
     private companion object {
         const val EVENT_BUFFER = 8
         const val MAX_STREAM_WIDTH = 720
+        const val MIN_PICTURE_WIDTH = 480
     }
 }

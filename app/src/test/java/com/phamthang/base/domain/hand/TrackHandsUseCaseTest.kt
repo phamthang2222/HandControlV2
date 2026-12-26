@@ -17,9 +17,16 @@ class TrackHandsUseCaseTest {
     private val tracker = mockk<HandsTracker>()
     private var nowMillis = 1_234L
     private val clock = MonotonicClock { nowMillis }
+    private val loggedInfos = mutableListOf<String>()
     private val loggedErrors = mutableListOf<Triple<String, String, Throwable>>()
-    private val logger = DiagnosticLogger { tag, message, cause ->
-        loggedErrors += Triple(tag, message, cause)
+    private val logger = object : DiagnosticLogger {
+        override fun info(tag: String, message: String) {
+            loggedInfos += message
+        }
+
+        override fun error(tag: String, message: String, cause: Throwable) {
+            loggedErrors += Triple(tag, message, cause)
+        }
     }
 
     private fun frame() = CameraFrame(
@@ -58,29 +65,49 @@ class TrackHandsUseCaseTest {
     }
 
     @Test
-    fun `onFrame logs detector failure, tracks empty observations, and latches failure`() = runTest {
+    fun `starts the detector afresh some time after it failed`() {
         val cause = IllegalStateException("model error")
-        val fallbackPoses: List<HandPose?> = listOf(null, null)
-        val viewAspect = 0.5f
-        every { detector.detect(any(), nowMillis) } returns Result.failure(cause)
-        every { tracker.update(emptyList(), 1f, viewAspect, nowMillis) } returns fallbackPoses
+        val poses: List<HandPose?> = listOf(mockk<HandPose>(), null)
+        every { detector.detect(any(), any()) } returns Result.failure(cause)
+        every { detector.close() } just runs
+        every { tracker.update(any(), any(), any(), any()) } returns poses
 
         val useCase = useCase()
-        useCase.hands.test {
-            assertEquals(emptyList<HandPose?>(), awaitItem())
-
-            useCase.onFrame(frame(), viewAspect)
-            assertEquals(fallbackPoses, awaitItem())
-
-            nowMillis = 2_000L
-            useCase.onFrame(frame(), viewAspect)
-            expectNoEvents()
-        }
-
-        assertEquals(1, loggedErrors.size)
+        useCase.onFrame(frame(), viewAspect = 0.5f)
         assertSame(cause, loggedErrors.single().third)
-        verify(exactly = 1) { detector.detect(any(), any()) }
-        verify(exactly = 1) { tracker.update(emptyList(), 1f, viewAspect, 1_234L) }
+        verify(exactly = 1) { detector.close() }
+
+        every { detector.detect(any(), any()) } returns Result.success(emptyList())
+        nowMillis += 1_000L
+        useCase.onFrame(frame(), viewAspect = 0.5f)
+        assertEquals(emptyList<HandPose?>(), useCase.hands.value)
+
+        nowMillis += 1_000L
+        useCase.onFrame(frame(), viewAspect = 0.5f)
+        assertEquals(poses, useCase.hands.value)
+        verify(exactly = 2) { detector.detect(any(), any()) }
+    }
+
+    @Test
+    fun `reports a frame that it cannot read`() {
+        every { detector.close() } just runs
+        useCase().onFrame(CameraFrame(ByteArray(3), 4, 4, 0, false), viewAspect = 1f)
+        assertEquals(1, loggedErrors.size)
+    }
+
+    @Test
+    fun `sums up now and then how fast it is`() {
+        every { detector.detect(any(), any()) } answers {
+            nowMillis += 250
+            Result.success(emptyList())
+        }
+        every { tracker.update(any(), any(), any(), any()) } returns emptyList()
+        val useCase = useCase()
+        repeat(20) { useCase.onFrame(frame(), viewAspect = 1f) }
+        assertEquals(
+            listOf("4x4 turned 0, 4 frames/s, convert 0 ms, detect 250 ms, hand in 0 of 20 frames"),
+            loggedInfos
+        )
     }
 
     @Test

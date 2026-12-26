@@ -17,6 +17,7 @@ class HandTracker {
 
     private var pose: HandPose? = null
     private var lastSeenMillis: Long? = null
+    private var missedFrames = 0
     private var lastUpdateMillis = 0L
 
     /**
@@ -26,11 +27,13 @@ class HandTracker {
      */
     fun update(hand: HandObservation?, imageAspect: Float, viewAspect: Float, timeMillis: Long): HandPose? {
         if (hand == null) {
+            missedFrames++
             // Detection drops out for a frame or two now and then. Do not flicker with it.
             if (!isFollowing(timeMillis)) reset()
             return pose
         }
         lastSeenMillis = timeMillis
+        missedFrames = 0
         // Right, up and towards the viewer, all in units of the image height.
         val points = hand.points.map { Vec3(it.x * imageAspect, -it.y, -it.z * imageAspect) }
         val gesture = classifier.classify(points, timeMillis)
@@ -44,12 +47,17 @@ class HandTracker {
         return smooth(raw, seconds).also { pose = it }
     }
 
-    /** True until the hand has been gone for longer than a short dropout. */
+    /**
+     * True until the hand has been gone for longer than a short dropout.
+     *
+     * Slow phones take longer than [HOLD_MILLIS] for a single frame, so time alone does not tell.
+     */
     fun isFollowing(timeMillis: Long): Boolean =
-        lastSeenMillis?.let { timeMillis - it <= HOLD_MILLIS } ?: false
+        lastSeenMillis?.let { missedFrames < FRAMES_TO_LOSE || timeMillis - it <= HOLD_MILLIS } ?: false
 
     fun reset() {
         lastSeenMillis = null
+        missedFrames = 0
         classifier.reset()
         clearPose()
     }
@@ -145,7 +153,8 @@ class HandTracker {
         const val DIRECTION_BETA = 1.5f
 
         const val HOLD_MILLIS = 200L
-        const val MAX_STEP_MILLIS = 100L
+        const val FRAMES_TO_LOSE = 2
+        const val MAX_STEP_MILLIS = 500L
 
         val PALM_POINTS = listOf(HandPoint.WRIST) + HandPoint.FINGERS
     }

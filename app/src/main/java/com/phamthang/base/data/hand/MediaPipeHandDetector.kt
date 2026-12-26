@@ -28,11 +28,10 @@ class MediaPipeHandDetector @Inject constructor(
     private var lastTimeMillis = 0L
 
     override fun detect(image: UprightImage, timeMillis: Long): Result<List<HandObservation>> = runCatching {
-        val landmarker = if (search.isDue(timeMillis)) {
-            pairLandmarker ?: createLandmarker(hands = 2).also { pairLandmarker = it }
-        } else {
-            singleLandmarker ?: createLandmarker(hands = 1).also { singleLandmarker = it }
-        }
+        // Both are loaded at once: loading one later would stall just when the first hand comes up.
+        val pair = pairLandmarker ?: createLandmarker(hands = 2).also { pairLandmarker = it }
+        val single = singleLandmarker ?: createLandmarker(hands = 1).also { singleLandmarker = it }
+        val landmarker = if (search.isDue(timeMillis)) pair else single
         val bitmap = bitmap?.takeIf { it.width == image.width && it.height == image.height }
             ?: createBitmap(image.width, image.height).also { bitmap = it }
         bitmap.setPixels(image.pixels, 0, image.width, 0, 0, image.width, image.height)

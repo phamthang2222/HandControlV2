@@ -39,5 +39,8 @@ sealed interface CameraEvent {
     data class RecordingSaved(val file: File) : CameraEvent
     data class PhotoSaved(val file: File) : CameraEvent
 
+    /** The camera broke down and is about to be opened again. A running recording has ended. */
+    data class Reopening(val cause: Throwable) : CameraEvent
+
     data class Failed(val cause: Throwable) : CameraEvent
 }

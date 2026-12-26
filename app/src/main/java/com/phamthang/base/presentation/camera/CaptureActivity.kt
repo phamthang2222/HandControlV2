@@ -123,6 +123,11 @@ abstract class CaptureActivity<VM : CaptureVM> : BaseActivity<VM, ActivityCamera
             }
 
             is CameraEvent.PhotoSaved -> onCaptured(event.file)
+            is CameraEvent.Reopening -> {
+                Log.w(TAG, "Camera failure, opening it again", event.cause)
+                viewModel.onRecordingFinished()
+            }
+
             is CameraEvent.Failed -> {
                 viewModel.onRecordingFinished()
                 showFailure(event.cause)

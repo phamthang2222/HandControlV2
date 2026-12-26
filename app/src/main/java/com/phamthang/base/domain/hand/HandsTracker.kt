@@ -14,6 +14,11 @@ class HandsTracker @Inject constructor() {
     private class Slot {
         val tracker = HandTracker()
         var place: Place? = null
+        var seenMillis = 0L
+
+        /** How far its hand may have moved by now, in image heights. */
+        fun reach(timeMillis: Long): Float =
+            MAX_STEP * ((timeMillis - seenMillis) / STEP_MILLIS).coerceIn(1f, 2f)
     }
 
     /** Centre and length of a palm, in units of the image height. */
@@ -42,7 +47,10 @@ class HandsTracker @Inject constructor() {
         val assigned = assign(seen, places, timeMillis)
         return slots.map { slot ->
             val index = assigned[slot]
-            if (index != null) slot.place = places[index]
+            if (index != null) {
+                slot.place = places[index]
+                slot.seenMillis = timeMillis
+            }
             slot.tracker.update(index?.let(hands::get), imageAspect, viewAspect, timeMillis)
         }
     }
@@ -54,7 +62,7 @@ class HandsTracker @Inject constructor() {
             seen.mapNotNull { hand -> slot.place?.let { Match(slot, hand, it.distanceTo(places[hand])) } }
         }
         for (match in matches.sortedBy(Match::distance)) {
-            if (match.distance > MAX_STEP || match.slot in assigned || match.hand in assigned.values) continue
+            if (match.distance > match.slot.reach(timeMillis) || match.slot in assigned || match.hand in assigned.values) continue
             assigned[match.slot] = match.hand
         }
         for (hand in seen - assigned.values.toSet()) {
@@ -82,8 +90,9 @@ class HandsTracker @Inject constructor() {
     companion object {
         const val MAX_HANDS = 2
 
-        /** Further than a hand moves between two camera frames, in image heights. */
+        /** Further than a hand moves within [STEP_MILLIS], in image heights. */
         private const val MAX_STEP = 0.35f
+        private const val STEP_MILLIS = 200f
 
         /** In palm lengths. */
         private const val SAME_HAND = 0.35f

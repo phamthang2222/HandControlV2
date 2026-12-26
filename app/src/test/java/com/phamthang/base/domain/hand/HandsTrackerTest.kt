@@ -24,8 +24,11 @@ class HandsTrackerTest {
         return HandObservation(points)
     }
 
+    /** Milliseconds from one processed camera frame to the next. */
+    private var interval = 33L
+
     private fun feed(vararg hands: HandObservation): List<HandPose?> {
-        time += 33
+        time += interval
         return tracker.update(hands.toList(), IMAGE_ASPECT, IMAGE_ASPECT, time)
     }
 
@@ -90,6 +93,41 @@ class HandsTrackerTest {
         val poses = settle(hand(0.5f), hand(0.51f))
         assertNotNull(poses[0])
         assertNull(poses[1])
+    }
+
+    @Test
+    fun `shows the gesture on a phone that takes long for each frame`() {
+        for (slow in listOf(150L, 250L, 400L, 800L)) {
+            interval = slow
+            settle(hand(0.5f))
+            repeat(20) { assertNotNull("every $slow ms", feed(hand(0.5f))[0]) }
+            settle()
+        }
+    }
+
+    @Test
+    fun `does not flicker on a slow phone when one frame misses the hand`() {
+        interval = 250
+        settle(hand(0.5f))
+        repeat(10) { frame ->
+            val poses = if (frame % 3 == 0) feed() else feed(hand(0.5f))
+            assertEquals(HandGesture.OPEN_PALM, poses[0]?.gesture)
+        }
+    }
+
+    @Test
+    fun `lets go of a hand that left on a slow phone`() {
+        interval = 250
+        settle(hand(0.5f))
+        feed()
+        assertNull(feed()[0])
+    }
+
+    @Test
+    fun `follows a hand that moves far between the frames of a slow phone`() {
+        interval = 400
+        settle(hand(0.5f, y = 0.4f))
+        assertNotNull(feed(hand(0.5f, y = 0.9f))[0])
     }
 
     private companion object {

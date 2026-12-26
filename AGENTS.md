@@ -34,7 +34,7 @@ com.phamthang.base
 │   ├── character/      # FingerCharacter, CharacterSet, FingerSlot, CharacterRepository
 │   ├── collection/     # MediaKind, CollectionRepository (saved photos and videos)
 │   ├── effect/         # Effect, EffectRepository
-│   ├── hand/           # CameraFrame, UprightImage, FrameConverter, HandDetector, TrackHandsUseCase, HandsTracker, HandTracker, MonotonicClock, DiagnosticLogger, models/filters
+│   ├── hand/           # CameraFrame, UprightImage, FrameConverter, HandDetector, TrackHandsUseCase, HandsTracker, HandTracker, TrackingStats, MonotonicClock, DiagnosticLogger, models/filters
 │   ├── preferences/    # AppPreferences
 │   ├── sound/          # Sound, SoundRepository
 │   ├── template/       # Template, TemplateKind, TemplateRepository
@@ -47,9 +47,9 @@ com.phamthang.base
 │   ├── placeholder/    # Stand-ins for templates, characters and sounds until there is real data
 │   └── video/          # VideoStoreImpl
 ├── engine/             # Real-time camera & Filament 3D rendering engines
-│   ├── camera/         # CameraController, CameraViewController
+│   ├── camera/         # CameraController, CameraViewController, ReopenPolicy
 │   └── render/         # FilamentStage, EffectLayer, EffectOverlayFilter, GlbMaterials, meshes/loaders
-│       └── effect/     # EffectDirector, EffectModel, Curve, Joint, design, effect definitions
+│       └── effect/     # EffectDirector, PoseGlide, EffectModel, Curve, Joint, design, effect definitions
 └── presentation/       # Activities, Fragments, Adapters, UiStates, ViewModels
     ├── default_ui/     # splash, language, no_internet, permission, setting, tutorial, welcome_back
     ├── home/           # HomeActivity, HomeVM, HomeUiState, home/, collection/, settings/

@@ -10,8 +10,8 @@ class SecondHandSearchTest {
     private var time = 1_000L
 
     /** Returns in how many of the frames both hands were looked for. */
-    private fun run(frames: Int, handCount: Int): Int = (0 until frames).count {
-        time += 33
+    private fun run(frames: Int, handCount: Int, interval: Long = 33): Int = (0 until frames).count {
+        time += interval
         search.isDue(time).also { search.onResult(handCount, time) }
     }
 
@@ -24,6 +24,12 @@ class SecondHandSearchTest {
     fun `looks for a second hand only now and then`() {
         run(1, handCount = 1)
         assertTrue(run(100, handCount = 1) in 8..11)
+    }
+
+    @Test
+    fun `searches less often on a slow phone`() {
+        run(1, handCount = 1)
+        assertEquals(20, run(100, handCount = 1, interval = 250))
     }
 
     @Test

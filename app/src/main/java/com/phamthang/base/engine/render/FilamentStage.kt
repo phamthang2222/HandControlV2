@@ -17,6 +17,7 @@ import com.phamthang.base.domain.hand.HandPose
 import com.phamthang.base.domain.hand.HandsTracker
 import com.phamthang.base.engine.render.effect.EffectDirector
 import com.phamthang.base.engine.render.effect.LightBatch
+import com.phamthang.base.engine.render.effect.PoseGlide
 import com.phamthang.base.engine.render.effect.ViewSpace
 import com.phamthang.base.engine.render.effect.design
 import kotlin.math.tan
@@ -40,6 +41,8 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
     private val directors = List(HandsTracker.MAX_HANDS) {
         EffectDirector { effect -> effect.design.newForms(modelsOf(effect)::take) }
     }
+
+    private val glides = List(HandsTracker.MAX_HANDS) { PoseGlide() }
 
     private var swapChain: SwapChain? = null
     private var isDestroyed = false
@@ -102,7 +105,7 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
         lights.clear()
         val time = (now - startNanos) / NANOS_PER_SECOND
         directors.forEachIndexed { index, director ->
-            director.update(time, step, hands.getOrNull(index), effect, space, lights)
+            director.update(time, step, glides[index].update(hands.getOrNull(index), step), effect, space, lights)
         }
         if (renderer.beginFrame(target, now)) {
             lightMesh.show(lights)
