@@ -101,10 +101,39 @@
     <color name="gray1_in_app">#696969</color>
     <color name="gray2_in_app">#847B6A</color>
     <color name="gray3_in_app">#C7C7CC</color>
-    <color name="bg_activity">#F5F5F5</color>
+    <color name="bg_activity">#141414</color>
     <color name="test">#B2FAA21F</color>
     <color name="text_nav_unselected">#D1D5DB</color>
     <color name="orange_in_app">#F56600</color>
 
-
+    <!-- HandMagic design -->
+    <color name="color_CD63FB">#CD63FB</color>
+    <color name="color_9404D3">#9404D3</color>
+    <color name="color_80E44CFF">#80E44CFF</color>
+    <color name="color_C7F0BF71">#C7F0BF71</color>
+    <color name="color_141414">#141414</color>
+    <color name="color_292929">#292929</color>
+    <color name="color_3D3D3D">#3D3D3D</color>
+    <color name="color_444444">#444444</color>
+    <color name="color_575757">#575757</color>
+    <color name="color_767676">#767676</color>
+    <color name="color_A5A5A5">#A5A5A5</color>
+    <color name="color_D6D6D6">#D6D6D6</color>
+    <color name="color_E8E8E8">#E8E8E8</color>
+    <color name="color_FFE9C3">#FFE9C3</color>
+    <color name="color_FFEDCB">#FFEDCB</color>
+    <color name="color_FF2800">#FF2800</color>
+    <color name="color_1FFFFFFF">#1FFFFFFF</color>
+    <color name="color_4DFFFFFF">#4DFFFFFF</color>
+    <color name="color_3DFFFFFF">#3DFFFFFF</color>
+    <color name="color_1FCD63FB">#1FCD63FB</color>
+    <color name="color_99141414">#99141414</color>
+    <color name="color_00141414">#00141414</color>
+    <color name="color_80292929">#80292929</color>
+    <color name="color_4D292929">#4D292929</color>
+    <color name="color_40807F7F">#40807F7F</color>
+    <color name="color_33000000">#33000000</color>
+    <color name="color_66D6D6D6">#66D6D6D6</color>
+    <color name="color_E7F0FD">#E7F0FD</color>
+    <color name="color_1AFFFFFF">#1AFFFFFF</color>
 </resources>

@@ -1,22 +1,242 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/black1_in_app"
-    android:orientation="vertical">
+    android:fillViewport="true">
 
-
-    <Button
-        android:id="@+id/btnReward"
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="reward" />
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="24dp">
 
-    <Button
-        android:id="@+id/btnCameraEffect"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/open_camera_effect" />
-</LinearLayout>
+        <LinearLayout
+            android:id="@+id/llLogo"
+            android:layout_width="wrap_content"
+            android:layout_height="64dp"
+            android:layout_marginTop="@dimen/screen_top"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                style="@style/AppText"
+                android:fontFamily="@font/quicksand_bold"
+                android:text="@string/logo_hand"
+                android:textSize="24sp" />
+
+            <TextView
+                style="@style/AppText"
+                android:layout_marginStart="2dp"
+                android:fontFamily="@font/quicksand_bold"
+                android:text="@string/logo_magic"
+                android:textColor="@color/color_FFE9C3"
+                android:textSize="24sp" />
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginStart="4dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_magic_star" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/cardHandTracking"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            app:layout_constraintDimensionRatio="328:140"
+            app:layout_constraintTop_toBottomOf="@id/llLogo">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:padding="0.5dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/img_home_hand_tracking"
+                app:shapeAppearanceOverlay="@style/ShapeHomeCard"
+                app:strokeColor="@color/color_C7F0BF71"
+                app:strokeWidth="1dp" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|start"
+                android:layout_margin="12dp"
+                android:gravity="start"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/AppText"
+                    android:fontFamily="@font/google_sans_bold"
+                    android:text="@string/hand_tracking"
+                    android:textColor="@color/color_FFEDCB"
+                    android:textSize="18sp" />
+
+                <TextView
+                    style="@style/AppText.Small"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/google_sans_regular"
+                    android:text="@string/hand_tracking_note" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_btn_primary_small"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp">
+
+                    <TextView
+                        style="@style/AppText.Small"
+                        android:drawablePadding="8dp"
+                        android:text="@string/explore_effects"
+                        app:drawableEndCompat="@drawable/ic_arrow_right_small" />
+                </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/cardEffectControl"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="16dp"
+            app:layout_constraintDimensionRatio="328:140"
+            app:layout_constraintTop_toBottomOf="@id/cardHandTracking">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:padding="0.5dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/img_home_effect_control"
+                app:shapeAppearanceOverlay="@style/ShapeHomeCard"
+                app:strokeColor="@color/color_C7F0BF71"
+                app:strokeWidth="1dp" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="12dp"
+                android:gravity="end"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/AppText"
+                    android:fontFamily="@font/google_sans_bold"
+                    android:text="@string/effect_control"
+                    android:textColor="@color/color_FFEDCB"
+                    android:textSize="18sp" />
+
+                <TextView
+                    style="@style/AppText.Small"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/google_sans_regular"
+                    android:text="@string/effect_control_note" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_btn_gray"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp">
+
+                    <TextView
+                        style="@style/AppText.Small"
+                        android:drawablePadding="8dp"
+                        android:text="@string/try_gestures"
+                        app:drawableEndCompat="@drawable/ic_arrow_right_small" />
+                </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/cardReverseEffects"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="16dp"
+            app:layout_constraintDimensionRatio="156:194"
+            app:layout_constraintEnd_toStartOf="@id/cardFingerCharacter"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/cardEffectControl">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/transparent"
+                android:contentDescription="@null"
+                android:padding="0.5dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/img_home_reverse_effects"
+                app:shapeAppearanceOverlay="@style/ShapeHomeCard"
+                app:strokeColor="@color/color_C7F0BF71"
+                app:strokeWidth="1dp" />
+
+            <TextView
+                style="@style/AppText"
+                android:layout_width="match_parent"
+                android:layout_gravity="bottom"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:layout_marginBottom="18dp"
+                android:ellipsize="end"
+                android:fontFamily="@font/google_sans_bold"
+                android:gravity="center"
+                android:maxLines="1"
+                android:text="@string/reverse_effects"
+                android:textColor="@color/color_FFE9C3"
+                android:textSize="16sp" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/cardFingerCharacter"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="16dp"
+            app:layout_constraintDimensionRatio="156:194"
+            android:layout_marginStart="16dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/cardReverseEffects"
+            app:layout_constraintTop_toBottomOf="@id/cardEffectControl">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/transparent"
+                android:contentDescription="@null"
+                android:padding="0.5dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/img_home_finger_character"
+                app:shapeAppearanceOverlay="@style/ShapeHomeCard"
+                app:strokeColor="@color/color_C7F0BF71"
+                app:strokeWidth="1dp" />
+
+            <TextView
+                style="@style/AppText"
+                android:layout_width="match_parent"
+                android:layout_gravity="bottom"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:layout_marginBottom="18dp"
+                android:ellipsize="end"
+                android:fontFamily="@font/google_sans_bold"
+                android:gravity="center"
+                android:maxLines="1"
+                android:text="@string/finger_character"
+                android:textColor="@color/color_FFE9C3"
+                android:textSize="16sp" />
+        </FrameLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>

@@ -60,7 +60,8 @@ abstract class BaseBottomSheetFragment<VB : ViewBinding>(private val isCancel: B
 
     override fun onDetach() {
         dialog?.dismiss()
-        dismiss()
+        // dismiss() would crash here when the activity is destroyed in the background.
+        dismissAllowingStateLoss()
         super.onDetach()
     }
 

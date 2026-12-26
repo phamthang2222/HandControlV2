@@ -1,5 +1,6 @@
 package com.phamthang.base.presentation.default_ui.language.adapter
 
+import com.phamthang.base.R
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -36,12 +37,16 @@ class LanguageAdapter(
     inner class LanguageViewHolder(private var binding: ItemLanguageBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(data: LanguageModel, position: Int) {
             if (data.isExpand) {
-                binding.imgDropdown.rotation = 180f
+                binding.imgDropdown.rotation = 0f
                 binding.recyclerView.visibility = View.VISIBLE
             } else {
-                binding.imgDropdown.rotation = 0f
+                binding.imgDropdown.rotation = CLOSED_ROTATION
                 binding.recyclerView.visibility = View.GONE
             }
+            val isHighlighted = data.isExpand || data.isCheck || data.listLanguageSubModel.any { it.isCheck }
+            binding.rlLayoutParent.setBackgroundResource(
+                if (isHighlighted) R.drawable.bg_select_language else R.drawable.bg_unselect_language
+            )
             data.image?.let { binding.imgAvatar.setImageResource(it) }
             binding.tvTitle.text = data.languageName
             binding.rbLanguage.isChecked = data.isCheck
@@ -118,5 +123,10 @@ class LanguageAdapter(
             }
         }
         return false
+    }
+
+    private companion object {
+        /** The arrow points down. A closed item turns it to the side. */
+        const val CLOSED_ROTATION = -90f
     }
 }

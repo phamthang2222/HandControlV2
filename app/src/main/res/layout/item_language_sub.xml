@@ -3,43 +3,40 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:background="@color/bg_activity"
-    android:layout_height="wrap_content"
-    android:layout_marginStart="@dimen/_15sdp"
-    android:padding="@dimen/_8sdp">
-
+    android:layout_height="36dp"
+    android:paddingStart="12dp"
+    android:paddingEnd="14dp">
 
     <ImageView
         android:id="@+id/ivFlag"
         android:layout_width="40dp"
         android:layout_height="24dp"
-        android:scaleType="fitXY"
-        android:visibility="visible"
+        android:contentDescription="@null"
+        android:scaleType="fitCenter"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:srcCompat="@tools:sample/avatars" />
+        tools:src="@drawable/flag_el_uk" />
 
     <com.phamthang.base.core.ui.component.EllipsizeTextView
         android:id="@+id/tv_language"
+        style="@style/AppText.Small"
         android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:fontFamily="@font/poppins_regular"
-        android:text="@string/language"
-        android:gravity="center_vertical"
         android:layout_marginStart="8dp"
-        android:textColor="@color/white"
-        android:textSize="13sp"
-        app:layout_constraintBottom_toBottomOf="@id/rb_language"
-        app:layout_constraintEnd_toStartOf="@+id/rb_language"
-        app:layout_constraintStart_toEndOf="@+id/ivFlag"
-        app:layout_constraintTop_toTopOf="@id/rb_language" />
+        android:layout_marginEnd="8dp"
+        android:fontFamily="@font/google_sans_regular"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/rb_language"
+        app:layout_constraintStart_toEndOf="@id/ivFlag"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="English (UK)" />
 
     <RadioButton
         android:id="@+id/rb_language"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:theme="@style/RadioButtonMain"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:button="@drawable/ic_radio"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>

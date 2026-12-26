@@ -27,18 +27,24 @@ com.phamthang.base
 │   ├── network/        # NetworkReceiver
 │   ├── ui/
 │   │   ├── component/  # Reusable custom views (BottomViewNav, EllipsizeTextView, MovableText, LoadingView, etc.)
-│   │   ├── dialog/     # Shared dialogs and bottom sheets (DialogPer, DialogReward, PermissionBts)
+│   │   ├── dialog/     # Shared dialogs and bottom sheets (DialogPer, DialogDelete, DialogReward, PermissionBts)
 │   │   └── rate/       # In-app rating helpers and RatingDialog
 │   └── util/           # Constants, SystemUtil, PermissionManager, AboutApp
 ├── domain/             # Pure Kotlin contracts, models, and pragmatic use cases
+│   ├── character/      # FingerCharacter, CharacterSet, FingerSlot, CharacterRepository
+│   ├── collection/     # MediaKind, CollectionRepository (saved photos and videos)
 │   ├── effect/         # Effect, EffectRepository
 │   ├── hand/           # CameraFrame, UprightImage, FrameConverter, HandDetector, TrackHandsUseCase, HandsTracker, HandTracker, MonotonicClock, DiagnosticLogger, models/filters
 │   ├── preferences/    # AppPreferences
+│   ├── sound/          # Sound, SoundRepository
+│   ├── template/       # Template, TemplateKind, TemplateRepository
 │   └── video/          # VideoStore
 ├── data/               # Concrete repository/store/preferences implementations
+│   ├── collection/     # CollectionRepositoryImpl
 │   ├── effect/         # EffectRepositoryImpl
 │   ├── hand/           # MediaPipeHandDetector, SecondHandSearch
 │   ├── local/          # AppPreferencesImpl
+│   ├── placeholder/    # Stand-ins for templates, characters and sounds until there is real data
 │   └── video/          # VideoStoreImpl
 ├── engine/             # Real-time camera & Filament 3D rendering engines
 │   ├── camera/         # CameraController, CameraViewController
@@ -46,9 +52,14 @@ com.phamthang.base
 │       └── effect/     # EffectDirector, EffectModel, Curve, Joint, design, effect definitions
 └── presentation/       # Activities, Fragments, Adapters, UiStates, ViewModels
     ├── default_ui/     # splash, language, no_internet, permission, setting, tutorial, welcome_back
-    ├── home/           # HomeActivity, HomeVM, HomeUiState, home/, statistic/, settings/
-    ├── camera/         # CameraActivity, CameraVM, CameraUiState, EffectAdapter
-    └── player/         # PlayerActivity
+    ├── home/           # HomeActivity, HomeVM, HomeUiState, home/, collection/, settings/
+    ├── feature/        # Shared by the list screens: FeatureAdapter, ListUiState
+    ├── effect/         # Effect Control: EffectListActivity, names and pictures of the effects
+    ├── template/       # Hand Tracking and Reverse Effects: list and preview (placeholder data)
+    ├── character/      # Finger Character: list and AddCharacterActivity (placeholder data)
+    ├── camera/         # CaptureActivity/CaptureVM (shared), CameraActivity (Effect Control),
+    │                   # PlainCameraActivity (features without effects yet), CaptureResultActivity
+    └── player/         # PlayerActivity: photo and video viewer
 ```
 
 ### Strict Unidirectional Dependency Rules

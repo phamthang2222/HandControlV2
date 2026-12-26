@@ -3,6 +3,8 @@ import android.content.Context
 import android.graphics.*
 import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatTextView
+import androidx.core.content.withStyledAttributes
+import com.phamthang.base.R
 
 class GradientStrokeTextView @JvmOverloads constructor(
     context: Context,
@@ -31,6 +33,18 @@ class GradientStrokeTextView @JvmOverloads constructor(
         fillPaint.isAntiAlias = true
         fillPaint.style = Paint.Style.FILL
         fillPaint.textAlign = Paint.Align.LEFT
+
+        context.withStyledAttributes(attrs, R.styleable.GradientStrokeTextView) {
+            if (hasValue(R.styleable.GradientStrokeTextView_gradientStartColor) &&
+                hasValue(R.styleable.GradientStrokeTextView_gradientEndColor)
+            ) {
+                gradientColors = intArrayOf(
+                    getColor(R.styleable.GradientStrokeTextView_gradientStartColor, currentTextColor),
+                    getColor(R.styleable.GradientStrokeTextView_gradientEndColor, currentTextColor)
+                )
+                isVerticalGradient = true
+            }
+        }
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -46,7 +60,8 @@ class GradientStrokeTextView @JvmOverloads constructor(
         strokePaint.setShadowLayer(shadowRadius, shadowDx, shadowDy, shadowColor)
 
         // Draw stroke
-        canvas.drawText(text, x, y, strokePaint)
+        // A width of 0 would still draw a hairline.
+        if (strokeWidth > 0f) canvas.drawText(text, x, y, strokePaint)
 
         // Set up fill paint
         fillPaint.textSize = textSize

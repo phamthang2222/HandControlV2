@@ -21,4 +21,7 @@ class HomeVM @Inject constructor() : ViewModel() {
             else state.copy(selectedDestinationId = destinationId)
         }
     }
+
+    fun setNavigationVisible(isVisible: Boolean) =
+        _uiState.update { it.copy(isNavigationVisible = isVisible) }
 }

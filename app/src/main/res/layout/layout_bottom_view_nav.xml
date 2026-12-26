@@ -6,40 +6,33 @@
 
     <ImageView
         android:id="@+id/bgIcon"
-        android:layout_width="@dimen/_32sdp"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        app:layout_constraintDimensionRatio="1:1"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:contentDescription="@null"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-      />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <ImageView
         android:id="@+id/icon"
-        android:layout_width="@dimen/_24sdp"
-        android:layout_height="@dimen/_24sdp"
-        android:padding="@dimen/_1sdp"
-        android:src="@drawable/state_icon_statistic"
-        android:layout_gravity="center_horizontal"
-        app:layout_constraintDimensionRatio="1:1"
-        app:layout_constraintBottom_toBottomOf="@+id/bgIcon"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:contentDescription="@null"
+        android:src="@drawable/state_icon_home"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/bgIcon" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <com.phamthang.base.core.ui.component.EllipsizeTextView
         android:id="@+id/text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/lato_bold"
-        android:text="tádasdasd"
+        android:layout_marginTop="4dp"
         android:background="@drawable/state_bg_text_bottom_nav"
-        android:paddingVertical="0dp"
-        android:paddingHorizontal="20dp"
+        android:fontFamily="@font/poppins_regular"
+        android:includeFontPadding="false"
+        android:textSize="12sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/bgIcon" />
-
-
+        app:layout_constraintTop_toBottomOf="@id/icon" />
 </androidx.constraintlayout.widget.ConstraintLayout>

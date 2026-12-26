@@ -1,6 +1,7 @@
 package com.phamthang.base.core.extension
 
 import android.app.Activity
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -47,6 +48,23 @@ fun File.shareFile(context: Context, type: String) {
         Toast.makeText(context, "Fail", Toast.LENGTH_SHORT).show()
     }
 }
+
+/** Opens the share sheet for these files. False when they cannot be shared. */
+fun List<File>.shareAll(context: Context, type: String): Boolean = runCatching {
+    val uris = ArrayList(map { it.getUriFromFilePath(context) })
+    val share = if (uris.size == 1) {
+        Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris.first())
+    } else {
+        Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+    }
+    share.type = type
+    // The clip carries the read permission to whichever app is chosen.
+    share.clipData = ClipData.newRawUri(null, uris.first()).apply {
+        uris.drop(1).forEach { addItem(ClipData.Item(it)) }
+    }
+    share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    context.startActivity(Intent.createChooser(share, null))
+}.isSuccess
 
 private fun File.getUriFromFilePath(context: Context): Uri {
     return FileProvider.getUriForFile(context, context.packageName + ".provider", this)

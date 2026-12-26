@@ -6,10 +6,12 @@ import com.otaliastudios.cameraview.CameraException
 import com.otaliastudios.cameraview.CameraListener
 import com.otaliastudios.cameraview.CameraOptions
 import com.otaliastudios.cameraview.CameraView
+import com.otaliastudios.cameraview.PictureResult
 import com.otaliastudios.cameraview.VideoResult
 import com.otaliastudios.cameraview.controls.Audio
 import com.otaliastudios.cameraview.controls.Facing
 import com.otaliastudios.cameraview.filter.Filter
+import com.otaliastudios.cameraview.filter.NoFilter
 import com.otaliastudios.cameraview.size.AspectRatio
 import com.otaliastudios.cameraview.size.SizeSelectors
 import com.phamthang.base.domain.hand.CameraFrame
@@ -17,15 +19,18 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import java.io.File
+import java.io.IOException
 
 /** [CameraController] on top of natario1's CameraView. */
 class CameraViewController(
     private val cameraView: CameraView,
-    effectFilter: Filter
+    effectFilter: Filter = NoFilter()
 ) : CameraController {
 
     private val _events = MutableSharedFlow<CameraEvent>(extraBufferCapacity = EVENT_BUFFER)
     override val events: SharedFlow<CameraEvent> = _events.asSharedFlow()
+
+    private var photoOutput: File? = null
 
     private val listener = object : CameraListener() {
         override fun onCameraOpened(options: CameraOptions) {
@@ -38,6 +43,17 @@ class CameraViewController(
 
         override fun onVideoTaken(result: VideoResult) {
             _events.tryEmit(CameraEvent.RecordingSaved(result.file))
+        }
+
+        override fun onPictureTaken(result: PictureResult) {
+            val output = photoOutput ?: return
+            photoOutput = null
+            result.toFile(output) { file ->
+                _events.tryEmit(
+                    if (file != null) CameraEvent.PhotoSaved(file)
+                    else CameraEvent.Failed(IOException("Cannot write $output"))
+                )
+            }
         }
 
         override fun onCameraError(exception: CameraException) {
@@ -63,7 +79,7 @@ class CameraViewController(
 
     override fun start(owner: LifecycleOwner, withAudio: Boolean) {
         // CameraView refuses to open when audio is on and the microphone permission is missing.
-        cameraView.audio = if (withAudio) Audio.ON else Audio.OFF
+        setAudio(withAudio)
         cameraView.setLifecycleOwner(owner)
     }
 
@@ -86,6 +102,16 @@ class CameraViewController(
 
     override fun switchLens() {
         if (!cameraView.isTakingVideo) cameraView.toggleFacing()
+    }
+
+    override fun setAudio(isOn: Boolean) {
+        cameraView.audio = if (isOn) Audio.ON else Audio.OFF
+    }
+
+    override fun takePhoto(output: File) {
+        if (cameraView.isTakingPicture) return
+        photoOutput = output
+        cameraView.takePictureSnapshot()
     }
 
     override fun startRecording(output: File) {

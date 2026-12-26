@@ -1,6 +1,7 @@
 package com.phamthang.base.presentation.home
 
 import androidx.activity.enableEdgeToEdge
+import androidx.core.view.isVisible
 import androidx.navigation.fragment.NavHostFragment
 import com.phamthang.base.R
 import com.phamthang.base.core.ads.AdsHelper
@@ -19,7 +20,7 @@ class HomeActivity : BaseActivity<HomeVM, ActivityHomeBinding>() {
     private val bottomNavItems: Map<Int, BottomViewNav> by lazy {
         mapOf(
             R.id.homeFragment to binding.home,
-            R.id.statisticFragment to binding.statistic,
+            R.id.collectionFragment to binding.collection,
             R.id.settingsFragment to binding.settings
         )
     }
@@ -53,6 +54,8 @@ class HomeActivity : BaseActivity<HomeVM, ActivityHomeBinding>() {
             viewModel.setNavigation(destination.id)
         }
         collectLifecycleFlow(viewModel.uiState) { state ->
+            binding.linearLayout.isVisible = state.isNavigationVisible
+            binding.navShadow.isVisible = state.isNavigationVisible
             if (navController.currentDestination?.id != state.selectedDestinationId) {
                 navController.navigate(state.selectedDestinationId)
             }
@@ -69,8 +72,8 @@ class HomeActivity : BaseActivity<HomeVM, ActivityHomeBinding>() {
         binding.home.clickVibrate {
             viewModel.setNavigation(R.id.homeFragment)
         }
-        binding.statistic.clickVibrate {
-            viewModel.setNavigation(R.id.statisticFragment)
+        binding.collection.clickVibrate {
+            viewModel.setNavigation(R.id.collectionFragment)
         }
         binding.settings.clickVibrate {
             viewModel.setNavigation(R.id.settingsFragment)

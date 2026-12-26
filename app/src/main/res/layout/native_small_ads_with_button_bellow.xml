@@ -72,7 +72,7 @@
                                 android:fontFamily="@font/poppins_semi_bold"
                                 android:maxLines="2"
                                 android:text="hellop .this ius dsa dsadsa "
-                                android:textColor="@color/blue_in_app"
+                                android:textColor="@color/color_CD63FB"
                                 android:textSize="@dimen/_12ssp" />
 
                         </LinearLayout>
@@ -95,7 +95,7 @@
                             android:lines="2"
                             android:maxLines="2"
                             android:text="DSDSDSDSDSDSDSDSDSD"
-                            android:textColor="@color/blue_in_app"
+                            android:textColor="@color/color_CD63FB"
                             android:textSize="@dimen/_10ssp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -114,7 +114,7 @@
                 android:lines="1"
                 android:maxLines="2"
                 android:text="DSDSDSDSDSDSDSDSDSD"
-                android:textColor="@color/blue_in_app"
+                android:textColor="@color/color_CD63FB"
                 android:textSize="@dimen/_10ssp"
                 android:visibility="visible" />
 

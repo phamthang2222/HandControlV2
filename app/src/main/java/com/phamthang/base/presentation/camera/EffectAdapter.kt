@@ -5,10 +5,11 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.phamthang.base.R
 import com.phamthang.base.core.extension.tap
 import com.phamthang.base.databinding.ItemEffectBinding
 import com.phamthang.base.domain.effect.Effect
+import com.phamthang.base.presentation.effect.image
+import com.phamthang.base.presentation.effect.title
 
 data class EffectItem(val effect: Effect, val isChosen: Boolean)
 
@@ -25,7 +26,7 @@ class EffectAdapter(
     inner class EffectHolder(private val binding: ItemEffectBinding) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: EffectItem) {
-            binding.root.isSelected = item.isChosen
+            binding.imgEffect.isSelected = item.isChosen
             binding.imgEffect.setImageResource(item.effect.image)
             binding.tvEffect.setText(item.effect.title)
             binding.root.tap { onClick(item.effect) }
@@ -40,31 +41,3 @@ class EffectAdapter(
         override fun getChangePayload(oldItem: EffectItem, newItem: EffectItem) = Unit
     }
 }
-
-private val Effect.title: Int
-    get() = when (this) {
-        Effect.LIGHTNING -> R.string.effect_lightning
-        Effect.ENERGY -> R.string.effect_energy
-        Effect.STARS -> R.string.effect_stars
-        Effect.MAGIC_CIRCLE -> R.string.effect_magic_circle
-        Effect.FIRE -> R.string.effect_fire
-        Effect.ICE -> R.string.effect_ice
-        Effect.MUSIC -> R.string.effect_music
-        Effect.SWORDS -> R.string.effect_swords
-        Effect.WATER -> R.string.effect_water
-        Effect.DRAGON -> R.string.effect_dragon
-    }
-
-private val Effect.image: Int
-    get() = when (this) {
-        Effect.LIGHTNING -> R.drawable.img_effect_lightning
-        Effect.ENERGY -> R.drawable.img_effect_energy
-        Effect.STARS -> R.drawable.img_effect_stars
-        Effect.MAGIC_CIRCLE -> R.drawable.img_effect_magic_circle
-        Effect.FIRE -> R.drawable.img_effect_fire
-        Effect.ICE -> R.drawable.img_effect_ice
-        Effect.MUSIC -> R.drawable.img_effect_music
-        Effect.SWORDS -> R.drawable.img_effect_swords
-        Effect.WATER -> R.drawable.img_effect_water
-        Effect.DRAGON -> R.drawable.img_effect_dragon
-    }

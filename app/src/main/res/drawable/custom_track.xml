@@ -1,15 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_checked="false">
-        <shape android:shape="rectangle">
-            <corners android:radius="100dp" />
-            <solid android:color="@color/gray3_in_app" />
+    <item android:state_checked="true">
+        <shape>
+            <corners android:radius="12dp" />
+            <gradient
+                android:angle="270"
+                android:endColor="@color/color_9404D3"
+                android:startColor="@color/color_CD63FB" />
+            <size
+                android:width="40dp"
+                android:height="24dp" />
         </shape>
     </item>
-    <item android:state_checked="true">
-        <shape android:shape="rectangle">
-            <corners android:radius="100dp" />
-            <solid android:color="@color/blue_in_app" />
+    <item>
+        <shape>
+            <corners android:radius="12dp" />
+            <solid android:color="@color/color_575757" />
+            <size
+                android:width="40dp"
+                android:height="24dp" />
         </shape>
     </item>
 </selector>

@@ -5,6 +5,7 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.res.ResourcesCompat
 import com.phamthang.base.R
 import com.phamthang.base.databinding.LayoutBottomViewNavBinding
 
@@ -43,6 +44,9 @@ class BottomViewNav @JvmOverloads constructor(
         binding.icon.isActivated = activated
         binding.text.isActivated = activated
         binding.text.setTextColor(if (activated) colorOn else colorOff)
-
+        binding.text.typeface = ResourcesCompat.getFont(
+            context,
+            if (activated) R.font.poppins_semi_bold else R.font.poppins_regular
+        )
     }
 }

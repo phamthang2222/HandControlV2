@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The status bar is hidden. Its height stays free, so nothing sits under the camera cutout. -->
+    <dimen name="screen_top">37dp</dimen>
+    <!-- Between the tabs of the collection and its files -->
+    <dimen name="collection_top">24dp</dimen>
+</resources>

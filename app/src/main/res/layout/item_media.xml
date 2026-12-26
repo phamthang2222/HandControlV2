@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="8dp"
+    android:layout_marginEnd="8dp"
+    android:layout_marginBottom="16dp">
+
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/imgMedia"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/bg_item_r16"
+        android:contentDescription="@null"
+        android:padding="0.7dp"
+        android:scaleType="centerCrop"
+        app:layout_constraintDimensionRatio="156:222"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:shapeAppearanceOverlay="@style/shape_16dp"
+        app:strokeColor="@color/color_4DFFFFFF"
+        app:strokeWidth="1.36dp" />
+
+    <View
+        android:id="@+id/selectionShade"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/bg_media_shade"
+        app:layout_constraintBottom_toBottomOf="@id/imgMedia"
+        app:layout_constraintEnd_toEndOf="@id/imgMedia"
+        app:layout_constraintStart_toStartOf="@id/imgMedia"
+        app:layout_constraintTop_toTopOf="@id/imgMedia" />
+
+    <ImageView
+        android:id="@+id/imgCheck"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_margin="8dp"
+        android:contentDescription="@string/select"
+        android:src="@drawable/ic_media_check"
+        app:layout_constraintBottom_toBottomOf="@id/imgMedia"
+        app:layout_constraintEnd_toEndOf="@id/imgMedia" />
+</androidx.constraintlayout.widget.ConstraintLayout>

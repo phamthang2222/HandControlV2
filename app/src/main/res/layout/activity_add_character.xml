@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:layout_marginTop="@dimen/screen_top"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
+
+        <ImageView
+            android:id="@+id/icBack"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:contentDescription="@string/go_back"
+            android:padding="8dp"
+            android:src="@drawable/ic_arrow_left"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            style="@style/AppText.Title"
+            android:layout_width="0dp"
+            android:layout_marginEnd="16dp"
+            android:ellipsize="end"
+            android:gravity="end"
+            android:maxLines="1"
+            android:text="@string/add_character"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/btnNext"
+            app:layout_constraintStart_toEndOf="@id/icBack"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/btnNext"
+            style="@style/AppButton.Small"
+            android:layout_width="wrap_content"
+            android:background="@drawable/bg_btn_next"
+            android:enabled="false"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:text="@string/next"
+            android:textColor="@color/text_btn_next"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:clipChildren="false"
+        android:gravity="center_horizontal"
+        android:layoutDirection="ltr"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:id="@+id/flLeftHand"
+            android:layout_width="152dp"
+            android:layout_height="171dp"
+            android:clipChildren="false">
+
+            <ImageView
+                android:layout_width="131dp"
+                android:layout_height="160dp"
+                android:layout_gravity="bottom"
+                android:layout_marginStart="18dp"
+                android:contentDescription="@null"
+                android:src="@drawable/img_hand_left" />
+
+            <ImageView
+                android:id="@+id/fingerLeftLittle"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="0dp"
+                android:layout_marginTop="40dp"
+                android:contentDescription="@string/add_character"
+                android:src="@drawable/ic_finger_empty" />
+
+            <ImageView
+                android:id="@+id/fingerLeftRing"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="22dp"
+                android:layout_marginTop="6dp"
+                android:contentDescription="@string/add_character"
+                android:src="@drawable/ic_finger_empty" />
+
+            <ImageView
+                android:id="@+id/fingerLeftMiddle"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="59dp"
+                android:layout_marginTop="0dp"
+                android:contentDescription="@string/add_character"
+                android:src="@drawable/ic_finger_empty" />
+
+            <ImageView
+                android:id="@+id/fingerLeftIndex"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="93dp"
+                android:layout_marginTop="12dp"
+                android:contentDescription="@string/add_character"
+                android:src="@drawable/ic_finger_empty" />
+
+            <ImageView
+                android:id="@+id/fingerLeftThumb"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="118dp"
+                android:layout_marginTop="62dp"
+                android:contentDescription="@string/add_character"
+                android:src="@drawable/ic_finger_empty" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/flRightHand"
+            android:layout_width="152dp"
+            android:layout_height="171dp"
+            android:clipChildren="false"
+            android:layout_marginStart="16dp">
+
+            <ImageView
+                android:layout_width="131dp"
+                android:layout_height="160dp"
+                android:layout_gravity="bottom"
+                android:layout_marginStart="6dp"
+                android:contentDescription="@null"
+                android:src="@drawable/img_hand_right" />
+
+            <ImageView
+                android:id="@+id/fingerRightThumb"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="0dp"
+                android:layout_marginTop="62dp"
+                android:contentDescription="@string/add_character"
+                android:src="@drawable/ic_finger_empty" />
+
+            <ImageView
+                android:id="@+id/fingerRightIndex"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="22dp"
+                android:layout_marginTop="12dp"
+                android:contentDescription="@string/add_character"
+                android:src="@drawable/ic_finger_empty" />
+
+            <ImageView
+                android:id="@+id/fingerRightMiddle"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="60dp"
+                android:layout_marginTop="0dp"
+                android:contentDescription="@string/add_character"
+                android:src="@drawable/ic_finger_empty" />
+
+            <ImageView
+                android:id="@+id/fingerRightRing"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="92dp"
+                android:layout_marginTop="16dp"
+                android:contentDescription="@string/add_character"
+                android:src="@drawable/ic_finger_empty" />
+
+            <ImageView
+                android:id="@+id/fingerRightLittle"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="115dp"
+                android:layout_marginTop="46dp"
+                android:contentDescription="@string/add_character"
+                android:src="@drawable/ic_finger_empty" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvCategories"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginTop="7dp"
+        android:clipToPadding="false"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="0dp"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        tools:listitem="@layout/item_character_category" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvCharacters"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="16dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="16dp"
+        app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
+        app:spanCount="4"
+        tools:listitem="@layout/item_character" />
+</LinearLayout>

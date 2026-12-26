@@ -1,5 +1,6 @@
 package com.phamthang.base.presentation.camera
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.phamthang.base.domain.effect.Effect
 import com.phamthang.base.domain.effect.EffectRepository
@@ -16,8 +17,10 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
+import java.io.File
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CameraVMTest {
@@ -36,7 +39,44 @@ class CameraVMTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun viewModel() = CameraVM(videoStore, repository, handTracking)
+    private fun viewModel(asked: Effect? = null) = CameraVM(
+        SavedStateHandle(asked?.let { mapOf(CameraVM.KEY_EFFECT to it.name) }.orEmpty()),
+        videoStore,
+        repository,
+        handTracking
+    )
+
+    @Test
+    fun `starts with the effect that was asked for`() = runTest {
+        coEvery { repository.loadChosen() } returns Result.success(Effect.STARS)
+        val viewModel = viewModel(asked = Effect.WATER)
+        testScheduler.advanceUntilIdle()
+        assertEquals(Effect.WATER, viewModel.uiState.value.chosenEffect)
+        coVerify { repository.saveChosen(Effect.WATER) }
+    }
+
+    @Test
+    fun `keeps the mode while recording`() = runTest {
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            awaitItem()
+            viewModel.onRecordingStarted()
+            awaitItem()
+            viewModel.onModeClick(CaptureMode.PHOTO)
+            viewModel.onRecordingFinished()
+            assertEquals(CaptureMode.VIDEO, awaitItem().capture.mode)
+            viewModel.onModeClick(CaptureMode.PHOTO)
+            assertEquals(CaptureMode.PHOTO, awaitItem().capture.mode)
+        }
+    }
+
+    @Test
+    fun `hands out a new capture once`() {
+        val viewModel = viewModel()
+        viewModel.onCaptured(File("effect.mp4"))
+        assertEquals(File("effect.mp4"), viewModel.takeNewCapture())
+        assertNull(viewModel.takeNewCapture())
+    }
 
     @Test
     fun `restores the effect that was chosen last`() = runTest {
@@ -63,14 +103,14 @@ class CameraVMTest {
     fun `counts the seconds of a recording`() = runTest {
         val viewModel = viewModel()
         viewModel.uiState.test {
-            assertEquals(RecordingState.Idle, awaitItem().recording)
+            assertEquals(RecordingState.Idle, awaitItem().capture.recording)
             viewModel.onRecordingStarted()
-            assertEquals(RecordingState.Recording(0), awaitItem().recording)
-            assertEquals(RecordingState.Recording(1), awaitItem().recording)
+            assertEquals(RecordingState.Recording(0), awaitItem().capture.recording)
+            assertEquals(RecordingState.Recording(1), awaitItem().capture.recording)
             viewModel.onRecordingStopping()
-            assertEquals(RecordingState.Saving, awaitItem().recording)
+            assertEquals(RecordingState.Saving, awaitItem().capture.recording)
             viewModel.onRecordingFinished()
-            assertEquals(RecordingState.Idle, awaitItem().recording)
+            assertEquals(RecordingState.Idle, awaitItem().capture.recording)
         }
     }
 }

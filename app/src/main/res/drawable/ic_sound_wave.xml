@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="20"
+    android:viewportHeight="20">
+    <path
+        android:pathData="M6.62179 20C6.36001 19.8688 6.13947 19.6839 6.07592 19.3152C6.05656 19.2021 6.04982 19.0839 6.04982 18.9678C6.04856 12.9969 6.04982 7.02609 6.04688 1.05474C6.04688 0.637549 6.16682 0.317237 6.47154 0.131299C6.74511 -0.0353673 7.01489 0.00577846 7.25731 0.233903C7.42819 0.39432 7.52583 0.612549 7.54014 0.88182C7.54435 0.959424 7.54519 1.03755 7.54519 1.11567C7.54519 7.04744 7.54519 12.9797 7.54688 18.9115C7.54688 19.2417 7.51278 19.5532 7.2914 19.773C7.19629 19.8672 7.07718 19.925 6.96901 19.9995H6.62179V20Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="6.7969" android:startY="0.0297" android:endX="6.7969" android:endY="20">
+                <item android:offset="0" android:color="#CD63FB"/>
+                <item android:offset="1" android:color="#9404D3"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M19.6367 10.8369C19.5314 11.1593 19.3813 11.4213 19.0877 11.5156C18.6419 11.6588 18.1994 11.3177 18.1608 10.7515C18.1293 10.288 18.1319 9.8187 18.1503 9.3536C18.1683 8.90412 18.4431 8.55412 18.771 8.501C19.1456 8.44006 19.458 8.67391 19.6002 9.11975C19.609 9.14787 19.6241 9.17287 19.6367 9.19891V10.8364V10.8369Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="18.8867" android:startY="8.4915" android:endX="18.8867" android:endY="11.5482">
+                <item android:offset="0" android:color="#CD63FB"/>
+                <item android:offset="1" android:color="#9404D3"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M0 9.19948C0.105479 8.89375 0.25004 8.63802 0.525294 8.53333C0.963599 8.36667 1.4393 8.71354 1.47755 9.27761C1.51032 9.7599 1.5036 10.249 1.48049 10.7328C1.45948 11.174 1.19179 11.4906 0.862322 11.5359C0.476126 11.5891 0.172717 11.3672 0.0399223 10.9349C0.0294164 10.901 0.0134475 10.8693 0 10.837C0 10.2911 0 9.74531 0 9.19948Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0.75" android:startY="8.4914" android:endX="0.75" android:endY="11.5437">
+                <item android:offset="0" android:color="#CD63FB"/>
+                <item android:offset="1" android:color="#9404D3"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M9.06695 10.0182C9.06695 8.14012 9.06528 6.26252 9.06779 4.38439C9.06862 3.69949 9.5815 3.24324 10.0793 3.47658C10.3736 3.6146 10.5629 3.95783 10.565 4.37033C10.5675 4.91616 10.5659 5.46199 10.5659 6.00783C10.5659 9.2047 10.5659 12.4016 10.5659 15.5985C10.5659 16.0781 10.3974 16.4156 10.091 16.5578C9.57648 16.7974 9.07071 16.3542 9.06862 15.6516C9.06486 14.3261 9.06737 13.0005 9.06737 11.675C9.06737 11.1229 9.06737 10.5703 9.06737 10.0182H9.06695Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="9.8164" android:startY="3.4149" android:endX="9.8164" android:endY="16.6234">
+                <item android:offset="0" android:color="#CD63FB"/>
+                <item android:offset="1" android:color="#9404D3"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M15.1197 9.99792C15.1197 8.12031 15.1188 6.24271 15.1205 4.36563C15.1205 3.93698 15.3223 3.59271 15.6389 3.46458C15.9475 3.33958 16.2955 3.46459 16.4672 3.81198C16.5526 3.98542 16.612 4.2099 16.6125 4.41198C16.6208 8.1474 16.62 11.8828 16.6175 15.6182C16.6171 16.3375 16.1389 16.7849 15.6176 16.5677C15.306 16.438 15.1209 16.1016 15.1201 15.65C15.1184 14.5068 15.1197 13.363 15.1197 12.2198C15.1197 11.4792 15.1197 10.7385 15.1197 9.99792Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="15.8692" android:startY="3.4173" android:endX="15.8692" android:endY="16.6228">
+                <item android:offset="0" android:color="#CD63FB"/>
+                <item android:offset="1" android:color="#9404D3"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M4.5149 10.0255C4.5149 11.338 4.51699 12.6505 4.51406 13.963C4.51239 14.6432 4.04858 15.0765 3.53622 14.8854C3.21306 14.7651 3.01757 14.4093 3.01674 13.9244C3.01506 12.7875 3.0159 11.6505 3.0159 10.513C3.0159 9.04475 3.01506 7.576 3.01632 6.10777C3.01674 5.54423 3.32734 5.12131 3.743 5.10777C4.17458 5.0937 4.51281 5.51089 4.51364 6.06766C4.51532 7.38641 4.51406 8.70568 4.51406 10.0244L4.5149 10.0255Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="3.7656" android:startY="5.1074" android:endX="3.7656" android:endY="14.9307">
+                <item android:offset="0" android:color="#CD63FB"/>
+                <item android:offset="1" android:color="#9404D3"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M13.5937 10.0245C13.5937 10.7974 13.6043 11.5708 13.5908 12.3437C13.5786 13.0385 13.006 13.4469 12.5026 13.1375C12.2616 12.9896 12.1259 12.7427 12.1087 12.4146C12.0935 12.1297 12.099 11.8432 12.0986 11.5578C12.0977 10.3041 12.0969 9.04998 12.099 7.79633C12.0998 7.25935 12.3387 6.89529 12.7326 6.81404C13.1649 6.72498 13.5824 7.12654 13.5899 7.66664C13.6013 8.45258 13.5929 9.23852 13.5929 10.0245C13.5929 10.0245 13.5929 10.0245 13.5933 10.0245H13.5937Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="12.8477" android:startY="6.8016" android:endX="12.8477" android:endY="13.2423">
+                <item android:offset="0" android:color="#CD63FB"/>
+                <item android:offset="1" android:color="#9404D3"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

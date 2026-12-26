@@ -21,6 +21,12 @@ interface CameraController {
 
     fun switchLens()
 
+    /** Records with or without sound from now on. Needs the microphone permission to be on. */
+    fun setAudio(isOn: Boolean)
+
+    /** Takes a photo of the preview together with the effect drawn on top of it. */
+    fun takePhoto(output: File)
+
     /** Records the preview together with the effect drawn on top of it. */
     fun startRecording(output: File)
 
@@ -31,5 +37,7 @@ sealed interface CameraEvent {
     data object Opened : CameraEvent
     data object RecordingStarted : CameraEvent
     data class RecordingSaved(val file: File) : CameraEvent
+    data class PhotoSaved(val file: File) : CameraEvent
+
     data class Failed(val cause: Throwable) : CameraEvent
 }

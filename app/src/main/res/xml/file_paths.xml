@@ -4,6 +4,10 @@
         name="images"
         path="Pictures/" />
 
+    <external-files-path
+        name="videos"
+        path="Movies/" />
+
     <external-path
         name="external_pictures"
         path="Pictures" />
