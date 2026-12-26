@@ -31,7 +31,17 @@ class TemplateRepositoryImpl @Inject constructor(
         template("cloud_sea", R.string.template_cloud_sea),
         template("lanterns", R.string.template_lanterns),
         template("black_hole", R.string.template_black_hole),
-        template("crystal_cave", R.string.template_crystal_cave)
+        template("crystal_cave", R.string.template_crystal_cave),
+        template("volcano", R.string.template_volcano),
+        template("autumn_lake", R.string.template_autumn_lake),
+        template("dunes", R.string.template_dunes),
+        template("fireworks", R.string.template_fireworks),
+        template("winter_village", R.string.template_winter_village),
+        template("firefly_forest", R.string.template_firefly_forest),
+        template("jellyfish", R.string.template_jellyfish),
+        template("koi_pond", R.string.template_koi_pond),
+        template("ringed_planet", R.string.template_ringed_planet),
+        template("lighthouse", R.string.template_lighthouse)
     )
 
     private fun reverseEffects() = listOf(
@@ -44,7 +54,17 @@ class TemplateRepositoryImpl @Inject constructor(
         template("mandala", R.string.template_mandala),
         template("petal_storm", R.string.template_petal_storm),
         template("underwater", R.string.template_underwater),
-        template("pearl_silk", R.string.template_pearl_silk)
+        template("pearl_silk", R.string.template_pearl_silk),
+        template("fire_ring", R.string.template_fire_ring),
+        template("hologram", R.string.template_hologram),
+        template("origami", R.string.template_origami),
+        template("jungle", R.string.template_jungle),
+        template("agate", R.string.template_agate),
+        template("digital_rain", R.string.template_digital_rain),
+        template("thunder", R.string.template_thunder),
+        template("bubbles", R.string.template_bubbles),
+        template("peacock", R.string.template_peacock),
+        template("butterflies", R.string.template_butterflies)
     )
 
     private fun template(id: String, @StringRes name: Int) = Template(

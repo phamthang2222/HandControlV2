@@ -20,7 +20,7 @@ class SceneTest {
         for (kind in TemplateKind.entries) {
             val templates = TemplateRepositoryImpl(context).loadTemplates(kind).getOrThrow()
             assertEquals(Scene.entries.filter { it.kind == kind }.map { it.id }, templates.map { it.id })
-            assertEquals(10, templates.size)
+            assertEquals(20, templates.size)
             for (template in templates) {
                 assertHasAsset("scenes/${template.id}.glsl")
                 Scene.of(template.id)?.sprites?.let { assertHasAsset("scenes/$it") }

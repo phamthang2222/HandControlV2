@@ -9,8 +9,9 @@ const { chromium } = require('playwright');
 
 const ASSETS = path.join(__dirname, '../../app/src/main/assets/scenes');
 const [cameraFile, out, time, ...names] = process.argv.slice(2);
-const windows = ['galaxy', 'meadow', 'aurora', 'ocean', 'sakura', 'neon_city', 'cloud_sea', 'lanterns', 'black_hole', 'crystal_cave'];
-const screens = ['frost', 'rain', 'ink', 'kaleidoscope', 'stained_glass', 'starry_oil', 'mandala', 'petal_storm', 'underwater', 'pearl_silk'];
+const SCENES = path.join(__dirname, '../../app/src/main/java/com/phamthang/base/engine/render/scene/Scene.kt');
+const scenes = [...fs.readFileSync(SCENES, 'utf8').matchAll(/\("(\w+)", TemplateKind\.(\w+), listOf\(([^)]+)\)/g)]
+    .map(([, name, kind, rim]) => ({ name, isWindow: kind === 'HAND_TRACKING', rim: rim.split(',').map(parseFloat) }));
 const read = name => fs.readFileSync(path.join(ASSETS, name), 'utf8');
 const url = file => `data:image/${path.extname(file).slice(1)};base64,` + fs.readFileSync(file).toString('base64');
 
@@ -122,21 +123,20 @@ async function draw(job) {
     const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
     const page = await browser.newPage();
     fs.mkdirSync(out, { recursive: true });
-    for (const name of names.length ? names : [...windows, ...screens]) {
+    for (const { name, isWindow, rim } of scenes.filter(scene => !names.length || names.includes(scene.name))) {
         const sprites = ['webp', 'png'].map(e => path.join(ASSETS, `${name}.${e}`)).find(fs.existsSync);
         // Alpha is written through a canvas without alpha, so the scene is laid over the camera here.
         const job = {
-            name, time: Number(time), isWindow: windows.includes(name),
+            name, time: Number(time), isWindow, rim,
             camera: url(cameraFile), noise: url(path.join(ASSETS, 'noise.png')), sprites: sprites && url(sprites),
-            scene: read('common.glsl') + read(`${name}.glsl`) + (windows.includes(name) ? read('main.glsl')
+            scene: read('common.glsl') + read(`${name}.glsl`) + (isWindow ? read('main.glsl')
                 : read('main.glsl').replace('vec4(color.rgb + grain, color.a)', 'vec4(mix(camera(vPoint, 0.0), color.rgb, color.a) + grain, 1.0)')),
             composite: 'precision highp float; uniform sampler2D uCameraImage; vec3 cameraColor() { return texture2D(uCameraImage, vView).rgb; }'
                 .replace('uniform', 'varying vec2 vView; uniform') + read('composite.glsl'),
             // CORNERS, as x,y and so on with y up, puts the frame somewhere else.
             corners: process.env.CORNERS ? process.env.CORNERS.split(' ').map(c => c.split(',').map(Number))
                 : [[0.167, 0.545], [0.833, 0.545], [0.755, 0.385], [0.245, 0.385]],
-            scale: Number(process.env.SCALE || 1), presence: Number(process.env.PRESENCE || 1),
-            rim: [0.35, 0.95, 1.0]
+            scale: Number(process.env.SCALE || 1), presence: Number(process.env.PRESENCE || 1)
         };
         try {
             const result = await page.evaluate(draw, job);
