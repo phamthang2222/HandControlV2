@@ -106,7 +106,7 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
         val now = System.nanoTime()
         val step = ((now - lastFrameNanos) / NANOS_PER_SECOND).coerceAtMost(MAX_STEP_SECONDS)
         lastFrameNanos = now
-        dimmer.update(step, hands, effect)
+        dimmer.update(step, hands)
         lights.clear()
         val time = (now - startNanos) / NANOS_PER_SECOND
         directors.forEachIndexed { index, director ->
