@@ -11,18 +11,22 @@ class HandModelsTest {
 
     private class Entry(val name: String, val isCompressed: Boolean, val dataStart: Int)
 
-    /** Reads the entries one after the other, as the zip classes of Java do not tell where the data is. */
+    /** Reads the directory at the end of the file, as the zip classes of Java do not tell where the data is. */
     private fun entries(bundle: File): List<Entry> {
         val bytes = ByteBuffer.wrap(bundle.readBytes()).order(ByteOrder.LITTLE_ENDIAN)
-        return buildList {
-            var start = 0
-            while (bytes.getInt(start) == LOCAL_HEADER) {
-                val nameLength = bytes.getShort(start + 26).toInt()
-                val dataStart = start + HEADER_SIZE + nameLength + bytes.getShort(start + 28)
-                val name = String(bytes.array(), start + HEADER_SIZE, nameLength)
-                add(Entry(name, isCompressed = bytes.getShort(start + 8).toInt() != 0, dataStart))
-                start = dataStart + bytes.getInt(start + 18)
-            }
+        val end = bytes.limit() - END_SIZE
+        assertEquals("${bundle.name} has a comment", END_SIGNATURE, bytes.getInt(end))
+        var position = bytes.getInt(end + 16)
+        return List(bytes.getShort(end + 10).toInt()) {
+            val nameLength = bytes.getShort(position + 28).toInt()
+            val header = bytes.getInt(position + 42)
+            val entry = Entry(
+                name = String(bytes.array(), position + 46, nameLength),
+                isCompressed = bytes.getShort(position + 10).toInt() != 0,
+                dataStart = header + 30 + bytes.getShort(header + 26) + bytes.getShort(header + 28)
+            )
+            position += 46 + nameLength + bytes.getShort(position + 30) + bytes.getShort(position + 32)
+            entry
         }
     }
 
@@ -46,7 +50,7 @@ class HandModelsTest {
     }
 
     private companion object {
-        const val LOCAL_HEADER = 0x04034b50
-        const val HEADER_SIZE = 30
+        const val END_SIGNATURE = 0x06054b50
+        const val END_SIZE = 22
     }
 }
