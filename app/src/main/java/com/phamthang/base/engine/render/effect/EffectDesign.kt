@@ -9,13 +9,17 @@ class EffectDesign(
     val file: String,
     /** How many times [newForms] asks for a model. */
     val modelCount: Int,
+    /** How much darker the camera image gets while a fist is held, from 0 to 1. */
+    val fistDarkness: Float = 0f,
     /** Creates the forms for one hand. */
     val newForms: (NewModel) -> Map<HandGesture, EffectForm>
 )
 
 val Effect.design: EffectDesign
     get() = when (this) {
-        Effect.LIGHTNING -> EffectDesign("lightning", LIGHTNING_MODELS) { lightningForms(newModel = it) }
+        Effect.LIGHTNING -> EffectDesign("lightning", LIGHTNING_MODELS, fistDarkness = 0.45f) {
+            lightningForms(newModel = it)
+        }
         Effect.ENERGY -> EffectDesign("energy", ENERGY_MODELS) { energyForms(newModel = it) }
         Effect.STARS -> EffectDesign("stars", STAR_MODELS) { starForms(newModel = it) }
         Effect.MAGIC_CIRCLE -> EffectDesign("magic_circle", CIRCLE_MODELS) { magicCircleForms(it) }
@@ -29,7 +33,9 @@ val Effect.design: EffectDesign
         Effect.BUTTERFLIES -> EffectDesign("butterflies", BUTTERFLY_MODELS) { butterflyForms(newModel = it) }
         Effect.GEMS -> EffectDesign("gems", GEM_MODELS) { gemForms(newModel = it) }
         Effect.PHOENIX -> EffectDesign("phoenix", PHOENIX_MODELS) { phoenixForms(newModel = it) }
-        Effect.SPACE -> EffectDesign("space", SPACE_MODELS) { spaceForms(newModel = it) }
+        Effect.SPACE -> EffectDesign("space", SPACE_MODELS, fistDarkness = 0.6f) {
+            spaceForms(newModel = it)
+        }
         Effect.FOREST -> EffectDesign("forest", FOREST_MODELS) { forestForms(newModel = it) }
         Effect.CYBER -> EffectDesign("cyber", CYBER_MODELS) { cyberForms(newModel = it) }
         Effect.FIREWORKS -> EffectDesign("fireworks", FIREWORK_MODELS) { fireworkForms(newModel = it) }

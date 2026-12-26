@@ -8,8 +8,11 @@ import android.os.Looper
 import android.view.Surface
 import java.util.concurrent.atomic.AtomicInteger
 
-/** Draws effect frames into the surface it is given. All calls arrive on the main thread. */
+/** Draws effect frames into the surface it is given. All functions are called on the main thread. */
 interface EffectProducer {
+    /** How much darker the camera image gets behind the effect, from 0 to 1. Read on the GL threads. */
+    val darkness: Float
+
     fun onSurfaceAvailable(surface: Surface, width: Int, height: Int)
 
     /** The previous frame was picked up, so the next one can be drawn. */
@@ -50,6 +53,8 @@ class EffectLayer(private val producer: EffectProducer) {
     private var frontTexture = 0
 
     val isReady: Boolean get() = frontTexture != 0
+
+    val darkness: Float get() = producer.darkness
 
     fun create(width: Int, height: Int) = preservingGlState {
         externalTexture = newTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES)

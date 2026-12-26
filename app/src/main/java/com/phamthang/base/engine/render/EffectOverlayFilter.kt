@@ -24,6 +24,7 @@ class EffectOverlayFilter private constructor(
 
     private var effectSampler = -1
     private var effectOpacity = -1
+    private var cameraBrightness = -1
 
     override fun onCopy(): BaseFilter = EffectOverlayFilter(layer, isPreview = false)
 
@@ -41,6 +42,7 @@ class EffectOverlayFilter private constructor(
         super.onCreate(programHandle)
         effectSampler = GLES20.glGetUniformLocation(programHandle, "uEffect")
         effectOpacity = GLES20.glGetUniformLocation(programHandle, "uEffectOpacity")
+        cameraBrightness = GLES20.glGetUniformLocation(programHandle, "uCameraBrightness")
         if (isPreview) {
             val scale = minOf(1f, MAX_EFFECT_WIDTH / outputWidth.toFloat())
             layer.create((outputWidth * scale).toInt(), (outputHeight * scale).toInt())
@@ -57,6 +59,7 @@ class EffectOverlayFilter private constructor(
         layer.bind(GLES20.GL_TEXTURE1)
         GLES20.glUniform1i(effectSampler, 1)
         GLES20.glUniform1f(effectOpacity, if (layer.isReady) 1f else 0f)
+        GLES20.glUniform1f(cameraBrightness, 1f - layer.darkness)
         // The camera texture lives in unit 0 and CameraView expects it to stay active.
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
     }
@@ -94,8 +97,9 @@ class EffectOverlayFilter private constructor(
             uniform samplerExternalOES sTexture;
             uniform sampler2D uEffect;
             uniform float uEffectOpacity;
+            uniform float uCameraBrightness;
             void main() {
-                vec3 camera = texture2D(sTexture, vTextureCoord).rgb;
+                vec3 camera = texture2D(sTexture, vTextureCoord).rgb * uCameraBrightness;
                 vec3 light = texture2D(uEffect, vEffectCoord).rgb * uEffectOpacity;
                 gl_FragColor = vec4(camera + light - camera * light, 1.0);
             }

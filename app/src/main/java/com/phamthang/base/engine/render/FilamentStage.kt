@@ -15,6 +15,7 @@ import com.google.android.filament.gltfio.Gltfio
 import com.phamthang.base.domain.effect.Effect
 import com.phamthang.base.domain.hand.HandPose
 import com.phamthang.base.domain.hand.HandsTracker
+import com.phamthang.base.engine.render.effect.CameraDimmer
 import com.phamthang.base.engine.render.effect.EffectDirector
 import com.phamthang.base.engine.render.effect.LightBatch
 import com.phamthang.base.engine.render.effect.PoseGlide
@@ -43,6 +44,7 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
     }
 
     private val glides = List(HandsTracker.MAX_HANDS) { PoseGlide() }
+    private val dimmer = CameraDimmer()
 
     private var swapChain: SwapChain? = null
     private var isDestroyed = false
@@ -53,6 +55,8 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
     /** The hands that carry the effect. Each one keeps its place in the list, which is null without it. */
     var hands: List<HandPose?> = emptyList()
     var effect: Effect = Effect.entries.first()
+
+    override val darkness: Float get() = dimmer.darkness
 
     init {
         Filament.init()
@@ -102,6 +106,7 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
         val now = System.nanoTime()
         val step = ((now - lastFrameNanos) / NANOS_PER_SECOND).coerceAtMost(MAX_STEP_SECONDS)
         lastFrameNanos = now
+        dimmer.update(step, hands, effect)
         lights.clear()
         val time = (now - startNanos) / NANOS_PER_SECOND
         directors.forEachIndexed { index, director ->
