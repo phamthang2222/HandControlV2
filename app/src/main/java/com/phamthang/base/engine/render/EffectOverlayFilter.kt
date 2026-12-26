@@ -88,8 +88,9 @@ class EffectOverlayFilter private constructor(
             }
         """
 
-        // Effects are light on a black background. Screen blending keeps their glow and never
-        // clips the camera image, and black leaves it untouched.
+        // Effects are light on a black background, so how bright a pixel is tells how much of the
+        // camera image it hides: bright shapes hide nearly all of it and keep their color in front
+        // of a white wall, a faint glow lets it through, and black leaves it untouched.
         const val FRAGMENT_SHADER = """#extension GL_OES_EGL_image_external : require
             precision mediump float;
             varying vec2 vTextureCoord;
@@ -98,10 +99,17 @@ class EffectOverlayFilter private constructor(
             uniform sampler2D uEffect;
             uniform float uEffectOpacity;
             uniform float uCameraBrightness;
+            const float OPACITY = 0.95;
+            const float SATURATION = 1.2;
             void main() {
                 vec3 camera = texture2D(sTexture, vTextureCoord).rgb * uCameraBrightness;
                 vec3 light = texture2D(uEffect, vEffectCoord).rgb * uEffectOpacity;
-                gl_FragColor = vec4(camera + light - camera * light, 1.0);
+                float brightest = max(light.r, max(light.g, light.b));
+                float clear = 1.0 - brightest * brightest;
+                float hidden = OPACITY * (1.0 - clear * clear * clear);
+                float gray = dot(light, vec3(0.3, 0.59, 0.11));
+                vec3 color = max(mix(vec3(gray), light, SATURATION), 0.0);
+                gl_FragColor = vec4(min(camera * (1.0 - hidden) + color, 1.0), 1.0);
             }
         """
     }

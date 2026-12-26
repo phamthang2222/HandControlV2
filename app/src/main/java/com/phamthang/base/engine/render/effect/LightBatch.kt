@@ -46,9 +46,9 @@ class LightBatch(val capacity: Int = MAX_SHAPES) {
         next = 0
     }
 
-    /** A round, soft spot of light. */
+    /** A round, soft spot of light. Without a white core it is an aura, which stays faint to let the hand show. */
     fun spot(x: Float, y: Float, radius: Float, color: LightColor, brightness: Float, heat: Float = 0f) =
-        streak(x, y, radius, radius, 0f, color, brightness, heat)
+        streak(x, y, radius, radius, 0f, color, if (heat > 0f) brightness else brightness * AURA, heat)
 
     /** A spot stretched along [angle], given in radians. */
     fun streak(
@@ -126,5 +126,6 @@ class LightBatch(val capacity: Int = MAX_SHAPES) {
         const val VERTICES_PER_SHAPE = 4
         const val FLOATS_PER_SHAPE = FLOATS_PER_VERTEX * VERTICES_PER_SHAPE
         private const val MIN_LENGTH = 1e-6f
+        private const val AURA = 0.45f
     }
 }
