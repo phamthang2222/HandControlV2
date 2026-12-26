@@ -20,10 +20,12 @@ fun fireForms(random: Random = Random.Default, newModel: NewModel): Map<HandGest
         FireWhip(random, newModel(Part.TWO_FINGERS), lean = 0.6f) { it.middleTip }
     ),
     HandGesture.OPEN_PALM to Fireball(random, newModel(Part.OPEN_PALM)),
-    HandGesture.FIST to Volcano(random, newModel(Part.FIST))
+    HandGesture.FIST to Volcano(random, newModel(Part.FIST), List(FLAMES) { newModel(LOOSE_FLAME) })
 )
 
-const val FIRE_MODELS = 5
+private const val FLAMES = 8
+const val FIRE_MODELS = 5 + FLAMES
+private const val LOOSE_FLAME = "loose_flame"
 
 private val FLAME = LightColor(1f, 0.42f, 0.06f)
 private val EMBER = LightColor(1f, 0.08f, 0.01f)
@@ -182,10 +184,29 @@ private class Fireball(random: Random, private val ball: EffectModel) : EffectFo
     }
 }
 
-/** A volcano that heats up over the fist. Opening the hand makes it erupt. */
-private class Volcano(private val random: Random, private val mountain: EffectModel) :
-    ChargedForm(random, FLAME to EMBER) {
+/** Tongues of fire that rise from below and close over the fist. */
+private val RISING_FIRE = FistStyle(
+    colors = FLAME to EMBER,
+    stream = Stream(perSecond = 52f, seconds = 0.9f, tail = 0.2f, points = 6, halfWidth = 0.085f) { progress, mote ->
+        val left = 1f - progress
+        val lick = 0.22f * sin(progress * 9f + mote.b * TWO_PI) * left
+        Vec3((mote.a - 0.5f) * 4.4f * left + lick, -(2.2f + 1.2f * mote.b) * left * left, 0f)
+    },
+    outline = Outline.star(points = 9, depth = 0.4f),
+    spin = 0.35f
+)
 
+/** A volcano on the fist that is about to blow. Opening the hand lets it erupt, and flames drift up like lanterns. */
+private class Volcano(private val random: Random, private val mountain: EffectModel, flames: List<EffectModel>) :
+    ChargedForm(
+        random, RISING_FIRE,
+        Floaters(
+            flames, random,
+            Drift(size = 0.44f, climb = 0.16f, sway = 0.2f, bob = 0.12f, pace = 1.7f, rock = 0.22f, exit = 1.6f, gather = Orbit.COLUMN)
+        )
+    ) {
+
+    private val trails = Dust(random, perSecond = 60f, FLAME to EMBER, fall = -0.7f)
     private val smoke = Flames(random, capacity = 70, perSecond = 70f)
     private val lava = Particles(MAX_LAVA)
     private val lavaEmitter = Emitter(LAVA_PER_SECOND)
@@ -206,6 +227,17 @@ private class Volcano(private val random: Random, private val mountain: EffectMo
     }
 
     override fun hideCharge() = mountain.hide()
+
+    override fun drawAround(floaters: List<Floater>, frame: EffectFrame, lights: LightBatch) {
+        for (floater in floaters) {
+            val flicker = 0.8f + 0.2f * sin(frame.time * 13f + floater.share * 50f)
+            lights.spot(floater.center.x, floater.center.y, floater.radius * 1.7f, EMBER, 0.6f * flicker * floater.glow)
+            trails.feed(
+                floater.center - Vec3(0f, floater.radius * 0.5f, 0f), floater.radius * 0.5f, floater.radius * 2f,
+                frame.step / floaters.size
+            )
+        }
+    }
 
     override fun onRelease(hand: HandInSpace, frame: EffectFrame) =
         lava.burst(hand, BURST, speed = 5f, FLAME to EMBER, random)
@@ -241,6 +273,7 @@ private class Volcano(private val random: Random, private val mountain: EffectMo
 
     override fun drawAlways(frame: EffectFrame, lights: LightBatch) {
         smoke.update(frame.step, lights)
+        trails.update(frame.step, lights)
         lava.update(frame.step, drag = 0.5f, fall = 3.2f)
         lava.draw(lights, brightness = 1.8f, heat = 0.6f)
     }

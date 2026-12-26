@@ -17,18 +17,28 @@ import kotlin.random.Random
  * @param newModel is called [HEART_MODELS] times
  */
 fun heartForms(random: Random = Random.Default, newModel: NewModel): Map<HandGesture, EffectForm> = mapOf(
-    HandGesture.ONE_FINGER to FloatingHeart(random, newModel(Part.ONE_FINGER), radius = 0.42f, above = 0.55f),
-    HandGesture.TWO_FINGERS to LinkedHearts(newModel(Part.TWO_FINGERS)),
+    HandGesture.ONE_FINGER to FloatingHeart(random, newModel(Part.ONE_FINGER), radius = 0.42f, above = 0.55f)
+        .withSpin(newModel, Spin(radius = 0.34f, colors = ROSE to LILAC)),
+    HandGesture.TWO_FINGERS to LinkedHearts(newModel(Part.TWO_FINGERS))
+        .withTwinSpin(newModel, Spin(radius = 0.27f, colors = LILAC to ROSE, lights = 1, climb = 0.8f)),
     HandGesture.OPEN_PALM to WingedHeart(random, newModel(Part.OPEN_PALM)),
     HandGesture.FIST to CagedHeart(random, newModel(Part.FIST), List(SCATTERED) { newModel(Part.ONE_FINGER) })
 )
 
 private const val SCATTERED = 9
-const val HEART_MODELS = 4 + SCATTERED
+const val HEART_MODELS = 4 + SCATTERED + SPIN_MODELS + TWIN_SPIN_MODELS
 
 private val ROSE = LightColor(1f, 0.16f, 0.4f)
 private val WINE = LightColor(0.7f, 0.03f, 0.3f)
 private val LILAC = LightColor(0.55f, 0.2f, 1f)
+
+/** A point on the outline of a heart with a radius of 1, after a part of the way around it from 0 to 1. */
+private fun aroundHeart(part: Float): Vec3 {
+    val angle = part * TWO_PI
+    val x = 16f * sin(angle).pow(3)
+    val y = 13f * cos(angle) - 5f * cos(2 * angle) - 2f * cos(3 * angle) - cos(4 * angle) + 2f
+    return Vec3(x, y, 0f) * (1f / 16f)
+}
 
 /** The outline of a heart. */
 private fun LightBatch.heart(
@@ -36,12 +46,8 @@ private fun LightBatch.heart(
 ) =
     line(
         List(points) { index ->
-            val angle = index * TWO_PI / points
-            val x = 16f * sin(angle).pow(3)
-            val y = 13f * cos(angle) - 5f * cos(2 * angle) - 2f * cos(3 * angle) - cos(4 * angle) + 2f
-            LinePoint(
-                center.x + x * radius / 16f, center.y + y * radius / 16f, halfWidth, color, brightness, heat = 0.4f * brightness
-            )
+            val at = center + aroundHeart(index / points.toFloat()) * radius
+            LinePoint(at.x, at.y, halfWidth, color, brightness, heat = 0.4f * brightness)
         },
         isClosed = true
     )
@@ -153,19 +159,46 @@ private class WingedHeart(random: Random, model: EffectModel) : HeldForm(model, 
     override fun drawAlways(frame: EffectFrame, lights: LightBatch) = rising.update(frame.step, lights)
 }
 
-/** A heart that beats faster in its hoops while a pulse runs past. Opening the hand sets hearts free. */
-private class CagedHeart(random: Random, private val cage: EffectModel, scattered: List<EffectModel>) :
-    ChargedForm(random, ROSE to LILAC) {
+/** Lights that keep the shape of a heart while they close in. */
+private val SHRINKING_HEART = FistStyle(
+    colors = ROSE to LILAC,
+    stream = Stream(perSecond = 56f, seconds = 1.2f, tail = 0.1f, points = 4, halfWidth = 0.04f) { progress, mote ->
+        aroundHeart(mote.a + progress * 0.12f) * (3f * (1f - progress))
+    },
+    outline = Outline.HEART
+)
 
-    private val swarm = Swarm(
-        scattered, random, Flight(seconds = 1.9f, reach = 3.4f, size = 0.42f, climb = 0.5f, sway = 0.12f, speed = 2.5f)
-    )
+/**
+ * A heart that beats faster in its hoops while a pulse runs past. Opening the hand sets hearts free, which
+ * rise like balloons.
+ */
+private class CagedHeart(random: Random, private val cage: EffectModel, scattered: List<EffectModel>) :
+    ChargedForm(
+        random, SHRINKING_HEART,
+        Floaters(
+            scattered, random,
+            Drift(
+                size = 0.42f, climb = 0.18f, sway = 0.14f, bob = 0.05f, rock = 0.16f, exit = 1.4f, speed = 2.5f,
+                // One behind the other on the outline of a heart.
+                gather = { seat, full, phase -> aroundHeart(seat.share + phase * 0.11f) * (2.5f - full) }
+            )
+        )
+    ) {
 
     override fun drawCharge(hand: HandInSpace, full: Float, glow: Float, frame: EffectFrame, lights: LightBatch) {
         val radius = hand.size * (0.95f + 0.2f * full) * glow
         lights.spot(hand.center.x, hand.center.y, radius * 1.4f, WINE, (0.35f + 0.35f * full) * glow)
         lights.spot(hand.center.x, hand.center.y, radius * 0.5f, ROSE, 0.7f * full * glow)
         drawPulse(hand, glow, lights)
+        // Every beat sends another outline into the fist.
+        for (echo in 0 until ECHOES) {
+            val progress = (phase * 0.4f + echo / ECHOES.toFloat()).mod(1f)
+            val light = (0.3f + 0.7f * full) * sin(progress * PI.toFloat()) * glow
+            lights.heart(
+                hand.center, hand.size * (3f - 2.1f * progress), hand.size * 0.03f, if (echo % 2 == 0) ROSE else LILAC,
+                1.3f * light, BIG_HEART_POINTS
+            )
+        }
         cage.showOn(hand, hand.center, radius, brightness = 0.7f + 0.5f * full, phase)
     }
 
@@ -189,7 +222,19 @@ private class CagedHeart(random: Random, private val cage: EffectModel, scattere
 
     override fun hideCharge() = cage.hide()
 
-    override fun onRelease(hand: HandInSpace, frame: EffectFrame) = swarm.start()
+    override fun drawAround(floaters: List<Floater>, frame: EffectFrame, lights: LightBatch) = floaters.forEach {
+        lights.spot(it.center.x, it.center.y, it.radius * 1.6f, WINE, 0.55f * it.glow)
+        if (it.age == 0f) return@forEach
+        // The string of the balloon.
+        lights.line(List(STRING_POINTS) { index ->
+            val along = index / (STRING_POINTS - 1f)
+            val swing = 0.22f * sin(along * 5f - frame.time * 2.6f + it.share * 20f) * along
+            LinePoint(
+                it.center.x + swing * it.radius, it.center.y - it.radius * (0.85f + 1.9f * along), it.radius * 0.035f,
+                LILAC, 1.1f * (1f - along) * minOf(it.glow, it.age), heat = 0.3f
+            )
+        })
+    }
 
     override fun drawRelease(hand: HandInSpace, age: Float, frame: EffectFrame, lights: LightBatch): Boolean {
         for (echo in 0 until ECHOES) {
@@ -201,13 +246,12 @@ private class CagedHeart(random: Random, private val cage: EffectModel, scattere
                 if (echo % 2 == 0) ROSE else LILAC, 1.6f * left, BIG_HEART_POINTS
             )
         }
-        return swarm.draw(hand, age) { center, radius, glow ->
-            lights.spot(center.x, center.y, radius * 1.6f, WINE, 0.5f * glow)
-        }
+        return age < 1.4f
     }
 
     private companion object {
         const val PULSE_POINTS = 90
         const val ECHOES = 3
+        const val STRING_POINTS = 9
     }
 }

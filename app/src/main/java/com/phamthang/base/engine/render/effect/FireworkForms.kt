@@ -15,17 +15,25 @@ import kotlin.random.Random
  * @param newModel is called [FIREWORK_MODELS] times
  */
 fun fireworkForms(random: Random = Random.Default, newModel: NewModel): Map<HandGesture, EffectForm> = mapOf(
-    HandGesture.ONE_FINGER to Sparkler(random, newModel(Part.ONE_FINGER)),
-    HandGesture.TWO_FINGERS to Rockets(random, List(2) { newModel(Part.TWO_FINGERS) }),
+    HandGesture.ONE_FINGER to Sparkler(random, newModel(Part.ONE_FINGER))
+        .withSpin(newModel, Spin(radius = 0.34f, colors = GOLD to ROSE, lights = 6, turns = 1.1f)),
+    HandGesture.TWO_FINGERS to Rockets(random, List(2) { newModel(Part.TWO_FINGERS) })
+        .withTwinSpin(newModel, Spin(radius = 0.29f, colors = GOLD to BLUE, lights = 4, turns = 0.7f)),
     HandGesture.OPEN_PALM to PalmBlossoms(random, BLOSSOMS.map { Blossom(newModel(it.first), it.second) }),
-    HandGesture.FIST to FireworkShell(random, newModel(Part.FIST), List(FINALE) {
-        val (part, color) = BLOSSOMS[it % BLOSSOMS.size]
-        Blossom(newModel(part), color)
-    })
+    HandGesture.FIST to FireworkShell(
+        random, newModel(Part.FIST),
+        finale = List(FINALE) {
+            val (part, color) = BLOSSOMS[it % BLOSSOMS.size]
+            Blossom(newModel(part), color)
+        },
+        lanterns = List(LANTERNS) { newModel(LANTERN) }
+    )
 )
 
 private const val FINALE = 8
-const val FIREWORK_MODELS = 8 + FINALE
+private const val LANTERNS = 8
+const val FIREWORK_MODELS = 8 + FINALE + LANTERNS + SPIN_MODELS + TWIN_SPIN_MODELS
+private const val LANTERN = "loose_lantern"
 
 private val GOLD = LightColor(1f, 0.6f, 0.2f)
 private val ROSE = LightColor(1f, 0.12f, 0.3f)
@@ -220,9 +228,36 @@ private class PalmBlossoms(random: Random, private val blossoms: List<Blossom>) 
     }
 }
 
-/** A shell with a burning fuse. Opening the hand sends up the finale. */
-private class FireworkShell(private val random: Random, private val shell: EffectModel, private val finale: List<Blossom>) :
-    ChargedForm(random, GOLD to ROSE, keepsStage = true) {
+/** Fireworks that run backwards: sparks fall together to a point, which then flies into the shell. */
+private val BACKWARDS = FistStyle(
+    colors = GOLD to ROSE,
+    stream = Stream(perSecond = 75f, seconds = 1.2f, tail = 0.13f, points = 5, halfWidth = 0.034f) { progress, mote ->
+        val burst = mote.number / SPARKS_PER_BURST
+        val middle = direction(burst * 2.4f, 2.5f)
+        val spread = (1f - progress / JOIN_AT).coerceAtLeast(0f)
+        val fly = ((progress - JOIN_AT) / (1f - JOIN_AT)).coerceAtLeast(0f)
+        middle * (1f - fly * fly) + direction(mote.a * TWO_PI, 1.1f * spread * (0.6f + 0.4f * mote.b))
+    },
+    outline = Outline.star(points = 16, depth = 0.45f)
+)
+
+private const val SPARKS_PER_BURST = 14
+private const val JOIN_AT = 0.55f
+
+/** A shell with a burning fuse. Opening the hand sends up the finale, and lanterns that rise into the sky. */
+private class FireworkShell(
+    private val random: Random,
+    private val shell: EffectModel,
+    private val finale: List<Blossom>,
+    lanterns: List<EffectModel>
+) : ChargedForm(
+    random, BACKWARDS,
+    Floaters(
+        lanterns, random,
+        Drift(size = 0.4f, climb = 0.2f, sway = 0.12f, bob = 0.04f, pace = 0.8f, rock = 0.12f, exit = 0.8f, gather = Orbit.COLUMN)
+    ),
+    keepsStage = true
+) {
 
     private class Launch(val target: Vec3, val start: Float, val size: Float, val turn: Float)
 
@@ -251,6 +286,12 @@ private class FireworkShell(private val random: Random, private val shell: Effec
     }
 
     override fun hideCharge() = shell.hide()
+
+    override fun drawAround(floaters: List<Floater>, frame: EffectFrame, lights: LightBatch) = floaters.forEach {
+        val flicker = 0.85f + 0.15f * sin(frame.time * 11f + it.share * 40f)
+        lights.spot(it.center.x, it.center.y, it.radius * 1.9f, GOLD, 0.55f * flicker * it.glow)
+        lights.spot(it.center.x, it.center.y - it.radius * 0.55f, it.radius * 0.5f, GOLD, 1.3f * flicker * it.glow, heat = 0.7f)
+    }
 
     override fun onRelease(hand: HandInSpace, frame: EffectFrame) {
         // One column for each, so that they cover the width of the view.

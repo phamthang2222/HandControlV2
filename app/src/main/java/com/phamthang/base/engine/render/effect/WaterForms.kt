@@ -2,6 +2,7 @@ package com.phamthang.base.engine.render.effect
 
 import com.phamthang.base.domain.hand.HandGesture
 import com.phamthang.base.domain.hand.Vec3
+import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -15,10 +16,13 @@ fun waterForms(random: Random = Random.Default, newModel: NewModel): Map<HandGes
     HandGesture.ONE_FINGER to WaterDrop(newModel(Part.ONE_FINGER)),
     HandGesture.TWO_FINGERS to LeapingStream(random, newModel(Part.TWO_FINGERS)),
     HandGesture.OPEN_PALM to FishBowl(random, newModel(Part.OPEN_PALM)),
-    HandGesture.FIST to Whirlpool(random, newModel(WHIRL), newModel(SPLASH))
+    HandGesture.FIST to Whirlpool(random, newModel(WHIRL), newModel(SPLASH), List(LOOSE) { newModel(if (it % 2 == 0) DROP else FISH) })
 )
 
-const val WATER_MODELS = 5
+private const val LOOSE = 8
+const val WATER_MODELS = 5 + LOOSE
+private const val DROP = "loose_drop"
+private const val FISH = "loose_fish"
 private const val WHIRL = "${Part.FIST}_whirl"
 private const val SPLASH = "${Part.FIST}_splash"
 
@@ -136,12 +140,35 @@ private class FishBowl(private val random: Random, private val bowl: EffectModel
     }
 }
 
-/** A whirlpool that spins up around the fist. Opening the hand sends out a wave. */
+/** Three streams that curl into the fist. */
+private val STREAMS = FistStyle(
+    colors = AQUA to DEPTH,
+    stream = Stream(perSecond = 84f, seconds = 1.1f, tail = 0.16f, points = 6, halfWidth = 0.055f) { progress, mote ->
+        val left = 1f - progress
+        val angle = mote.number % 3 * TWO_PI / 3 + 2.8f * progress + (mote.a - 0.5f) * 0.3f
+        val reach = 3.2f * left + 0.12f * sin(progress * 14f + mote.b * 4f) * left
+        Vec3(cos(angle) * reach, sin(angle) * reach, 0f)
+    },
+    outline = Outline.petals(count = 12, depth = 0.16f),
+    spin = 0.5f
+)
+
+/**
+ * A whirlpool that spins up around the fist. Opening the hand sends out a wave. Its drops hang in the air
+ * like bubbles, and fish swim between them.
+ */
 private class Whirlpool(
     private val random: Random,
     private val whirl: EffectModel,
-    private val splash: EffectModel
-) : ChargedForm(random, AQUA to DEPTH) {
+    private val splash: EffectModel,
+    loose: List<EffectModel>
+) : ChargedForm(
+    random, STREAMS,
+    Floaters(
+        loose, random,
+        Drift(size = 0.42f, sway = 0.36f, bob = 0.16f, pace = 0.9f, rock = 0.25f, circling = 0.07f, speed = 2f, gather = Orbit.SPIRAL)
+    )
+) {
 
     private val spray = Spray(random, capacity = 90, perSecond = 80f)
     private val drops = Particles(DROPS)
@@ -158,6 +185,16 @@ private class Whirlpool(
     }
 
     override fun hideCharge() = whirl.hide()
+
+    override fun drawAround(floaters: List<Floater>, frame: EffectFrame, lights: LightBatch) = floaters.forEach {
+        // A bubble of light around each of them.
+        lights.spot(it.center.x, it.center.y, it.radius * 1.5f, DEPTH, 0.6f * it.glow)
+        val wobble = 1f + 0.05f * sin(frame.time * 4f + it.share * 30f)
+        lights.ring(
+            it.center, it.radius * 1.3f, it.radius * 0.05f, AQUA, 1.3f * it.glow, flatness = wobble, slant = it.share * 6f,
+            shade = { angle -> 0.35f + 0.65f * cos(angle - 1.9f).coerceAtLeast(0f) }
+        )
+    }
 
     override fun onRelease(hand: HandInSpace, frame: EffectFrame) =
         drops.burst(hand, DROPS, speed = 8f, AQUA to DEPTH, random)

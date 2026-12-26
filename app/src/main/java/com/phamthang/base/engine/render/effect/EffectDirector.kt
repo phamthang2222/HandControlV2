@@ -25,8 +25,13 @@ class EffectDirector(private val newForms: (Effect) -> Map<HandGesture, EffectFo
         val forms = effects.getOrPut(chosen) { newForms(chosen) }
         val finishing = forms.values.firstOrNull { it.isFinishing }
         val onStage = pose?.let { forms[it.gesture] }?.takeIf { finishing == null || finishing === it }
-        for (form in effects.values.flatMap { it.values }) {
-            form.update(EffectFrame(time, step, hand.takeIf { form === onStage }, pose?.gesture, space), lights)
+        for ((effect, all) in effects) {
+            for (form in all.values) {
+                val frame = EffectFrame(
+                    time, step, hand.takeIf { form === onStage }, pose?.gesture, space, isChosen = effect == chosen
+                )
+                form.update(frame, lights)
+            }
         }
     }
 }

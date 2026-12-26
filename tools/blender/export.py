@@ -13,6 +13,10 @@ What the app expects of a file:
   "one_finger", "two_fingers", "open_palm" and "fist". They all sit around the origin, so hide the
   others while you work on one. Some gestures have parts that the app moves on their own, such as
   "two_fingers_star" and "two_fingers_moon" in stars.blend.
+- Names that start otherwise belong to no gesture: "loose_..." are small shapes that a fist gathers and that
+  then float on the screen. "spin_one_finger" and "spin_two_fingers" are rings that turn around a fingertip,
+  which points up at the origin. "finger" stands in for the finger itself: black is invisible in the app,
+  but it hides the part of a ring that is behind it.
 - The app draws an object once for each of its materials. The newer files paint all their shapes with one
   material, "paint", which reads its colors from a small palette image. That keeps them light on phones.
 - A shape that the app bends lies stretched out along Z. Its bones have no parent and

@@ -2,6 +2,7 @@ package com.phamthang.base.engine.render.effect
 
 import com.phamthang.base.domain.hand.HandGesture
 import com.phamthang.base.domain.hand.Vec3
+import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
@@ -13,16 +14,18 @@ import kotlin.random.Random
  * @param newModel is called [FOREST_MODELS] times
  */
 fun forestForms(random: Random = Random.Default, newModel: NewModel): Map<HandGesture, EffectForm> = mapOf(
-    HandGesture.ONE_FINGER to Sprout(random, newModel(Part.ONE_FINGER)),
+    HandGesture.ONE_FINGER to Sprout(random, newModel(Part.ONE_FINGER))
+        .withSpin(newModel, Spin(radius = 0.32f, colors = FIREFLY to SPRING, turns = 0.4f)),
     HandGesture.TWO_FINGERS to Greenery(random, newModel(Part.TWO_FINGERS), radius = 0.95f, fireflies = 7) {
         it.overFingers(0.8f)
-    },
+    }
+        .withTwinSpin(newModel, Spin(radius = 0.28f, colors = FIREFLY to SPRING, lights = 2, climb = 0.9f)),
     HandGesture.OPEN_PALM to Greenery(random, newModel(Part.OPEN_PALM), radius = 1.45f, fireflies = 14) { it.center },
     HandGesture.FIST to SeedOfLeaves(random, listOf(SEED, VINES).map(newModel), List(LEAVES) { newModel(LEAF) })
 )
 
 private const val LEAVES = 12
-const val FOREST_MODELS = 5 + LEAVES
+const val FOREST_MODELS = 5 + LEAVES + SPIN_MODELS + TWIN_SPIN_MODELS
 private const val SEED = "${Part.FIST}_seed"
 private const val VINES = "${Part.FIST}_vines"
 private const val LEAF = "${Part.FIST}_leaf"
@@ -113,14 +116,35 @@ private class Greenery(
     }
 }
 
-/** A seed that lights up inside its vines. Opening the hand scatters leaves in a whirl. */
+/** Pollen that wanders towards the seed on gentle bends. */
+private val POLLEN_DRIFT = FistStyle(
+    colors = SPRING to FIREFLY,
+    stream = Stream(perSecond = 40f, seconds = 1.9f, tail = 0.09f, points = 5, halfWidth = 0.04f) { progress, mote ->
+        val left = 1f - progress
+        val way = direction(mote.a * TWO_PI + 0.7f * sin(progress * 5f + mote.b * TWO_PI), 1f)
+        way * ((2.2f + 1.2f * mote.b) * left)
+    },
+    outline = Outline.spikes(count = 9, depth = 0.6f),
+    spin = 0.8f
+)
+
+/**
+ * A seed that lights up inside its vines, while more of them reach for it. Opening the hand scatters leaves
+ * in a whirl. They sail through the air before they come down.
+ */
 private class SeedOfLeaves(private val random: Random, private val parts: List<EffectModel>, leaves: List<EffectModel>) :
-    ChargedForm(random, SPRING to FIREFLY) {
+    ChargedForm(
+        random, POLLEN_DRIFT,
+        Floaters(
+            leaves, random,
+            Drift(
+                size = 0.36f, climb = -0.14f, sway = 0.55f, bob = 0.18f, pace = 1.4f, rock = 0.8f, tumble = 1.4f, exit = -0.9f,
+                gather = Orbit.COLUMN
+            )
+        )
+    ) {
 
     private val pollen = Particles(POLLEN)
-    private val leaves = Swarm(
-        leaves, random, Flight(seconds = 2.4f, reach = 3.4f, size = 0.34f, climb = 0.25f, sway = 0.4f, tumble = 3.2f)
-    )
 
     override fun drawCharge(hand: HandInSpace, full: Float, glow: Float, frame: EffectFrame, lights: LightBatch) {
         val radius = hand.size * (1.15f + 0.15f * full) * glow
@@ -129,12 +153,40 @@ private class SeedOfLeaves(private val random: Random, private val parts: List<E
         lights.spot(hand.center.x, hand.center.y, radius * (0.45f + 0.3f * full), SPRING, 0.7f * full * glow, heat = 0.3f)
         vines.showOn(hand, hand.center, radius, brightness = 0.8f + 0.4f * full, phase)
         seed.showOn(hand, hand.center, radius * (0.75f + 0.35f * full), brightness = 0.6f + 0.8f * full, phase)
+        for (vine in 0 until REACHING_VINES) drawVine(hand, vine, full, glow, lights)
+    }
+
+    /** A vine that grows towards the fist from outside. It has a leaf on every bend. */
+    private fun drawVine(hand: HandInSpace, vine: Int, full: Float, glow: Float, lights: LightBatch) {
+        val points = List(VINE_POINTS) { index ->
+            val along = index / (VINE_POINTS - 1f) * full
+            val angle = (vine + 0.5f) * TWO_PI / REACHING_VINES + 1.6f * along + 0.16f * sin(along * 15f + vine)
+            hand.center + direction(angle, hand.size * (3.6f - 2.5f * along))
+        }
+        lights.line(points.mapIndexed { index, at ->
+            LinePoint(at.x, at.y, hand.size * 0.03f, MOSS.mix(SPRING, 0.5f), 1.7f * glow * minOf(1f, index * 0.3f), heat = 0.15f)
+        })
+        for (index in 3 until VINE_POINTS step 3) {
+            val way = points[index] - points[index - 1]
+            val side = if (index % 2 == 0) 0.9f else -0.9f
+            val angle = atan2(way.y, way.x) + side
+            val tip = points[index] + direction(angle, hand.size * 0.15f)
+            lights.streak(tip.x, tip.y, hand.size * 0.17f * full, hand.size * 0.075f * full, angle, SPRING, 1.4f * glow, heat = 0.2f)
+        }
     }
 
     override fun hideCharge() = parts.forEach(EffectModel::hide)
 
+    override fun drawAround(floaters: List<Floater>, frame: EffectFrame, lights: LightBatch) = floaters.forEach {
+        lights.spot(it.center.x, it.center.y, it.radius * 1.3f, MOSS, 0.45f * it.glow)
+        // A firefly that goes along with every other leaf.
+        if (it.seat.number % 2 == 1) return@forEach
+        val way = direction(frame.time * 1.9f + it.share * 20f, it.radius * 1.5f)
+        val light = 0.6f + 0.4f * sin(frame.time * 5f + it.share * 33f)
+        lights.spot(it.center.x + way.x, it.center.y + way.y * 0.6f, it.radius * 0.2f, FIREFLY, 1.8f * light * it.glow, heat = 0.7f)
+    }
+
     override fun onRelease(hand: HandInSpace, frame: EffectFrame) {
-        leaves.start()
         pollen.burst(hand, POLLEN, speed = 6f, FIREFLY to SPRING, random)
     }
 
@@ -154,7 +206,7 @@ private class SeedOfLeaves(private val random: Random, private val parts: List<E
                 })
             }
         }
-        return leaves.draw(hand, age)
+        return left > 0f
     }
 
     override fun drawAlways(frame: EffectFrame, lights: LightBatch) {
@@ -167,5 +219,7 @@ private class SeedOfLeaves(private val random: Random, private val parts: List<E
         const val GUST_SECONDS = 1.3f
         const val GUSTS = 5
         const val GUST_POINTS = 18
+        const val REACHING_VINES = 6
+        const val VINE_POINTS = 22
     }
 }

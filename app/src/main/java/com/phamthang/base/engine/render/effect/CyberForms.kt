@@ -3,7 +3,9 @@ package com.phamthang.base.engine.render.effect
 import com.phamthang.base.domain.hand.HandGesture
 import com.phamthang.base.domain.hand.Vec3
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.sign
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.random.Random
@@ -15,13 +17,18 @@ import kotlin.random.Random
  * @param newModel is called [CYBER_MODELS] times
  */
 fun cyberForms(random: Random = Random.Default, newModel: NewModel): Map<HandGesture, EffectForm> = mapOf(
-    HandGesture.ONE_FINGER to Sight(newModel(Part.ONE_FINGER)),
-    HandGesture.TWO_FINGERS to DataCube(random, newModel(Part.TWO_FINGERS)),
+    HandGesture.ONE_FINGER to Sight(newModel(Part.ONE_FINGER))
+        .withSpin(newModel, Spin(radius = 0.32f, colors = AMBER to NEON, lights = 1, turns = 0.7f)),
+    HandGesture.TWO_FINGERS to DataCube(random, newModel(Part.TWO_FINGERS))
+        .withTwinSpin(newModel, Spin(radius = 0.29f, colors = NEON to ABYSS, lights = 2, climb = 0.8f)),
     HandGesture.OPEN_PALM to Reactor(newModel(Part.OPEN_PALM)),
-    HandGesture.FIST to HexagonDome(random, newModel(DOME), newModel(PANELS))
+    HandGesture.FIST to HexagonDome(random, newModel(DOME), newModel(PANELS), List(LOOSE) { newModel(if (it % 2 == 0) CUBE else HEXAGON) })
 )
 
-const val CYBER_MODELS = 5
+private const val LOOSE = 8
+const val CYBER_MODELS = 5 + LOOSE + SPIN_MODELS + TWIN_SPIN_MODELS
+private const val CUBE = "loose_cube"
+private const val HEXAGON = "loose_hexagon"
 private const val DOME = "${Part.FIST}_dome"
 private const val PANELS = "${Part.FIST}_parts"
 
@@ -125,9 +132,41 @@ private class Reactor(model: EffectModel) : HeldForm(model, radius = 1.4f, speed
     }
 }
 
-/** A dome of hexagons that charges. Opening the hand fires a beam and blows the dome apart. */
-private class HexagonDome(private val random: Random, private val dome: EffectModel, private val panels: EffectModel) :
-    ChargedForm(random, NEON to AMBER) {
+/** Pulses on the lines of a circuit board. They turn at right angles only. */
+private val CIRCUIT = FistStyle(
+    colors = NEON to AMBER,
+    stream = Stream(perSecond = 24f, seconds = 1.1f, tail = 0.34f, points = 14, halfWidth = 0.028f, head = 0.16f) { progress, mote ->
+        val side = if (mote.number % 2 == 0) 1f else -1f
+        val lane = ((mote.a * 13f).toInt() - 6) * 0.42f
+        val turnAt = side * (0.5f + 0.3f * (mote.number / 2 % 4))
+        // Along its lane, then up or down to the fist, and then inwards.
+        val first = 3.4f - abs(turnAt)
+        val way = progress * (first + abs(lane) + abs(turnAt))
+        when {
+            way < first -> Vec3(side * (3.4f - way), lane, 0f)
+            way < first + abs(lane) -> Vec3(turnAt, lane - sign(lane) * (way - first), 0f)
+            else -> Vec3(turnAt - side * (way - first - abs(lane)), 0f, 0f)
+        }
+    },
+    outline = Outline.polygon(6)
+)
+
+/**
+ * A dome of hexagons that charges on a circuit board. Opening the hand fires a beam and blows the dome apart.
+ * Cubes and hexagons stay in the air and send data to each other.
+ */
+private class HexagonDome(
+    private val random: Random,
+    private val dome: EffectModel,
+    private val panels: EffectModel,
+    loose: List<EffectModel>
+) : ChargedForm(
+    random, CIRCUIT,
+    Floaters(
+        loose, random,
+        Drift(size = 0.42f, sway = 0.05f, bob = 0.1f, pace = 0.9f, rock = 0.3f, tumble = 1.2f, gather = Orbit.tilted(height = 0.5f))
+    )
+) {
 
     private val sparks = Particles(SPARKS)
 
@@ -145,6 +184,25 @@ private class HexagonDome(private val random: Random, private val dome: EffectMo
     }
 
     override fun hideCharge() = dome.hide()
+
+    override fun drawAround(floaters: List<Floater>, frame: EffectFrame, lights: LightBatch) {
+        for (floater in floaters) {
+            lights.spot(floater.center.x, floater.center.y, floater.radius * 1.6f, ABYSS, 0.7f * floater.glow)
+        }
+        // Data runs between neighbours, around one corner.
+        for ((one, next) in floaters.sortedBy { it.center.y }.zipWithNext()) {
+            val light = (minOf(one.age, next.age) - 0.8f).coerceIn(0f, 1f) * minOf(one.glow, next.glow)
+            if (light == 0f) continue
+            val corner = Vec3(next.center.x, one.center.y, 0f)
+            lights.link(one.center, corner, one.radius * 0.05f, NEON, 1.1f * light)
+            lights.link(corner, next.center, one.radius * 0.05f, NEON, 1.1f * light)
+            val across = (corner - one.center).length
+            val way = (frame.time * 0.5f + one.share * 3f).mod(1f) * (across + (next.center - corner).length)
+            val pulse = if (way < across) one.center + (corner - one.center) * (way / across)
+            else corner + ((next.center - corner).normalizedOrNull() ?: Vec3(0f, 0f, 0f)) * (way - across)
+            lights.spot(pulse.x, pulse.y, one.radius * 0.26f, AMBER, 2f * light, heat = 0.9f)
+        }
+    }
 
     override fun onRelease(hand: HandInSpace, frame: EffectFrame) =
         sparks.burst(hand, SPARKS, speed = 7f, NEON to AMBER, random)

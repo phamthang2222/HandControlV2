@@ -19,10 +19,11 @@ fun lightningForms(random: Random = Random.Default, newModel: NewModel): Map<Han
     HandGesture.ONE_FINGER to FingerSparks(random, newModel(Part.ONE_FINGER)),
     HandGesture.TWO_FINGERS to LightningTree(random, newModel(Part.TWO_FINGERS)),
     HandGesture.OPEN_PALM to LightningBall(random, newModel(Part.OPEN_PALM)),
-    HandGesture.FIST to ThunderCharge(random, newModel(Part.FIST))
+    HandGesture.FIST to ThunderCharge(random, newModel(Part.FIST), List(THUNDERBOLTS) { newModel(Part.ONE_FINGER) })
 )
 
-const val LIGHTNING_MODELS = 4
+private const val THUNDERBOLTS = 7
+const val LIGHTNING_MODELS = 4 + THUNDERBOLTS
 
 private val BLUE = LightColor(0.12f, 0.3f, 1f)
 private val ICE = LightColor(0.35f, 0.7f, 1f)
@@ -238,10 +239,26 @@ private class LightningBall(private val random: Random, private val ball: Effect
     }
 }
 
-/** A wheel of thunderbolts that spins up around a fist. Opening it sends bolts across the screen. */
-private class ThunderCharge(private val random: Random, private val wheel: EffectModel) : EffectForm {
+/** Short zigzags that shoot straight into the fist. */
+private val ZIGZAGS = FistStyle(
+    colors = ICE to BLUE,
+    stream = Stream(perSecond = 34f, seconds = 0.42f, tail = 0.4f, points = 7, halfWidth = 0.03f) { progress, mote ->
+        val kink = (if ((progress * 9f).toInt() % 2 == 0) 0.16f else -0.16f) * (1f - progress)
+        val way = direction(mote.a * TWO_PI, 1f)
+        way * ((2.2f + 1.4f * mote.b) * (1f - progress)) + Vec3(-way.y, way.x, 0f) * kink
+    },
+    outline = Outline.torn(teeth = 17, depth = 0.55f)
+)
+
+/**
+ * A turning wheel of lightning around the fist, which draws bolts out of the sky. Opening the hand sends
+ * lightning to all sides. Thunderbolts stay in the air, and sparks jump between them.
+ */
+private class ThunderCharge(private val random: Random, private val wheel: EffectModel, thunderbolts: List<EffectModel>) :
+    ChargedForm(random, ZIGZAGS, Floaters(thunderbolts, random, Drift(size = 0.4f, sway = 0.1f, bob = 0.16f, pace = 2.2f, tumble = 1.6f))) {
 
     private class Crawler(val bolt: Bolt, val from: Float, val span: Float, val distance: Float)
+    private class Jump(val bolt: Bolt, val pair: Int)
     private class Strike(val angle: Float) {
         lateinit var trunk: Bolt
         lateinit var branch: Bolt
@@ -249,72 +266,66 @@ private class ThunderCharge(private val random: Random, private val wheel: Effec
         var bend = 0f
     }
 
-    private val presence = Presence()
-    private val charge = FistCharge()
     private val strikes = Strikes()
-    private val inflow = Inflow(random, BLUE to ICE)
-    private val wave = ShockWave(outer = ICE, inner = BLUE)
+    private var isStriking = false
     private var crawlers = emptyList<Crawler>()
+    private var called = emptyList<Strike>()
     private var thunder = emptyList<Strike>()
-    private var origin: HandInSpace? = null
-    private var phase = 0f
+    private var jumps = emptyList<Jump>()
 
-    override val isFinishing: Boolean get() = charge.isReleasing
-
-    override fun update(frame: EffectFrame, lights: LightBatch) {
-        val hand = presence.update(frame)
-        val isStriking = strikes.isDue(frame.step)
-        if (charge.update(frame) && hand != null) {
-            origin = hand
-            wave.start(hand)
-            inflow.clear()
-            thunder = List(STRIKES) { Strike(angle = (it + random.nextFloat() * 0.7f) * TWO_PI / STRIKES).also(::reshape) }
-        }
-        inflow.update(frame.step, isFlowing = frame.hand != null)
-        if (hand != null && !charge.isReleasing) {
-            // The faster it turns, the fuller the charge.
-            phase += frame.step * (1f + 4f * charge.level)
-            val radius = hand.size * (0.95f + 0.35f * charge.level) * presence.glow
-            wheel.showOn(hand, hand.center, radius, brightness = 0.4f + 0.8f * charge.level, phase)
-            drawFist(hand, isStriking, lights)
-        } else {
-            wheel.hide()
-        }
-        wave.update(frame.step, lights)
-        drawThunder(isStriking, frame.space, lights)
-    }
-
-    private fun drawFist(hand: HandInSpace, isStriking: Boolean, lights: LightBatch) {
-        val level = charge.level
+    override fun drawCharge(hand: HandInSpace, full: Float, glow: Float, frame: EffectFrame, lights: LightBatch) {
+        val radius = hand.size * (0.95f + 0.35f * full) * glow
+        wheel.showOn(hand, hand.center, radius, brightness = 0.4f + 0.8f * full, phase)
         if (isStriking) {
-            crawlers = List(2 + (3 * level).toInt()) {
+            crawlers = List(2 + (3 * full).toInt()) {
                 Crawler(
                     Bolt(random, halvings = 4), random.angle(), 0.8f + 1.4f * random.nextFloat(),
                     distance = 0.55f + 0.5f * random.nextFloat()
                 )
             }
+            called = List((3.4f * full).toInt()) { Strike(random.angle()).also(::reshape) }
         }
-        inflow.draw(hand.center, hand.size, presence.glow * 0.7f, lights)
-        lights.spot(hand.center.x, hand.center.y, hand.size * (0.9f + 0.8f * level), BLUE, 0.5f * presence.glow)
-        lights.spot(hand.center.x, hand.center.y, hand.size * 0.45f * level, ICE, presence.glow, heat = 1f)
+        lights.spot(hand.center.x, hand.center.y, hand.size * (0.9f + 0.8f * full), BLUE, 0.5f * glow)
+        lights.spot(hand.center.x, hand.center.y, hand.size * 0.45f * full, ICE, glow, heat = 1f)
         for (crawler in crawlers) {
-            val radius = hand.size * crawler.distance * (0.9f + 0.3f * level)
-            val from = hand.center + direction(crawler.from, radius)
-            val to = hand.center + direction(crawler.from + crawler.span, radius)
-            val arch = direction(crawler.from + crawler.span / 2, radius * (1f - cos(crawler.span / 2)))
-            crawler.bolt.draw(lights, from, to, hand.size, presence.glow * (0.4f + 0.6f * level), arch)
+            val distance = hand.size * crawler.distance * (0.9f + 0.3f * full)
+            val from = hand.center + direction(crawler.from, distance)
+            val to = hand.center + direction(crawler.from + crawler.span, distance)
+            val arch = direction(crawler.from + crawler.span / 2, distance * (1f - cos(crawler.span / 2)))
+            crawler.bolt.draw(lights, from, to, hand.size, glow * (0.4f + 0.6f * full), arch)
+        }
+        for (strike in called) {
+            val from = hand.center + direction(strike.angle, hand.size * 5f)
+            val to = hand.center + direction(strike.angle, hand.size * 0.5f)
+            strike.trunk.draw(lights, from, to, hand.size, 0.9f * full * glow, width = 1.2f)
         }
     }
 
-    private fun drawThunder(isStriking: Boolean, space: ViewSpace, lights: LightBatch) {
-        val hand = origin ?: return
-        val left = 1f - charge.sinceRelease / THUNDER_SECONDS
-        if (left <= 0f) {
-            origin = null
-            return
+    override fun hideCharge() = wheel.hide()
+
+    override fun drawAround(floaters: List<Floater>, frame: EffectFrame, lights: LightBatch) {
+        isStriking = strikes.isDue(frame.step)
+        for (floater in floaters) {
+            lights.spot(floater.center.x, floater.center.y, floater.radius * 1.5f, BLUE, 0.55f * floater.glow)
         }
+        if (floaters.size < 2) return
+        if (isStriking) jumps = List(JUMPS) { Jump(Bolt(random, halvings = 4), random.nextInt(floaters.size)) }
+        for (jump in jumps) {
+            val from = floaters[jump.pair % floaters.size]
+            val to = floaters.filter { it !== from }.minBy { (it.center - from.center).length }
+            jump.bolt.draw(lights, from.center, to.center, from.radius * 2.4f, 0.8f * minOf(from.glow, to.glow))
+        }
+    }
+
+    override fun onRelease(hand: HandInSpace, frame: EffectFrame) {
+        thunder = List(STRIKES) { Strike(angle = (it + random.nextFloat() * 0.7f) * TWO_PI / STRIKES).also(::reshape) }
+    }
+
+    override fun drawRelease(hand: HandInSpace, age: Float, frame: EffectFrame, lights: LightBatch): Boolean {
+        val left = 1f - age / THUNDER_SECONDS
+        if (left <= 0f) return false
         // Far enough to leave the screen wherever the hand is.
-        val reach = space.width + space.height
+        val reach = frame.space.width + frame.space.height
         for (strike in thunder) {
             if (isStriking) reshape(strike)
             val end = hand.center + direction(strike.angle + strike.bend, reach * 0.6f)
@@ -323,6 +334,7 @@ private class ThunderCharge(private val random: Random, private val wheel: Effec
             val branchEnd = fork + direction(strike.angle + strike.fork, reach * 0.18f)
             strike.branch.draw(lights, fork, branchEnd, hand.size, 0.7f * left)
         }
+        return true
     }
 
     private fun reshape(strike: Strike) {
@@ -334,6 +346,7 @@ private class ThunderCharge(private val random: Random, private val wheel: Effec
 
     private companion object {
         const val STRIKES = 8
+        const val JUMPS = 3
         const val THUNDER_SECONDS = 0.7f
     }
 }

@@ -14,8 +14,14 @@ import kotlin.random.Random
  * @param newModel is called [GEM_MODELS] times
  */
 fun gemForms(random: Random = Random.Default, newModel: NewModel): Map<HandGesture, EffectForm> = mapOf(
-    HandGesture.ONE_FINGER to Diamond(random, newModel(Part.ONE_FINGER)),
-    HandGesture.TWO_FINGERS to TwinCrystals(random, newModel(Part.TWO_FINGERS)),
+    HandGesture.ONE_FINGER to Diamond(random, newModel(Part.ONE_FINGER))
+        .withSpin(newModel, Spin(radius = 0.34f, colors = ICE to NIGHT, turns = 0.45f)),
+    HandGesture.TWO_FINGERS to TwinCrystals(random, newModel(Part.TWO_FINGERS))
+        .withTwinSpin(
+            newModel,
+            index = Spin(radius = 0.3f, colors = RUBY to AMETHYST, lights = 1),
+            middle = Spin(radius = 0.3f, colors = ICE to NIGHT, lights = 1)
+        ),
     HandGesture.OPEN_PALM to Jewel(random, newModel(Part.OPEN_PALM)),
     HandGesture.FIST to Geode(random, listOf(ROCK_TOP, ROCK_BOTTOM, CORE).map(newModel), List(LOOSE_GEMS) {
         newModel(GEMS[it % GEMS.size])
@@ -23,7 +29,7 @@ fun gemForms(random: Random = Random.Default, newModel: NewModel): Map<HandGestu
 )
 
 private const val LOOSE_GEMS = 9
-const val GEM_MODELS = 6 + LOOSE_GEMS
+const val GEM_MODELS = 6 + LOOSE_GEMS + SPIN_MODELS + TWIN_SPIN_MODELS
 private const val ROCK_TOP = "${Part.FIST}_top"
 private const val ROCK_BOTTOM = "${Part.FIST}_bottom"
 private const val CORE = "${Part.FIST}_core"
@@ -131,15 +137,34 @@ private class Jewel(random: Random, model: EffectModel) : HeldForm(model, radius
     }
 }
 
-/** A rock that opens a crack to show the crystals inside. Opening the hand blows it apart. */
+/** Splinters that shoot into the rock on eight straight lines, and glint as they set out. */
+private val SPLINTERS_OF_LIGHT = FistStyle(
+    colors = AMETHYST to HONEY,
+    stream = Stream(perSecond = 19f, seconds = 1f, tail = 0.16f, points = 3, halfWidth = 0.05f, head = 0.34f) { progress, mote ->
+        direction((mote.number * 3 % 8 + 0.5f) * TWO_PI / 8 + (mote.a - 0.5f) * 0.16f, 3.3f * (1f - progress * progress * progress))
+    },
+    outline = Outline.polygon(8),
+    spin = 0.7f
+)
+
+/**
+ * A rock that opens a crack to show the crystals inside. Opening the hand blows it apart, and its gems
+ * float about as if they weighed nothing.
+ */
 private class Geode(private val random: Random, private val rock: List<EffectModel>, gems: List<EffectModel>) :
-    ChargedForm(random, AMETHYST to HONEY) {
+    ChargedForm(
+        random, SPLINTERS_OF_LIGHT,
+        Floaters(
+            gems, random,
+            Drift(
+                size = 0.36f, sway = 0.1f, bob = 0.08f, pace = 0.7f, rock = 0.9f, tumble = 1.7f,
+                gather = Orbit.tilted(height = 0.36f, slant = -0.4f)
+            )
+        )
+    ) {
 
     private val sparkle = Sparkle(random, count = 3)
     private val splinters = Particles(SPLINTERS)
-    private val gems = Swarm(
-        gems, random, Flight(seconds = 2.1f, reach = 3.2f, size = 0.36f, climb = -0.45f, tumble = 4f)
-    )
 
     override fun drawCharge(hand: HandInSpace, full: Float, glow: Float, frame: EffectFrame, lights: LightBatch) {
         val radius = hand.size * (0.95f + 0.15f * full) * glow
@@ -154,20 +179,31 @@ private class Geode(private val random: Random, private val rock: List<EffectMod
             hand.center.x, hand.center.y, radius * 1.5f, radius * 0.16f, 0f, HONEY, 0.8f * full * glow, heat = 0.6f
         )
         sparkle.draw(hand.center, radius, full * glow, frame.step, lights)
+        // Facets that close around the rock like a cut stone.
+        for (frame in 0 until FACETS) {
+            val progress = (phase * 0.3f + frame / FACETS.toFloat()).mod(1f)
+            val light = (0.3f + 0.7f * full) * glow * sin(progress * TWO_PI / 2)
+            val turn = phase * 0.3f + frame * TWO_PI / 32
+            fun corner(index: Int, scale: Float) =
+                hand.center + direction(index * TWO_PI / CORNERS + turn, hand.size * (3.2f - 2f * progress) * scale)
+            for (index in 0 until CORNERS) {
+                lights.link(corner(index, 1f), corner(index + 1, 1f), hand.size * 0.026f, AMETHYST, 1.5f * light)
+                lights.link(corner(index, 1f), corner(index, 0.8f), hand.size * 0.018f, HONEY, 1.2f * light)
+            }
+        }
     }
 
     override fun hideCharge() = rock.forEach(EffectModel::hide)
 
     override fun onRelease(hand: HandInSpace, frame: EffectFrame) {
-        gems.start()
         splinters.burst(hand, SPLINTERS, speed = 7f, HONEY to AMETHYST, random)
     }
 
-    override fun drawRelease(hand: HandInSpace, age: Float, frame: EffectFrame, lights: LightBatch): Boolean =
-        gems.draw(hand, age) { center, radius, glow ->
-            lights.spot(center.x, center.y, radius * 1.7f, NIGHT, 0.4f * glow)
-            lights.star(center, radius * 1.5f, ICE, 0.7f * glow, turn = age * 2f)
-        }
+    override fun drawAround(floaters: List<Floater>, frame: EffectFrame, lights: LightBatch) = floaters.forEach {
+        val glint = 0.4f + 0.6f * sin(frame.time * 2.7f + it.share * 45f).coerceAtLeast(0f)
+        lights.spot(it.center.x, it.center.y, it.radius * 1.7f, NIGHT, 0.5f * it.glow)
+        lights.star(it.center, it.radius * 1.9f, ICE, 0.8f * glint * it.glow, turn = frame.time * 0.5f + it.share * 8f)
+    }
 
     override fun drawAlways(frame: EffectFrame, lights: LightBatch) {
         splinters.update(frame.step, drag = 1.8f, fall = 1.4f)
@@ -176,5 +212,7 @@ private class Geode(private val random: Random, private val rock: List<EffectMod
 
     private companion object {
         const val SPLINTERS = 110
+        const val FACETS = 2
+        const val CORNERS = 8
     }
 }

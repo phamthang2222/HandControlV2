@@ -27,10 +27,14 @@ fun dragonForms(random: Random = Random.Default, newModel: NewModel): Map<HandGe
     HandGesture.OPEN_PALM to PearlChase(
         random, newModel("${Part.OPEN_PALM}_dragon"), newModel("${Part.OPEN_PALM}_pearl")
     ),
-    HandGesture.FIST to DragonEgg(random, newModel("${Part.FIST}_egg"), newModel("${Part.FIST}_dragon"))
+    HandGesture.FIST to DragonEgg(
+        random, newModel("${Part.FIST}_egg"), newModel("${Part.FIST}_dragon"),
+        List(PEARLS) { newModel("loose_pearl") }
+    )
 )
 
-const val DRAGON_MODELS = 9
+private const val PEARLS = 6
+const val DRAGON_MODELS = 9 + PEARLS
 
 private val GOLD = LightColor(1f, 0.5f, 0.08f)
 private val CRIMSON = LightColor(1f, 0.07f, 0.02f)
@@ -317,13 +321,35 @@ private class PearlChase(
     }
 }
 
-/** An egg that glows and trembles in the fist. Opening the hand lets a great dragon out. */
+/** Two long streams of fire that wind around each other, like dragons in a fight. */
+private val TWIN_FLAMES = FistStyle(
+    colors = GOLD to CRIMSON,
+    stream = Stream(perSecond = 15f, seconds = 1.3f, tail = 0.42f, points = 16, halfWidth = 0.08f) { progress, mote ->
+        val left = 1f - progress
+        val angle = mote.number % 2 * PI.toFloat() + progress * 6.5f + (mote.a - 0.5f) * 0.4f
+        val reach = 3f * left + 0.2f * sin(progress * 16f + mote.b * 3f) * left
+        Vec3(cos(angle) * reach, sin(angle) * reach * 0.8f, 0f)
+    },
+    outline = Outline.petals(count = 9, depth = 0.3f),
+    spin = 1.2f
+)
+
+/**
+ * An egg that glows and trembles in the fist. Opening the hand lets a great dragon out. The pearls that
+ * it guards float across the sky.
+ */
 private class DragonEgg(
     private val random: Random,
     private val egg: EffectModel,
-    private val dragon: EffectModel
-) : ChargedForm(random, GOLD to CRIMSON, keepsStage = true) {
+    private val dragon: EffectModel,
+    pearls: List<EffectModel>
+) : ChargedForm(
+    random, TWIN_FLAMES,
+    Floaters(pearls, random, Drift(size = 0.42f, sway = 0.12f, bob = 0.2f, rock = 0.2f, circling = 0.16f, gather = Orbit.ATOM)),
+    keepsStage = true
+) {
 
+    private val trails = Dust(random, perSecond = 50f, GOLD to CRIMSON, fall = -0.35f)
     private val embers = Embers(random)
     private val breath = FireBreath(random)
     private val shells = Particles(SHELLS)
@@ -349,6 +375,11 @@ private class DragonEgg(
     }
 
     override fun hideCharge() = egg.hide()
+
+    override fun drawAround(floaters: List<Floater>, frame: EffectFrame, lights: LightBatch) = floaters.forEach {
+        lights.spot(it.center.x, it.center.y, it.radius * 2f, CRIMSON, 0.6f * it.glow)
+        trails.feed(it.center, it.radius, it.radius * 2.2f, frame.step / floaters.size)
+    }
 
     override fun onRelease(hand: HandInSpace, frame: EffectFrame) {
         shells.burst(hand, SHELLS, speed = 6f, GOLD to CRIMSON, random)
@@ -383,6 +414,7 @@ private class DragonEgg(
     override fun drawAlways(frame: EffectFrame, lights: LightBatch) {
         embers.update(frame.step, lights)
         breath.update(frame.step, lights)
+        trails.update(frame.step, lights)
         shells.update(frame.step, drag = 1.8f, fall = 2f)
         shells.draw(lights, brightness = 2f)
     }
@@ -390,7 +422,7 @@ private class DragonEgg(
     private companion object {
         const val SHELLS = 120
         const val RAYS = 14
-        const val FLIGHT_SECONDS = 3.6f
+        const val FLIGHT_SECONDS = 5.2f
         val BREATH = 0.42f..0.68f
 
         /** Once around the screen and towards the viewer. x and y are relative to the visible area. */

@@ -2,6 +2,9 @@ package com.phamthang.base.engine.render
 
 import com.phamthang.base.domain.effect.Effect
 import com.phamthang.base.domain.hand.HandGesture
+import com.phamthang.base.domain.hand.Vec3
+import com.phamthang.base.engine.render.effect.EffectModel
+import com.phamthang.base.engine.render.effect.Joint
 import com.phamthang.base.engine.render.effect.design
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -16,7 +19,7 @@ class GlbMaterialsTest {
     @Test
     fun `reads the emission that was set in Blender`() {
         val emission = GlbMaterials.readEmission(File(folder, "magic_circle.glb").readBytes())
-        assertEquals(setOf("gold", "amber"), emission.keys)
+        assertEquals(setOf("gold", "amber", "paint"), emission.keys)
         assertEquals(2.2f, emission.getValue("gold"), 0.001f)
     }
 
@@ -38,6 +41,24 @@ class GlbMaterialsTest {
             for (gesture in HandGesture.entries) {
                 assertTrue("${file.name} $gesture", "\"name\":\"${gesture.name.lowercase()}" in text)
             }
+        }
+    }
+
+    @Test
+    fun `every model has the parts that its effect asks for`() {
+        val nothing = object : EffectModel {
+            override fun show(
+                center: Vec3, right: Vec3, up: Vec3, normal: Vec3, radius: Float, brightness: Float, phase: Float
+            ) = Unit
+
+            override fun showAlong(size: Float, brightness: Float, spine: (behindHead: Float) -> Joint) = Unit
+            override fun hide() = Unit
+        }
+        for (effect in Effect.entries) {
+            val text = File(folder, "${effect.design.file}.glb").readText(Charsets.ISO_8859_1)
+            val parts = mutableSetOf<String>()
+            effect.design.newForms { part -> nothing.also { parts += part } }
+            for (part in parts) assertTrue("$effect $part", "\"name\":\"$part" in text)
         }
     }
 }

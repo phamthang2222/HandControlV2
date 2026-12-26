@@ -120,11 +120,49 @@ class EffectDirectorTest {
             for (gesture in HandGesture.entries) {
                 run(20, effect, gesture)
                 val parts = models.getValue(effect).filter { it.isShown }.map { it.part }
-                assertTrue("$effect $gesture $parts", parts.isNotEmpty())
-                assertTrue("$effect $gesture $parts", parts.all { it.startsWith(gesture.name.lowercase()) })
+                val own = gesture.name.lowercase()
+                assertTrue("$effect $gesture $parts", parts.any { it.startsWith(own) })
+                // A fist also gathers small shapes, which other gestures may show too.
+                if (gesture != HandGesture.FIST) {
+                    assertTrue("$effect $gesture $parts", parts.all { it.startsWith(own) || it == "spin_$own" || it == "finger" })
+                }
                 run(90, effect, gesture = null)
             }
         }
+    }
+
+    @Test
+    fun `ten effects turn a ring around every raised fingertip`() {
+        for (effect in Effect.entries.drop(10)) {
+            for ((gesture, fingers) in listOf(HandGesture.ONE_FINGER to 1, HandGesture.TWO_FINGERS to 2)) {
+                run(20, effect, gesture)
+                val parts = models.getValue(effect).filter { it.isShown }.map { it.part }
+                assertEquals("$effect", fingers, parts.count { it == "spin_${gesture.name.lowercase()}" })
+                assertEquals("$effect", fingers, parts.count { it == "finger" })
+                run(90, effect, gesture = null)
+            }
+        }
+    }
+
+    @Test
+    fun `loose shapes float on for seconds after a release and then leave`() {
+        for (effect in Effect.entries) {
+            fun loose() = models.getValue(effect).filter { it.isShown && !it.part.startsWith(Part.OPEN_PALM) }
+            run(60, effect, HandGesture.FIST)
+            run(160, effect, HandGesture.OPEN_PALM)
+            assertTrue("$effect ${loose().size}", loose().size >= 6)
+            run(100, effect, HandGesture.OPEN_PALM)
+            assertEquals("$effect", emptyList<String>(), loose().map { it.part })
+            run(90, effect, gesture = null)
+        }
+    }
+
+    @Test
+    fun `shapes that still float leave with their effect`() {
+        run(60, Effect.HEARTS, HandGesture.FIST)
+        run(60, Effect.HEARTS, HandGesture.OPEN_PALM)
+        run(20, Effect.ICE, HandGesture.OPEN_PALM)
+        assertFalse(models.getValue(Effect.HEARTS).any { it.isShown })
     }
 
     @Test

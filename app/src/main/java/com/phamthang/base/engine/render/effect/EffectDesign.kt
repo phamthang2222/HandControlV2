@@ -22,7 +22,7 @@ val Effect.design: EffectDesign
         }
         Effect.ENERGY -> EffectDesign("energy", ENERGY_MODELS) { energyForms(newModel = it) }
         Effect.STARS -> EffectDesign("stars", STAR_MODELS) { starForms(newModel = it) }
-        Effect.MAGIC_CIRCLE -> EffectDesign("magic_circle", CIRCLE_MODELS) { magicCircleForms(it) }
+        Effect.MAGIC_CIRCLE -> EffectDesign("magic_circle", CIRCLE_MODELS) { magicCircleForms(newModel = it) }
         Effect.FIRE -> EffectDesign("fire", FIRE_MODELS) { fireForms(newModel = it) }
         Effect.ICE -> EffectDesign("ice", ICE_MODELS) { iceForms(newModel = it) }
         Effect.MUSIC -> EffectDesign("music", MUSIC_MODELS) { musicForms(newModel = it) }

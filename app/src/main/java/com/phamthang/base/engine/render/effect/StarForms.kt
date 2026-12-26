@@ -29,10 +29,11 @@ fun starForms(
         }
     ),
     HandGesture.OPEN_PALM to Galaxy(newModel(Part.OPEN_PALM), random),
-    HandGesture.FIST to StarShower(newModel(Part.FIST), random)
+    HandGesture.FIST to StarShower(newModel(Part.FIST), random, List(SCATTERED) { newModel(if (it % 2 == 0) TWIN_STAR else TWIN_MOON) })
 )
 
-const val STAR_MODELS = 5
+private const val SCATTERED = 9
+const val STAR_MODELS = 5 + SCATTERED
 private const val TWIN_STAR = "${Part.TWO_FINGERS}_star"
 private const val TWIN_MOON = "${Part.TWO_FINGERS}_moon"
 
@@ -248,51 +249,69 @@ private class Galaxy(private val model: EffectModel, random: Random) : EffectFor
     }
 }
 
-/** A planet grows around the fist out of starlight. Opening the hand calls down a meteor shower. */
-private class StarShower(private val model: EffectModel, private val random: Random) : EffectForm {
+/** Shooting stars that bend into the fist from above. */
+private val SHOOTING_STARS = FistStyle(
+    colors = GOLD to PINK,
+    stream = Stream(perSecond = 20f, seconds = 0.95f, tail = 0.32f, points = 9, halfWidth = 0.04f, head = 0.3f) { progress, mote ->
+        val left = 1f - progress
+        Vec3((mote.a - 0.35f) * 4.6f * left * left, (2f + 1.6f * mote.b) * left, 0f)
+    },
+    outline = Outline.star(points = 5, depth = 0.55f),
+    spin = 0.6f
+)
+
+/**
+ * A planet that grows in the fist. Opening the hand brings a shower of meteors, and stars and moons that
+ * stay in the sky as a constellation.
+ */
+private class StarShower(private val planet: EffectModel, private val random: Random, scattered: List<EffectModel>) :
+    ChargedForm(
+        random, SHOOTING_STARS,
+        Floaters(scattered, random, Drift(size = 0.4f, sway = 0.08f, rock = 0.45f, circling = 0.04f, gather = Orbit.WHEEL))
+    ) {
 
     private class Meteor(val x: Float, val y: Float, val start: Float, val length: Float, val color: LightColor)
 
-    private val presence = Presence()
-    private val charge = FistCharge()
-    private val inflow = Inflow(random, GOLD to PINK)
     private val blast = Particles(BLAST_PARTICLES)
-    private val wave = ShockWave(outer = GOLD, inner = PINK)
     private var meteors = emptyList<Meteor>()
     private var meteorSize = 0f
+    private var sinceShower = 0f
 
-    /** Grows faster as the charge fills up, so that the planet speeds up smoothly. */
-    private var phase = 0f
+    override fun drawCharge(hand: HandInSpace, full: Float, glow: Float, frame: EffectFrame, lights: LightBatch) {
+        lights.glow(hand.center, hand.size * (0.6f + 0.8f * full), PINK, GOLD, glow)
+        planet.showOn(hand, hand.center, hand.size * (0.7f + 0.8f * full) * glow, brightness = 0.7f + 0.5f * full, phase)
+    }
 
-    override val isFinishing: Boolean get() = charge.isReleasing
+    override fun hideCharge() = planet.hide()
 
-    override fun update(frame: EffectFrame, lights: LightBatch) {
-        val hand = presence.update(frame)
-        if (charge.update(frame) && hand != null) {
-            wave.start(hand)
-            inflow.clear()
-            blast.burst(hand, BLAST_PARTICLES, speed = 6f, GOLD to PINK, random)
-            startShower(hand, frame.space)
+    override fun drawAround(floaters: List<Floater>, frame: EffectFrame, lights: LightBatch) {
+        for (floater in floaters) {
+            val twinkle = 0.65f + 0.35f * sin(frame.time * 3.4f + floater.share * 40f)
+            lights.spot(floater.center.x, floater.center.y, floater.radius * 1.6f, PINK, 0.5f * floater.glow)
+            lights.star(floater.center, floater.radius * 2.3f, GOLD, 0.55f * twinkle * floater.glow, turn = floater.share * 9f)
         }
-        inflow.update(frame.step, isFlowing = frame.hand != null)
-        if (hand != null && !charge.isReleasing) {
-            val full = ease(charge.level)
-            inflow.draw(hand.center, hand.size, presence.glow, lights)
-            lights.glow(hand.center, hand.size * (0.6f + 0.8f * full), PINK, GOLD, presence.glow)
-            val radius = hand.size * (0.7f + 0.8f * full) * presence.glow
-            phase += frame.step * (1f + 3f * full)
-            model.showOn(hand, hand.center, radius, brightness = 0.7f + 0.5f * full, phase)
-        } else {
-            model.hide()
+        // The lines of the constellation appear once the stars have found their places.
+        for ((one, next) in floaters.sortedBy { it.center.y }.zipWithNext()) {
+            val light = (minOf(one.age, next.age) - 1f).coerceIn(0f, 1f) * minOf(one.glow, next.glow)
+            lights.link(one.center, next.center, one.radius * 0.035f, SKY, 0.9f * light)
         }
-        wave.update(frame.step, lights)
+    }
+
+    override fun onRelease(hand: HandInSpace, frame: EffectFrame) {
+        blast.burst(hand, BLAST_PARTICLES, speed = 6f, GOLD to PINK, random)
+        startShower(hand, frame.space)
+    }
+
+    override fun drawAlways(frame: EffectFrame, lights: LightBatch) {
         blast.update(frame.step, drag = 2.2f, fall = 0.6f)
         blast.draw(lights, brightness = 2f)
+        sinceShower += frame.step
         drawShower(frame.space, lights)
     }
 
     private fun startShower(hand: HandInSpace, space: ViewSpace) {
         meteorSize = hand.size
+        sinceShower = 0f
         meteors = List(METEORS) { index ->
             Meteor(
                 // Meteors fall to the left, so they start further to the right.
@@ -309,7 +328,7 @@ private class StarShower(private val model: EffectModel, private val random: Ran
         if (meteors.isEmpty()) return
         val speed = space.height * 1.3f
         for (meteor in meteors) {
-            val age = charge.sinceRelease - meteor.start
+            val age = sinceShower - meteor.start
             if (age <= 0f || age * speed > space.height * 1.6f) continue
             val headX = meteor.x + FALL_X * speed * age
             val headY = meteor.y + FALL_Y * speed * age
@@ -326,7 +345,7 @@ private class StarShower(private val model: EffectModel, private val random: Ran
             lights.glow(head, meteorSize * 0.3f, meteor.color, GOLD, 1f)
             lights.star(head, meteorSize * 0.45f, GOLD, 0.8f, turn = age * 3f)
         }
-        if (charge.sinceRelease > SHOWER_SECONDS + 2f) meteors = emptyList()
+        if (sinceShower > SHOWER_SECONDS + 2f) meteors = emptyList()
     }
 
     private companion object {

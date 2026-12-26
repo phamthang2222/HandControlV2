@@ -3,6 +3,7 @@ package com.phamthang.base.engine.render.effect
 import com.phamthang.base.domain.hand.HandGesture
 import com.phamthang.base.domain.hand.Vec3
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.sin
 import kotlin.random.Random
@@ -14,14 +15,17 @@ import kotlin.random.Random
  * @param newModel is called [ARCADE_MODELS] times
  */
 fun arcadeForms(random: Random = Random.Default, newModel: NewModel): Map<HandGesture, EffectForm> = mapOf(
-    HandGesture.ONE_FINGER to SpinningCoin(random, newModel(Part.ONE_FINGER)),
-    HandGesture.TWO_FINGERS to AlienFight(random, newModel(SHIP), ALIENS.map(newModel)),
+    HandGesture.ONE_FINGER to SpinningCoin(random, newModel(Part.ONE_FINGER))
+        .withSpin(newModel, Spin(radius = 0.35f, colors = COIN to MAGENTA, lights = 1, turns = 0.45f)),
+    HandGesture.TWO_FINGERS to AlienFight(random, newModel(SHIP), ALIENS.map(newModel))
+        .withTwinSpin(newModel, Spin(radius = 0.29f, colors = AQUA to INDIGO, lights = 1)),
     HandGesture.OPEN_PALM to Hero(random, newModel(Part.OPEN_PALM)),
-    HandGesture.FIST to PixelBomb(random, newModel(BOMB), newModel(BLAST), List(COINS) { newModel(Part.ONE_FINGER) })
+    HandGesture.FIST to PixelBomb(random, newModel(BOMB), newModel(BLAST), List(LOOT) { newModel(if (it % 2 == 0) Part.ONE_FINGER else HEART) })
 )
 
-private const val COINS = 8
-const val ARCADE_MODELS = 8 + COINS
+private const val LOOT = 9
+const val ARCADE_MODELS = 8 + LOOT + SPIN_MODELS + TWIN_SPIN_MODELS
+private const val HEART = "loose_heart"
 private const val SHIP = "${Part.TWO_FINGERS}_ship"
 private val ALIENS = listOf("a", "b", "a").map { "${Part.TWO_FINGERS}_alien_$it" }
 private const val BOMB = "${Part.FIST}_bomb"
@@ -218,19 +222,56 @@ private class Hero(random: Random, model: EffectModel) : HeldForm(model, radius 
     override fun drawAlways(frame: EffectFrame, lights: LightBatch) = sparks.update(frame.step, lights)
 }
 
-/** A bomb that blinks faster and faster. Opening the hand sets it off, and it rains coins. */
+/** Snakes of pixels that crawl to the bomb in steps, as on an old screen. */
+private val SNAKES = FistStyle(
+    colors = COIN to MAGENTA,
+    stream = Stream(perSecond = 17f, seconds = 1.3f, tail = 0.3f, points = 12, halfWidth = 0.06f) { progress, mote ->
+        val steps = floor((1f - progress) * 14f)
+        // Every other step goes along, and the ones in between go across.
+        val along = ceil(steps / 2f) * 0.46f
+        val across = floor(steps / 2f) * 0.46f * (0.3f + 0.7f * mote.b) * if (mote.a < 0.5f) 1f else -1f
+        when (mote.number % 4) {
+            0 -> Vec3(along, across, 0f)
+            1 -> Vec3(across, along, 0f)
+            2 -> Vec3(-along, across, 0f)
+            else -> Vec3(across, -along, 0f)
+        }
+    },
+    outline = Outline.polygon(4)
+)
+
+/** They march around the bomb in a square. */
+private val MARCHING: Gathering = { seat, full, phase ->
+    val way = (seat.share + phase * 0.14f).mod(1f) * 4f
+    val half = 1.9f - 0.8f * full
+    val on = (way % 1f * 2f - 1f) * half
+    when (way.toInt()) {
+        0 -> Vec3(on, half, 0f)
+        1 -> Vec3(half, -on, 0f)
+        2 -> Vec3(-on, -half, 0f)
+        else -> Vec3(-half, on, 0f)
+    }
+}
+
+/**
+ * A bomb that blinks faster and faster. Opening the hand sets it off. Coins and lives hop about on the
+ * screen, ready to be collected.
+ */
 private class PixelBomb(
     random: Random,
     private val bomb: EffectModel,
     private val blast: EffectModel,
-    coins: List<EffectModel>
-) : ChargedForm(random, COIN to MAGENTA) {
+    loot: List<EffectModel>
+) : ChargedForm(
+    random, SNAKES,
+    Floaters(
+        loot, random,
+        Drift(size = 0.36f, sway = 0.2f, bob = 0.26f, pace = 2f, rock = 0f, exit = 2f, stride = 0.07f, speed = 3f, gather = MARCHING)
+    )
+) {
 
     private val sparks = PixelSparks(random, capacity = 120)
     private val emitter = Emitter(perSecond = 50f)
-    private val coins = Swarm(
-        coins, random, Flight(seconds = 1.9f, reach = 3.2f, size = 0.36f, climb = -0.9f, speed = 5f)
-    )
 
     override fun drawCharge(hand: HandInSpace, full: Float, glow: Float, frame: EffectFrame, lights: LightBatch) {
         val isLit = (phase * phase * 0.9f).mod(1f) < 0.5f
@@ -246,8 +287,20 @@ private class PixelBomb(
 
     override fun hideCharge() = bomb.hide()
 
+    override fun drawAround(floaters: List<Floater>, frame: EffectFrame, lights: LightBatch) = floaters.forEach {
+        val color = if (it.seat.number % 2 == 0) COIN else MAGENTA
+        lights.spot(it.center.x, it.center.y, it.radius * 1.6f, INDIGO, 0.6f * it.glow)
+        // Four pixels that blink around it in turn.
+        val turn = (frame.time * 6f + it.seat.number).toInt()
+        for (corner in 0 until 4) {
+            val light = if ((turn + corner) % 4 == 0) 1.6f else 0.35f
+            val x = if (corner == 0 || corner == 3) -1.25f else 1.25f
+            val y = if (corner < 2) 1.25f else -1.25f
+            lights.pixel(it.center.x + x * it.radius, it.center.y + y * it.radius, it.radius * 0.1f, color, light * it.glow)
+        }
+    }
+
     override fun onRelease(hand: HandInSpace, frame: EffectFrame) {
-        coins.start()
         sparks.add(hand.center, count = 90, hand.size, speed = 5.5f, listOf(COIN, MAGENTA, AQUA))
     }
 
@@ -261,7 +314,7 @@ private class PixelBomb(
         } else {
             blast.hide()
         }
-        return coins.draw(hand, age) || left > 0f
+        return left > 0f
     }
 
     /** A square that grows in steps. */

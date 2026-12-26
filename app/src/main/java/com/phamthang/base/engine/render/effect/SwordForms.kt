@@ -17,11 +17,12 @@ fun swordForms(random: Random = Random.Default, newModel: NewModel): Map<HandGes
         (it.indexTip + it.middleTip) * 0.5f + it.up * (it.size * 0.75f)
     },
     HandGesture.OPEN_PALM to DrawnSwords(random, newModel(Part.OPEN_PALM), radius = 1.5f, speed = 1.5f) { it.center },
-    HandGesture.FIST to SwordRain(random, newModel(Part.FIST), List(RAIN) { newModel(Part.ONE_FINGER) })
+    HandGesture.FIST to SwordRain(random, newModel(Part.FIST), List(RAIN) { newModel(LOOSE_SWORD) })
 )
 
 private const val RAIN = 9
 const val SWORD_MODELS = 4 + RAIN
+private const val LOOSE_SWORD = "loose_sword"
 
 private val JADE = LightColor(0.2f, 0.75f, 1f)
 private val STEEL = LightColor(0.06f, 0.3f, 1f)
@@ -99,17 +100,33 @@ private class DrawnSwords(
     }
 }
 
-/** Swords that circle the fist faster and faster. Opening the hand makes it rain swords. */
-private class SwordRain(
-    private val random: Random,
-    private val guard: EffectModel,
-    private val swords: List<EffectModel>
-) : ChargedForm(random, JADE to STEEL) {
+/** Fast, straight cuts through the air that all meet in the fist. */
+private val CUTS = FistStyle(
+    colors = JADE to STEEL,
+    stream = Stream(perSecond = 26f, seconds = 0.4f, tail = 0.7f, points = 4, halfWidth = 0.034f) { progress, mote ->
+        val aim = direction(mote.a * TWO_PI, 1f)
+        aim * (3.8f * (1f - progress)) + Vec3(-aim.y, aim.x, 0f) * ((mote.b - 0.5f) * 0.7f)
+    },
+    outline = Outline.spikes(count = 4, depth = 0.85f),
+    spin = 1.2f
+)
 
-    private class Fall(val x: Float, val start: Float)
+/**
+ * Swords that circle the fist and point at it. Opening the hand throws them into the air, where they
+ * hang over the screen until they come down as rain.
+ */
+private class SwordRain(private val random: Random, private val guard: EffectModel, swords: List<EffectModel>) : ChargedForm(
+    random, CUTS,
+    Floaters(
+        swords, random,
+        Drift(
+            size = 0.66f, sway = 0.03f, bob = 0.07f, rock = 0.05f, exit = FALL, isAimed = true, isUpsideDown = true,
+            speed = 4f, gather = Orbit.WHEEL
+        )
+    )
+) {
 
     private val blast = Particles(BLAST_PARTICLES)
-    private var falls = emptyList<Fall>()
 
     override fun drawCharge(hand: HandInSpace, full: Float, glow: Float, frame: EffectFrame, lights: LightBatch) {
         val radius = hand.size * (1.25f - 0.15f * full) * glow
@@ -124,42 +141,24 @@ private class SwordRain(
 
     override fun hideCharge() = guard.hide()
 
-    override fun onRelease(hand: HandInSpace, frame: EffectFrame) {
-        blast.burst(hand, BLAST_PARTICLES, speed = 7f, JADE to STEEL, random)
-        falls = swords.indices.shuffled(random).mapIndexed { order, column ->
-            Fall(
-                x = frame.space.width * ((column + 0.2f + 0.6f * random.nextFloat()) / swords.size - 0.5f),
-                start = 0.1f + 0.09f * order
+    override fun drawAround(floaters: List<Floater>, frame: EffectFrame, lights: LightBatch) {
+        for (floater in floaters) {
+            lights.spot(floater.center.x, floater.center.y, floater.radius * 0.9f, STEEL, 0.5f * floater.glow)
+            // A streak above the ones that fall.
+            val fall = if (floater.age > 1f) 1f - floater.glow else 0f
+            if (fall <= 0f) continue
+            val tail = floater.center + Vec3(0f, floater.radius * 4f * fall, 0f)
+            lights.line(
+                listOf(
+                    LinePoint(floater.center.x, floater.center.y, floater.radius * 0.16f, JADE, 1.4f * floater.glow, heat = 0.5f),
+                    LinePoint(tail.x, tail.y, floater.radius * 0.04f, JADE, 0f)
+                )
             )
         }
     }
 
-    override fun drawRelease(hand: HandInSpace, age: Float, frame: EffectFrame, lights: LightBatch): Boolean {
-        val length = hand.size * 0.7f
-        val top = frame.space.height / 2 + length
-        val speed = frame.space.height * 1.9f
-        var isFalling = false
-        falls.zip(swords) { fall, sword ->
-            val y = top - speed * (age - fall.start).coerceAtLeast(0f)
-            if (y < -top) return@zip sword.hide()
-            isFalling = true
-            if (age <= fall.start) return@zip sword.hide()
-            val center = Vec3(fall.x, y, 0f)
-            // Upside down, with the tip ahead.
-            sword.show(
-                center, Vec3(-1f, 0f, 0f), Vec3(0f, -1f, 0f), Vec3(0f, 0f, 1f), length, brightness = 1.2f, age * 4f
-            )
-            lights.line(List(STREAK_POINTS) { index ->
-                val along = index / (STREAK_POINTS - 1f)
-                LinePoint(
-                    fall.x, y + length * (4.5f * along - 0.6f), hand.size * 0.12f * (1f - 0.7f * along),
-                    JADE, 1.1f * (1f - along), heat = 0.5f * (1f - along)
-                )
-            })
-        }
-        if (!isFalling) swords.forEach(EffectModel::hide)
-        return isFalling
-    }
+    override fun onRelease(hand: HandInSpace, frame: EffectFrame) =
+        blast.burst(hand, BLAST_PARTICLES, speed = 7f, JADE to STEEL, random)
 
     override fun drawAlways(frame: EffectFrame, lights: LightBatch) {
         blast.update(frame.step, drag = 2.2f)
@@ -169,6 +168,8 @@ private class SwordRain(
     private companion object {
         const val LEAN = 0.4f
         const val BLAST_PARTICLES = 90
-        const val STREAK_POINTS = 6
     }
 }
+
+/** How hard the swords fall in the end. */
+private const val FALL = -26f

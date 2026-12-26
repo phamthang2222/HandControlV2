@@ -3,6 +3,7 @@ package com.phamthang.base.engine.render.effect
 import com.phamthang.base.domain.hand.HandGesture
 import com.phamthang.base.domain.hand.Vec3
 import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -18,10 +19,12 @@ fun energyForms(random: Random = Random.Default, newModel: NewModel): Map<HandGe
     },
     HandGesture.TWO_FINGERS to EnergyHelix(newModel(Part.TWO_FINGERS)),
     HandGesture.OPEN_PALM to FloatingShape(newModel(Part.OPEN_PALM), radius = 1f) { it.center },
-    HandGesture.FIST to EnergyShield(random, newModel(Part.FIST))
+    HandGesture.FIST to EnergyShield(random, newModel(Part.FIST), List(CRYSTALS) { newModel(CRYSTAL) })
 )
 
-const val ENERGY_MODELS = 4
+private const val CRYSTALS = 8
+const val ENERGY_MODELS = 4 + CRYSTALS
+private const val CRYSTAL = "loose_crystal"
 
 private val CYAN = LightColor(0.1f, 0.75f, 1f)
 private val PURPLE = LightColor(0.55f, 0.15f, 1f)
@@ -92,40 +95,58 @@ private class EnergyHelix(private val helix: EffectModel) : EffectForm {
     }
 }
 
-/** A shield closes around a fist that draws in light. Opening the hand sets it off. */
-private class EnergyShield(private val random: Random, private val model: EffectModel) : EffectForm {
+/** Lights that run on three crossed orbits, like electrons that fall into an atom. */
+private val ELECTRONS = FistStyle(
+    colors = CYAN to PURPLE,
+    stream = Stream(perSecond = 42f, seconds = 1.1f, tail = 0.2f, points = 9, halfWidth = 0.032f) { progress, mote ->
+        val slant = mote.number % 3 * TWO_PI / 6 + 0.3f
+        val angle = mote.a * TWO_PI + progress * 8f
+        val reach = 2.9f * (1f - progress * progress)
+        val x = cos(angle) * reach
+        val y = sin(angle) * reach * 0.28f
+        Vec3(x * cos(slant) - y * sin(slant), x * sin(slant) + y * cos(slant), 0f)
+    },
+    outline = Outline.polygon(3),
+    spin = 1f
+)
 
-    private val presence = Presence()
-    private val charge = FistCharge()
-    private val inflow = Inflow(random, CYAN to PURPLE)
+/**
+ * A shield closes around a fist that draws in light. Opening the hand sets it off and leaves a net of
+ * crystals in the air.
+ */
+private class EnergyShield(private val random: Random, private val shield: EffectModel, crystals: List<EffectModel>) :
+    ChargedForm(
+        random, ELECTRONS, Floaters(crystals, random, Drift(size = 0.36f, tumble = 1.1f, circling = 0.05f, gather = Orbit.ATOM))
+    ) {
+
     private val blast = Particles(BLAST_PARTICLES)
-    private val wave = ShockWave(outer = CYAN, inner = PURPLE)
 
-    /** Grows faster as the charge fills up, so that the shield speeds up smoothly. */
-    private var phase = 0f
+    override fun drawCharge(hand: HandInSpace, full: Float, glow: Float, frame: EffectFrame, lights: LightBatch) {
+        val tremble = 1f + 0.06f * full * sin(frame.time * 31f)
+        val radius = hand.size * (1.15f - 0.25f * full) * tremble * glow
+        lights.orbGlow(hand.center, hand.size * (0.5f + 0.6f * full), glow * (0.4f + 0.7f * full))
+        shield.showOn(hand, hand.center, radius, brightness = 0.5f + 0.7f * full, phase * 1.3f)
+    }
 
-    override val isFinishing: Boolean get() = charge.isReleasing
+    override fun hideCharge() = shield.hide()
 
-    override fun update(frame: EffectFrame, lights: LightBatch) {
-        val hand = presence.update(frame)
-        if (charge.update(frame) && hand != null) {
-            wave.start(hand)
-            inflow.clear()
-            blast.burst(hand, BLAST_PARTICLES, speed = 7.5f, CYAN to PURPLE, random)
+    override fun drawAround(floaters: List<Floater>, frame: EffectFrame, lights: LightBatch) {
+        for (floater in floaters) lights.orbGlow(floater.center, floater.radius * 0.9f, 0.7f * floater.glow)
+        // A net between those that float close to each other, with a light on every thread.
+        val within = (floaters.maxOfOrNull { it.radius } ?: return) * 8f
+        for ((one, other) in floaters.neighbours(within).filter { (one, _) -> one.age > 0f }) {
+            val way = other.center - one.center
+            val light = (1f - way.length / within) * minOf(one.glow, other.glow, one.age)
+            lights.link(one.center, other.center, one.radius * 0.05f, CYAN.mix(PURPLE, way.length / within), 1.5f * light)
+            val spark = one.center + way * (frame.time * 0.6f + one.share * 5f).mod(1f)
+            lights.spot(spark.x, spark.y, one.radius * 0.16f, CYAN, 2f * light, heat = 1f)
         }
-        inflow.update(frame.step, isFlowing = frame.hand != null)
-        if (hand != null && !charge.isReleasing) {
-            val full = ease(charge.level)
-            val tremble = 1f + 0.06f * full * sin(frame.time * 31f)
-            inflow.draw(hand.center, hand.size, presence.glow, lights)
-            phase += frame.step * (1f + 5f * full)
-            val radius = hand.size * (1.15f - 0.25f * full) * tremble * presence.glow
-            lights.orbGlow(hand.center, hand.size * (0.5f + 0.6f * full), presence.glow * (0.4f + 0.7f * full))
-            model.showOn(hand, hand.center, radius, brightness = 0.5f + 0.7f * full, phase)
-        } else {
-            model.hide()
-        }
-        wave.update(frame.step, lights)
+    }
+
+    override fun onRelease(hand: HandInSpace, frame: EffectFrame) =
+        blast.burst(hand, BLAST_PARTICLES, speed = 7.5f, CYAN to PURPLE, random)
+
+    override fun drawAlways(frame: EffectFrame, lights: LightBatch) {
         blast.update(frame.step, drag = 2.2f)
         blast.draw(lights, brightness = 2f)
     }

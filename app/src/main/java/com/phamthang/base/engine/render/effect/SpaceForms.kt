@@ -2,7 +2,9 @@ package com.phamthang.base.engine.render.effect
 
 import com.phamthang.base.domain.hand.HandGesture
 import com.phamthang.base.domain.hand.Vec3
+import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -13,10 +15,12 @@ import kotlin.random.Random
  * @param newModel is called [SPACE_MODELS] times
  */
 fun spaceForms(random: Random = Random.Default, newModel: NewModel): Map<HandGesture, EffectForm> = mapOf(
-    HandGesture.ONE_FINGER to CirclingRocket(random, newModel(Part.ONE_FINGER)),
+    HandGesture.ONE_FINGER to CirclingRocket(random, newModel(Part.ONE_FINGER))
+        .withSpin(newModel, Spin(radius = 0.36f, colors = STARLIGHT to OCEAN, lights = 1, turns = 0.35f)),
     HandGesture.TWO_FINGERS to StarryBody(random, newModel(Part.TWO_FINGERS), radius = 0.95f, speed = 1.6f, OCEAN) {
         it.overFingers(0.8f)
-    },
+    }
+        .withTwinSpin(newModel, Spin(radius = 0.3f, colors = STARLIGHT to NEBULA, lights = 3, turns = 0.6f)),
     HandGesture.OPEN_PALM to StarryBody(random, newModel(Part.OPEN_PALM), radius = 1.6f, speed = 1.3f, NEBULA) {
         it.center
     },
@@ -26,7 +30,7 @@ fun spaceForms(random: Random = Random.Default, newModel: NewModel): Map<HandGes
 )
 
 private const val THROWN_PLANETS = 8
-const val SPACE_MODELS = 4 + THROWN_PLANETS
+const val SPACE_MODELS = 4 + THROWN_PLANETS + SPIN_MODELS + TWIN_SPIN_MODELS
 private const val HOLE_PARTS = "${Part.FIST}_hole"
 private val PLANETS = listOf("sand", "sea", "rose").map { "${Part.FIST}_planet_$it" }
 
@@ -146,12 +150,34 @@ private class StarryBody(
     }
 }
 
-/** A black hole that pulls in light. Opening the hand throws out new planets. */
+/** Light on a disc that is seen from the side. It gets faster as it falls into the black hole. */
+private val ACCRETION = FistStyle(
+    colors = SUNLIGHT to NEBULA,
+    stream = Stream(perSecond = 66f, seconds = 1.5f, tail = 0.13f, points = 8, halfWidth = 0.035f) { progress, mote ->
+        val angle = mote.a * TWO_PI - 6f * progress * progress - progress
+        val reach = (2.4f + 1.1f * mote.b) * (1f - progress)
+        val x = cos(angle) * reach
+        val y = sin(angle) * reach * 0.36f
+        Vec3(x * cos(TILT) - y * sin(TILT), x * sin(TILT) + y * cos(TILT), 0f)
+    }
+)
+
+private const val TILT = 0.35f
+
+/** A black hole that pulls in light. Opening the hand throws out new planets, which circle over the screen. */
 private class BlackHole(private val random: Random, private val hole: EffectModel, planets: List<EffectModel>) :
-    ChargedForm(random, SUNLIGHT to NEBULA) {
+    ChargedForm(
+        random, ACCRETION,
+        Floaters(
+            planets, random,
+            Drift(
+                size = 0.42f, sway = 0.04f, bob = 0.04f, rock = 0.2f, circling = 0.22f,
+                gather = Orbit.tilted(height = 0.36f, slant = TILT)
+            )
+        )
+    ) {
 
     private val stars = Particles(NEW_STARS)
-    private val planets = Swarm(planets, random, Flight(seconds = 2.2f, reach = 3.8f, size = 0.42f, sway = 0.06f))
 
     override fun drawCharge(hand: HandInSpace, full: Float, glow: Float, frame: EffectFrame, lights: LightBatch) {
         val radius = hand.size * (1.35f - 0.15f * full) * glow
@@ -164,8 +190,20 @@ private class BlackHole(private val random: Random, private val hole: EffectMode
 
     override fun hideCharge() = hole.hide()
 
+    override fun drawAround(floaters: List<Floater>, frame: EffectFrame, lights: LightBatch) = floaters.forEach {
+        lights.spot(it.center.x, it.center.y, it.radius * 1.5f, OCEAN, 0.4f * it.glow)
+        if (it.age == 0f) return@forEach
+        // The part of its orbit that it has just flown.
+        val distance = hypot(it.center.x, it.center.y)
+        val angle = atan2(it.center.y, it.center.x)
+        lights.line(List(ORBIT_POINTS) { index ->
+            val behind = index / (ORBIT_POINTS - 1f)
+            val at = direction(angle - behind * 0.9f, distance)
+            LinePoint(at.x, at.y, it.radius * 0.045f, STARLIGHT, 1.1f * (1f - behind) * minOf(it.glow, it.age * 0.5f), heat = 0.3f)
+        })
+    }
+
     override fun onRelease(hand: HandInSpace, frame: EffectFrame) {
-        planets.start()
         stars.burst(hand, NEW_STARS, speed = 8f, STARLIGHT to NEBULA, random)
     }
 
@@ -181,9 +219,7 @@ private class BlackHole(private val random: Random, private val hole: EffectMode
                 )
             }
         }
-        return planets.draw(hand, age) { center, radius, glow ->
-            lights.spot(center.x, center.y, radius * 1.4f, OCEAN, 0.3f * glow)
-        }
+        return left > 0f
     }
 
     override fun drawAlways(frame: EffectFrame, lights: LightBatch) {
@@ -195,5 +231,6 @@ private class BlackHole(private val random: Random, private val hole: EffectMode
         const val NEW_STARS = 150
         const val CLOUD_SECONDS = 1.5f
         const val PUFFS = 7
+        const val ORBIT_POINTS = 14
     }
 }

@@ -20,10 +20,11 @@ fun iceForms(random: Random = Random.Default, newModel: NewModel): Map<HandGestu
         (it.indexTip + it.middleTip) * 0.5f + it.up * (it.size * 0.55f)
     },
     HandGesture.OPEN_PALM to FrozenShape(random, newModel(Part.OPEN_PALM), radius = 1.3f, speed = 1f) { it.center },
-    HandGesture.FIST to IceBlock(random, newModel(BLOCK), newModel(SHARDS))
+    HandGesture.FIST to IceBlock(random, newModel(BLOCK), newModel(SHARDS), List(CRYSTALS) { newModel(Part.ONE_FINGER) })
 )
 
-const val ICE_MODELS = 5
+private const val CRYSTALS = 8
+const val ICE_MODELS = 5 + CRYSTALS
 private const val BLOCK = "${Part.FIST}_block"
 private const val SHARDS = "${Part.FIST}_shards"
 
@@ -82,12 +83,36 @@ private class FrozenShape(
     }
 }
 
-/** Ice that freezes around the fist. Opening the hand shatters it. */
+/** Snowflakes that drift down to the fist. */
+private val SNOWFALL = FistStyle(
+    colors = FROST to DEEP,
+    stream = Stream(perSecond = 26f, seconds = 1.5f, tail = 0.07f, points = 3, halfWidth = 0.02f, head = 0.24f) { progress, mote ->
+        val left = 1f - progress
+        val drift = 0.3f * sin(progress * 10f + mote.b * TWO_PI) * left
+        Vec3((mote.a - 0.5f) * 4.8f * left + drift, (1.6f + 1.8f * mote.b) * left, 0f)
+    },
+    outline = Outline.star(points = 6, depth = 0.6f)
+)
+
+/**
+ * Ice that freezes around the fist while frost grows out of it. Opening the hand shatters it, and crystals
+ * sink slowly through the air.
+ */
 private class IceBlock(
     private val random: Random,
     private val block: EffectModel,
-    private val shards: EffectModel
-) : ChargedForm(random, FROST to DEEP) {
+    private val shards: EffectModel,
+    crystals: List<EffectModel>
+) : ChargedForm(
+    random, SNOWFALL,
+    Floaters(
+        crystals, random,
+        Drift(
+            size = 0.42f, climb = -0.1f, sway = 0.3f, pace = 0.9f, rock = 0.5f, tumble = 0.8f, exit = -0.5f,
+            gather = Orbit.tilted(height = 0.3f, slant = 0.5f)
+        )
+    )
+) {
 
     private val snow = Snow(random)
     private val splinters = Particles(SPLINTERS)
@@ -97,10 +122,38 @@ private class IceBlock(
         lights.spot(hand.center.x, hand.center.y, radius * 1.5f, DEEP, (0.3f + 0.3f * full) * glow)
         lights.spot(hand.center.x, hand.center.y, radius * 0.7f, FROST, 0.5f * full * glow)
         block.showOn(hand, hand.center, radius, brightness = 0.6f + 0.6f * full, phase * 0.7f)
+        drawFrost(hand, full, glow, lights)
         if (frame.hand != null) snow.feed(hand.center, radius, hand.size, frame.step)
     }
 
+    /** Six feathers of frost, which grow as the charge fills. */
+    private fun drawFrost(hand: HandInSpace, full: Float, glow: Float, lights: LightBatch) {
+        val length = hand.size * (0.9f + 1.5f * full)
+        for (arm in 0 until ARMS) {
+            val angle = arm * TWO_PI / ARMS + TWO_PI / 4
+            val end = hand.center + direction(angle, length)
+            lights.link(hand.center + direction(angle, hand.size * 0.7f), end, hand.size * 0.028f, FROST, 1.5f * full * glow)
+            for (twig in 1..TWIGS) {
+                val along = 0.35f + 0.6f * twig / TWIGS
+                val foot = hand.center + direction(angle, length * along)
+                val reach = length * 0.34f * (1.15f - along)
+                for (side in listOf(-1f, 1f)) {
+                    lights.link(
+                        foot, foot + direction(angle + side * TWO_PI / 6, reach), hand.size * 0.02f, FROST.mix(DEEP, 0.4f),
+                        1.4f * full * glow
+                    )
+                }
+            }
+        }
+    }
+
     override fun hideCharge() = block.hide()
+
+    override fun drawAround(floaters: List<Floater>, frame: EffectFrame, lights: LightBatch) = floaters.forEach {
+        val glint = sin(frame.time * 2.3f + it.share * 60f).coerceAtLeast(0f)
+        lights.spot(it.center.x, it.center.y, it.radius * 1.4f, DEEP, 0.6f * it.glow)
+        lights.star(it.center, it.radius * 1.9f, FROST, glint * glint * it.glow, turn = it.share * 7f)
+    }
 
     override fun onRelease(hand: HandInSpace, frame: EffectFrame) =
         splinters.burst(hand, SPLINTERS, speed = 7f, FROST to DEEP, random)
@@ -124,6 +177,8 @@ private class IceBlock(
 
     private companion object {
         const val SPLINTERS = 130
+        const val ARMS = 6
+        const val TWIGS = 4
         const val SHATTER_SECONDS = 0.85f
     }
 }

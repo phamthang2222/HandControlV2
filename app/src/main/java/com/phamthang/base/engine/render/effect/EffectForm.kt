@@ -34,7 +34,9 @@ class EffectFrame(
     val hand: HandInSpace?,
     /** What the hand is doing now, also when that is not the gesture of this form. */
     val gesture: HandGesture?,
-    val space: ViewSpace
+    val space: ViewSpace,
+    /** False once the user has switched to another effect, and this one has to go. */
+    val isChosen: Boolean = true
 )
 
 /** A [HandPose] in the coordinates of the scene. */

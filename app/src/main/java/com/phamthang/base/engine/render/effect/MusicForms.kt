@@ -23,7 +23,7 @@ fun musicForms(random: Random = Random.Default, newModel: NewModel): Map<HandGes
     HandGesture.FIST to Loudspeaker(random, newModel(Part.FIST), List(FLYING_NOTES) { newModel(Part.ONE_FINGER) })
 )
 
-private const val FLYING_NOTES = 4
+private const val FLYING_NOTES = 8
 const val MUSIC_MODELS = 4 + FLYING_NOTES
 
 private val SILVER = LightColor(0.75f, 0.85f, 1f)
@@ -177,12 +177,38 @@ private class RecordPlayer(private val record: EffectModel) : EffectForm {
     }
 }
 
-/** A loudspeaker that gets louder in the fist. Opening the hand sends its sound across the screen. */
-private class Loudspeaker(
-    random: Random,
-    private val speaker: EffectModel,
-    private val notes: List<EffectModel>
-) : ChargedForm(random, AQUA to VIOLET) {
+/** Sound that flows in from both sides on the five lines of a staff. */
+private val STAFF = FistStyle(
+    colors = AQUA to VIOLET,
+    stream = Stream(perSecond = 50f, seconds = 1f, tail = 0.4f, points = 10, halfWidth = 0.026f) { progress, mote ->
+        val left = 1f - progress
+        val side = if (mote.number % 2 == 0) 1f else -1f
+        val x = side * 3.4f * left
+        Vec3(x, ((mote.number % 5 - 2) * 0.26f + 0.34f * sin(x * 1.7f + side * progress * 3f)) * minOf(1f, left * 2.2f), 0f)
+    },
+    // Bars of different heights, like those of an equalizer.
+    outline = Outline { angle -> 0.6f + 0.4f * abs(sin(floor(angle * BARS / TWO_PI) * 2.4f)) }
+)
+
+private const val BARS = 24
+
+/** The notes hop on their way around the speaker. */
+private val HOPPING: Gathering = { seat, full, phase ->
+    Orbit.TILTED(seat, full, phase) + Vec3(0f, 0.5f * abs(sin(phase * 2.6f + seat.number * 2.1f)) - 0.2f, 0f)
+}
+
+/**
+ * A loudspeaker that gets louder in the fist. Opening the hand sends its sound across the screen, and the
+ * notes stay to dance on a melody.
+ */
+private class Loudspeaker(random: Random, private val speaker: EffectModel, notes: List<EffectModel>) :
+    ChargedForm(
+        random, STAFF,
+        Floaters(
+            notes, random,
+            Drift(size = 0.46f, sway = 0.1f, bob = 0.24f, pace = BEATS_PER_SECOND * 2f, rock = 0.35f, gather = HOPPING)
+        )
+    ) {
 
     private val wave = SoundWave(lineCount = 20, pointCount = 60)
 
@@ -203,14 +229,27 @@ private class Loudspeaker(
 
     override fun hideCharge() = speaker.hide()
 
-    override fun onRelease(hand: HandInSpace, frame: EffectFrame) = Unit
+    override fun drawAround(floaters: List<Floater>, frame: EffectFrame, lights: LightBatch) {
+        val beat = beat(frame.time)
+        for (floater in floaters) {
+            val color = AQUA.mix(VIOLET, floater.share)
+            lights.spot(floater.center.x, floater.center.y, floater.radius * (1.3f + 0.4f * beat), color, 0.6f * floater.glow)
+        }
+        // The melody: a line that winds from the lowest note to the highest.
+        val free = floaters.filter { it.age > 0f }.sortedBy { it.center.y }
+        if (free.size < 2) return
+        val light = free.minOf { it.age - 0.6f }.coerceIn(0f, 1f) * free.maxOf { it.glow }
+        val size = free.maxOf { it.radius }
+        lights.line(Curve.smooth(free.map { it.center }, steps = MELODY_STEPS).mapIndexed { index, at ->
+            val along = index / (free.size * MELODY_STEPS.toFloat())
+            val quiver = size * 0.16f * sin(index * 1.3f - frame.time * 9f) * beat
+            LinePoint(at.x, at.y + quiver, size * 0.06f, AQUA.mix(VIOLET, along), 1.1f * light, heat = 0.3f)
+        })
+    }
 
     override fun drawRelease(hand: HandInSpace, age: Float, frame: EffectFrame, lights: LightBatch): Boolean {
         val left = 1f - age / SECONDS
-        if (left <= 0f) {
-            notes.forEach(EffectModel::hide)
-            return false
-        }
+        if (left <= 0f) return false
         val spread = 1f - left * left
         val width = 2.2f * frame.space.width * (0.35f + 0.65f * spread)
         wave.draw(lights, frame.time, hand.size, 0.9f * left, fade = ::fadeAtEnds) { along, height ->
@@ -220,16 +259,12 @@ private class Loudspeaker(
                 0f
             )
         }
-        notes.forEachIndexed { index, note ->
-            val angle = PI.toFloat() * (0.15f + 0.7f * index / (notes.size - 1f))
-            val way = Vec3(cos(angle), sin(angle), 0f) * (hand.size * 3f * spread)
-            note.showFlat(hand.center + way, hand.size * 0.5f * minOf(1f, left * 3f), brightness = left, age + index)
-        }
         return true
     }
 
     private companion object {
         const val RINGS = 3
+        const val MELODY_STEPS = 8
         const val SECONDS = 1.3f
     }
 }
