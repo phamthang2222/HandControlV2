@@ -23,7 +23,7 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class SceneCameraActivity : CaptureActivity<SceneCameraVM>() {
 
-    private val layer by lazy { SceneLayer(SceneAssets(assets)) }
+    private val layer by lazy { SceneLayer(SceneAssets(assets), viewModel.handFrame, viewModel.report) }
 
     override fun createViewModel(): Class<SceneCameraVM> = SceneCameraVM::class.java
 
@@ -55,7 +55,6 @@ class SceneCameraActivity : CaptureActivity<SceneCameraVM>() {
             layer.scene = Scene.of(state.templateId)
             renderCapture(state.capture)
         }
-        collectLifecycleFlow(viewModel.handFrame) { layer.handFrame = it }
     }
 
     companion object {

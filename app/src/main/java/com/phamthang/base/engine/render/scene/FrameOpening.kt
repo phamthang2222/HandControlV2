@@ -3,7 +3,6 @@ package com.phamthang.base.engine.render.scene
 import com.phamthang.base.domain.hand.HandFrame
 import com.phamthang.base.domain.hand.ViewPoint
 import kotlin.math.atan2
-import kotlin.math.exp
 
 /**
  * What to draw of the frame between the hands.
@@ -14,35 +13,17 @@ import kotlin.math.exp
 class ShownFrame(val corners: List<ViewPoint>, val presence: Float)
 
 /**
- * Moves the frame smoothly from one hand detection to the next, opens it when both hands appear and
- * closes it when they are gone.
- *
- * Slow phones detect hands only a few times a second. Where detection keeps up with the camera, the
- * corners are not delayed.
+ * Opens the frame when both hands appear and closes it when they are gone. In between, the corners are
+ * exactly where the fingertips are.
  */
-class FrameGlide {
+class FrameOpening {
 
-    private var target: HandFrame? = null
     private var shown = List(4) { CENTER }
     private var progress = 0f
-    private var secondsSinceTarget = 0f
-    private var interval = 0f
 
     /** @param step seconds since the last call */
     fun update(frame: HandFrame?, step: Float): ShownFrame {
-        secondsSinceTarget += step
-        if (frame !== target) {
-            interval = if (target == null) 0f else secondsSinceTarget.coerceAtMost(MAX_INTERVAL)
-            secondsSinceTarget = 0f
-            target = frame
-        }
-        if (frame != null) {
-            val easing = (interval - SMOOTH_INTERVAL) * EASING
-            val part = if (progress == 0f || easing <= 0f) 1f else 1 - exp(-step / easing)
-            shown = shown.zip(frame.points()) { from, to ->
-                ViewPoint(from.x + (to.x - from.x) * part, from.y + (to.y - from.y) * part)
-            }
-        }
+        if (frame != null) shown = frame.points()
         val change = step / SECONDS_TO_OPEN
         progress = (progress + if (frame != null) change else -change).coerceIn(0f, 1f)
         val presence = progress * progress * (3 - 2 * progress)
@@ -61,13 +42,8 @@ class FrameGlide {
 
     private companion object {
         val CENTER = ViewPoint(0.5f, 0.5f)
-        const val SECONDS_TO_OPEN = 0.35f
 
-        /** Detections this many seconds apart look smooth as they are. */
-        const val SMOOTH_INTERVAL = 0.07f
-        const val MAX_INTERVAL = 0.4f
-
-        /** Part of the interval. More is smoother but trails further behind the hands. */
-        const val EASING = 0.4f
+        /** Short, because it holds up the first sight of the frame. */
+        const val SECONDS_TO_OPEN = 0.25f
     }
 }

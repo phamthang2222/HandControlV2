@@ -3,7 +3,8 @@ package com.phamthang.base.presentation.camera
 import androidx.lifecycle.SavedStateHandle
 import com.phamthang.base.domain.hand.CameraFrame
 import com.phamthang.base.domain.hand.HandFrame
-import com.phamthang.base.domain.hand.TrackHandsUseCase
+import com.phamthang.base.domain.hand.TrackHandFrameUseCase
+import com.phamthang.base.domain.hand.TrackingReport
 import com.phamthang.base.domain.video.VideoStore
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -22,7 +23,7 @@ data class SceneCameraUiState(
 class SceneCameraVM @Inject constructor(
     savedState: SavedStateHandle,
     videoStore: VideoStore,
-    private val handTracking: TrackHandsUseCase
+    private val handTracking: TrackHandFrameUseCase
 ) : CaptureVM(videoStore) {
 
     private val _uiState = MutableStateFlow(
@@ -32,6 +33,9 @@ class SceneCameraVM @Inject constructor(
 
     /** Separate from [uiState], as it changes with every camera frame. */
     val handFrame: StateFlow<HandFrame?> = handTracking.handFrame
+
+    /** Where the drawing adds its share to the log. */
+    val report: TrackingReport get() = handTracking.report
 
     override fun updateCapture(change: (CaptureState) -> CaptureState) =
         _uiState.update { it.copy(capture = change(it.capture)) }

@@ -7,18 +7,19 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class FrameGlideTest {
+class FrameOpeningTest {
 
-    private val glide = FrameGlide()
+    private val opening = FrameOpening()
 
     private fun frame(left: Float = 0.2f, right: Float = 0.8f) = HandFrame(
         first = Fingertips(index = ViewPoint(left, 0.3f), thumb = ViewPoint(left, 0.6f)),
-        second = Fingertips(index = ViewPoint(right, 0.3f), thumb = ViewPoint(right, 0.6f))
+        second = Fingertips(index = ViewPoint(right, 0.3f), thumb = ViewPoint(right, 0.6f)),
+        timeMillis = 0
     )
 
     private fun run(frame: HandFrame?, steps: Int): ShownFrame {
-        var shown = glide.update(frame, STEP)
-        repeat(steps - 1) { shown = glide.update(frame, STEP) }
+        var shown = opening.update(frame, STEP)
+        repeat(steps - 1) { shown = opening.update(frame, STEP) }
         return shown
     }
 
@@ -32,7 +33,7 @@ class FrameGlideTest {
     @Test
     fun `opens from nothing and closes again`() {
         assertEquals(0f, run(null, 5).presence, 0f)
-        assertTrue(glide.update(frame(), STEP).presence in 0.001f..0.2f)
+        assertTrue(opening.update(frame(), STEP).presence in 0.001f..0.2f)
         assertEquals(1f, run(frame(), 20).presence, 0f)
         assertEquals(0f, run(null, 20).presence, 0f)
     }
@@ -41,27 +42,17 @@ class FrameGlideTest {
     fun `the edges never cross, whichever hand is on top`() {
         val flipped = HandFrame(
             first = Fingertips(index = ViewPoint(0.2f, 0.6f), thumb = ViewPoint(0.2f, 0.3f)),
-            second = Fingertips(index = ViewPoint(0.8f, 0.3f), thumb = ViewPoint(0.8f, 0.6f))
+            second = Fingertips(index = ViewPoint(0.8f, 0.3f), thumb = ViewPoint(0.8f, 0.6f)),
+            timeMillis = 0
         )
         assertEquals(2 * 0.6 * 0.3, area(run(flipped, 20).corners), 1e-4)
     }
 
     @Test
-    fun `the corners are not delayed when detection is fast`() {
+    fun `the corners follow the fingertips at once`() {
         run(frame(), 20)
-        var shown = glide.update(frame(left = 0.21f), STEP)
-        shown = glide.update(frame(left = 0.25f), STEP)
-        assertEquals(0.25f, shown.corners.minOf { it.x }, 1e-4f)
-    }
-
-    @Test
-    fun `the corners glide when detection is slow`() {
-        val first = frame()
-        run(first, 20)
-        val second = frame(left = 0.3f)
-        val next = glide.update(second, STEP).corners.minOf { it.x }
-        assertTrue("$next", next > 0.2f && next < 0.29f)
-        assertEquals(0.3f, run(second, 40).corners.minOf { it.x }, 1e-3f)
+        val shown = opening.update(frame(left = 0.3f), STEP)
+        assertEquals(0.3f, shown.corners.minOf { it.x }, 1e-4f)
     }
 
     private companion object {

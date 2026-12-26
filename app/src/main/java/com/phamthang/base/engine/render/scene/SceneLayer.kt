@@ -3,13 +3,14 @@ package com.phamthang.base.engine.render.scene
 import android.opengl.GLES11Ext
 import android.opengl.GLES20
 import android.os.SystemClock
-import android.util.Log
 import com.phamthang.base.domain.hand.HandFrame
+import com.phamthang.base.domain.hand.TrackingReport
 import com.phamthang.base.domain.hand.ViewPoint
 import com.phamthang.base.domain.template.TemplateKind
 import com.phamthang.base.engine.render.TextureCopy
 import com.phamthang.base.engine.render.getInteger
 import com.phamthang.base.engine.render.preservingGlState
+import kotlinx.coroutines.flow.StateFlow
 
 /** A finished picture of a scene, and all that is needed to lay it over the camera image. */
 internal class ScenePicture(
@@ -30,21 +31,24 @@ internal class ScenePicture(
  *
  * [create], [draw] and [release] run on the camera's GL thread. [picture] may also be read on the
  * video encoder's thread, whose GL context shares textures with the camera's.
+ *
+ * @param handFrames the frame between the hands. It is read just before drawing, so it does not have to
+ * wait for the main thread.
  */
-class SceneLayer(internal val assets: SceneAssets) {
+class SceneLayer(
+    internal val assets: SceneAssets,
+    private val handFrames: StateFlow<HandFrame?>,
+    private val report: TrackingReport
+) {
 
     @Volatile
     var scene: Scene? = null
-
-    /** The newest frame between the hands. */
-    @Volatile
-    var handFrame: HandFrame? = null
 
     @Volatile
     internal var picture: ScenePicture? = null
         private set
 
-    private val glide = FrameGlide()
+    private val opening = FrameOpening()
     private val governor = ResolutionGovernor()
     private var program: SceneProgram? = null
     private var failedScene: Scene? = null
@@ -62,6 +66,7 @@ class SceneLayer(internal val assets: SceneAssets) {
         noise = assets.texture("noise.png", repeats = true, hasMipmaps = false)
         startNanos = SystemClock.elapsedRealtimeNanos()
         lastNanos = startNanos
+        report.note("gpu: ${GLES20.glGetString(GLES20.GL_RENDERER)}")
     }
 
     /**
@@ -75,7 +80,9 @@ class SceneLayer(internal val assets: SceneAssets) {
         val now = SystemClock.elapsedRealtimeNanos()
         val step = ((now - lastNanos) / NANOS).coerceIn(0f, MAX_STEP_SECONDS)
         lastNanos = now
-        val shown = glide.update(handFrame, step)
+        val handFrame = handFrames.value
+        val shown = opening.update(handFrame, step)
+        report.onDrawn(handFrame)
         if (noise == 0 || wanted == failedScene) return
         preservingGlState {
             val current = programFor(wanted)
@@ -113,8 +120,9 @@ class SceneLayer(internal val assets: SceneAssets) {
         if (isMeasured) {
             GLES20.glFinish()
             val millis = (SystemClock.elapsedRealtimeNanos() - before) / 1_000_000f
+            report.onSceneMeasured(millis, governor.scale)
             if (governor.onMeasured(millis)) {
-                Log.i(TAG, "${scene.id} took $millis ms, so its resolution goes to ${governor.scale}")
+                report.note("${scene.id} took $millis ms, so its size goes to ${governor.scale}")
             }
         } else {
             // Makes the picture visible to the encoder's GL context.
@@ -132,7 +140,7 @@ class SceneLayer(internal val assets: SceneAssets) {
         startNanos = SystemClock.elapsedRealtimeNanos()
         return runCatching { SceneProgram(wanted, assets) }
             .onFailure {
-                Log.e(TAG, "Cannot draw ${wanted.id}", it)
+                report.onFailure("Cannot draw ${wanted.id}", it)
                 failedScene = wanted
             }
             .getOrNull()
@@ -179,7 +187,6 @@ class SceneLayer(internal val assets: SceneAssets) {
     }
 
     private companion object {
-        const val TAG = "SceneLayer"
         const val NANOS = 1_000_000_000f
         const val MAX_STEP_SECONDS = 0.1f
 

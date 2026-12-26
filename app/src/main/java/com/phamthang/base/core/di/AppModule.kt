@@ -1,14 +1,17 @@
 package com.phamthang.base.core.di
 
-import android.os.SystemClock
+import android.os.Build
 import android.util.Log
 import com.phamthang.base.BuildConfig
+import com.phamthang.base.domain.hand.BackgroundThread
+import com.phamthang.base.domain.hand.DeviceName
 import com.phamthang.base.domain.hand.DiagnosticLogger
 import com.phamthang.base.domain.hand.MonotonicClock
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import java.util.concurrent.Executors
 import javax.inject.Singleton
 
 @Module
@@ -17,7 +20,24 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideMonotonicClock(): MonotonicClock = MonotonicClock(SystemClock::uptimeMillis)
+    fun provideMonotonicClock(): MonotonicClock = MonotonicClock(System::nanoTime)
+
+    /** Not a singleton: every camera screen has its own and closes it. */
+    @Provides
+    fun provideBackgroundThread(): BackgroundThread = object : BackgroundThread {
+        private val executor = Executors.newSingleThreadExecutor { Thread(it, "hand-detection") }
+
+        override fun run(task: () -> Unit) = executor.execute(task)
+
+        override fun close() = executor.shutdown()
+    }
+
+    @Provides
+    @Singleton
+    fun provideDeviceName(): DeviceName = DeviceName(
+        "${Build.MANUFACTURER} ${Build.MODEL}, chip ${Build.HARDWARE}, " +
+            "${Runtime.getRuntime().availableProcessors()} cores, Android ${Build.VERSION.RELEASE}"
+    )
 
     @Provides
     @Singleton

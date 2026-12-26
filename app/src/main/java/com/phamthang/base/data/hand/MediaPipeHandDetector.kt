@@ -11,6 +11,7 @@ import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarkerResult
 import com.phamthang.base.domain.hand.HandDetector
 import com.phamthang.base.domain.hand.HandObservation
 import com.phamthang.base.domain.hand.HandPoint
+import com.phamthang.base.domain.hand.HandSearch
 import com.phamthang.base.domain.hand.UprightImage
 import com.phamthang.base.domain.hand.Vec3
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -23,22 +24,38 @@ class MediaPipeHandDetector @Inject constructor(
     /** Follows one hand. Takes about half as long as [pairLandmarker] while there is only one. */
     private var singleLandmarker: HandLandmarker? = null
     private var pairLandmarker: HandLandmarker? = null
-    private val search = SecondHandSearch()
+    private var fingertipLandmarker: HandLandmarker? = null
+    private val secondHand = SecondHandSearch()
     private var bitmap: Bitmap? = null
     private var lastTimeMillis = 0L
 
-    override fun detect(image: UprightImage, timeMillis: Long): Result<List<HandObservation>> = runCatching {
-        // Both are loaded at once: loading one later would stall just when the first hand comes up.
-        val pair = pairLandmarker ?: createLandmarker(hands = 2).also { pairLandmarker = it }
-        val single = singleLandmarker ?: createLandmarker(hands = 1).also { singleLandmarker = it }
-        val landmarker = if (search.isDue(timeMillis)) pair else single
+    override fun detect(
+        image: UprightImage,
+        timeMillis: Long,
+        search: HandSearch
+    ): Result<List<HandObservation>> = runCatching {
+        val landmarker = when (search) {
+            HandSearch.GESTURES -> gestureLandmarker(timeMillis)
+            HandSearch.FINGERTIPS -> fingertipLandmarker
+                ?: createLandmarker(LITE_MODEL_PATH, hands = 2, minFollowConfidence = LITE_MIN_FOLLOW_CONFIDENCE)
+                    .also { fingertipLandmarker = it }
+        }
         val bitmap = bitmap?.takeIf { it.width == image.width && it.height == image.height }
             ?: createBitmap(image.width, image.height).also { bitmap = it }
         bitmap.setPixels(image.pixels, 0, image.width, 0, 0, image.width, image.height)
         // MediaPipe fails unless the time of every frame is later than the one before.
         lastTimeMillis = maxOf(timeMillis, lastTimeMillis + 1)
         landmarker.detectForVideo(BitmapImageBuilder(bitmap).build(), lastTimeMillis).hands()
-            .also { search.onResult(it.size, timeMillis) }
+            .also { secondHand.onResult(it.size, timeMillis) }
+    }
+
+    private fun gestureLandmarker(timeMillis: Long): HandLandmarker {
+        // Both are loaded at once: loading one later would stall just when the first hand comes up.
+        val pair = pairLandmarker
+            ?: createLandmarker(MODEL_PATH, hands = 2, MIN_CONFIDENCE).also { pairLandmarker = it }
+        val single = singleLandmarker
+            ?: createLandmarker(MODEL_PATH, hands = 1, MIN_CONFIDENCE).also { singleLandmarker = it }
+        return if (secondHand.isDue(timeMillis)) pair else single
     }
 
     override fun close() {
@@ -46,20 +63,30 @@ class MediaPipeHandDetector @Inject constructor(
         singleLandmarker = null
         pairLandmarker?.close()
         pairLandmarker = null
+        fingertipLandmarker?.close()
+        fingertipLandmarker = null
         bitmap = null
     }
 
-    /** Slow, because it loads the model. */
-    private fun createLandmarker(hands: Int): HandLandmarker = HandLandmarker.createFromOptions(
+    /**
+     * Slow, because it loads the model.
+     *
+     * @param minFollowConfidence below this, a hand counts as lost and is searched for again
+     */
+    private fun createLandmarker(
+        modelPath: String,
+        hands: Int,
+        minFollowConfidence: Float
+    ): HandLandmarker = HandLandmarker.createFromOptions(
         context,
         HandLandmarker.HandLandmarkerOptions.builder()
-            .setBaseOptions(BaseOptions.builder().setModelAssetPath(MODEL_PATH).build())
+            .setBaseOptions(BaseOptions.builder().setModelAssetPath(modelPath).build())
             .setRunningMode(RunningMode.VIDEO)
             // While fewer hands than this are in view, it searches the whole image on every frame.
             .setNumHands(hands)
             .setMinHandDetectionConfidence(MIN_CONFIDENCE)
-            .setMinHandPresenceConfidence(MIN_CONFIDENCE)
-            .setMinTrackingConfidence(MIN_CONFIDENCE)
+            .setMinHandPresenceConfidence(minFollowConfidence)
+            .setMinTrackingConfidence(minFollowConfidence)
             .build()
     )
 
@@ -72,5 +99,14 @@ class MediaPipeHandDetector @Inject constructor(
     private companion object {
         const val MODEL_PATH = "mediapipe/hand_landmarker.task"
         const val MIN_CONFIDENCE = 0.5f
+
+        /**
+         * Twice as fast with two hands, and nearly as exact at the fingertips. But it takes some fists
+         * for a raised finger, so it is no good for gestures. See tools/mediapipe.
+         */
+        const val LITE_MODEL_PATH = "mediapipe/hand_landmarker_lite.task"
+
+        /** The lite model is less sure of itself. With more than this, it often drops one hand. */
+        const val LITE_MIN_FOLLOW_CONFIDENCE = 0.3f
     }
 }

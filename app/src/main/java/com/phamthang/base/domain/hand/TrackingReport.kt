@@ -1,0 +1,173 @@
+package com.phamthang.base.domain.hand
+
+import java.util.Locale
+import javax.inject.Inject
+import kotlin.math.roundToInt
+
+/** Names the phone in the log. */
+class DeviceName(val value: String)
+
+/**
+ * Writes to the log how long every step takes between the camera and the screen, and which one holds
+ * up the others. Phones differ a lot in that.
+ *
+ * Thread-safe, because the steps run on different threads.
+ */
+class TrackingReport @Inject constructor(
+    private val clock: MonotonicClock,
+    private val logger: DiagnosticLogger,
+    private val device: DeviceName
+) {
+    private class Measure {
+        var count = 0
+        var sum = 0f
+        var max = 0f
+        val average: Float get() = if (count == 0) 0f else sum / count
+
+        fun add(value: Float) {
+            count++
+            sum += value
+            max = maxOf(max, value)
+        }
+    }
+
+    /** What happened since the last summary. */
+    private class Period(val startMillis: Long) {
+        val gaps = Measure()
+        val follow = Measure()
+        val convert = Measure()
+        val model = Measure()
+        val resultAge = Measure()
+        val corrections = Measure()
+        val draws = Measure()
+        var framesShown = 0
+        var detectionsWithBoth = 0
+        var detectionsWithOne = 0
+    }
+
+    private var period: Period? = null
+    private var lastFrameMillis = 0L
+    private var sceneMillis: Float? = null
+    private var sceneScale = 1f
+
+    /** Call it first for every camera frame. */
+    @Synchronized
+    fun onCameraFrame(frame: CameraFrame) {
+        val now = clock.nowMillis()
+        val current = period ?: Period(now).also {
+            period = it
+            logger.info(TAG, "phone: ${device.value}")
+        }
+        if (lastFrameMillis > 0) current.gaps.add((now - lastFrameMillis).toFloat())
+        lastFrameMillis = now
+        if (now - current.startMillis < MILLIS_BETWEEN_SUMMARIES) return
+        summarize(current, frame, (now - current.startMillis) / 1000f).forEach { logger.info(TAG, it) }
+        period = Period(now)
+    }
+
+    /** @param isShown true if both hands are followed */
+    @Synchronized
+    fun onFollowed(nanos: Long, isShown: Boolean) {
+        val current = period ?: return
+        current.follow.add(nanos.toMillis())
+        if (isShown) current.framesShown++
+    }
+
+    /** @param ageMillis how long ago the camera frame arrived */
+    @Synchronized
+    fun onDetected(convertNanos: Long, modelNanos: Long, ageMillis: Long, hands: Int) {
+        val current = period ?: return
+        current.convert.add(convertNanos.toMillis())
+        current.model.add(modelNanos.toMillis())
+        current.resultAge.add(ageMillis.toFloat())
+        if (hands >= 2) current.detectionsWithBoth++
+        if (hands == 1) current.detectionsWithOne++
+    }
+
+    /** @param distance how far the followed fingers had strayed, as a part of the picture's height */
+    @Synchronized
+    fun onCorrected(distance: Float) {
+        period?.corrections?.add(distance)
+    }
+
+    /** @param handFrame what was drawn, if anything */
+    @Synchronized
+    fun onDrawn(handFrame: HandFrame?) {
+        val current = period ?: return
+        // Without hands there is no delay to measure, but it still counts as a drawn picture.
+        current.draws.add(handFrame?.let { (clock.nowMillis() - it.timeMillis).toFloat() } ?: 0f)
+    }
+
+    /** @param scale part of the full resolution */
+    @Synchronized
+    fun onSceneMeasured(millis: Float, scale: Float) {
+        sceneMillis = millis
+        sceneScale = scale
+    }
+
+    fun note(message: String) = logger.info(TAG, message)
+
+    fun onFailure(message: String, cause: Throwable) = logger.error(TAG, message, cause)
+
+    private fun summarize(period: Period, frame: CameraFrame, seconds: Float): List<String> = buildList {
+        val cameraRate = period.gaps.count / seconds
+        add("1 camera: ${cameraRate.short()} fps, longest gap ${period.gaps.max.short()} ms, ${frame.width}x${frame.height}")
+        if (period.follow.count > 0) {
+            add("2 follow: ${period.follow.average.short()} ms, max ${period.follow.max.short()} ms")
+        }
+        val detections = period.model.count
+        add(
+            "3 detect: ${(detections / seconds).short()} times/s, model ${period.model.average.short()} ms, " +
+                "max ${period.model.max.short()} ms, image ${period.convert.average.short()} ms, " +
+                "result ${period.resultAge.average.short()} ms old"
+        )
+        add(
+            "4 hands: both in ${period.detectionsWithBoth}, one in ${period.detectionsWithOne} of $detections detections" +
+                if (period.follow.count == 0) "" else {
+                    ", shown ${(100f * period.framesShown / period.follow.count).roundToInt()}% of the time, " +
+                        "strayed ${(period.corrections.average * 100).short()}%"
+                }
+        )
+        val drawRate = period.draws.count / seconds
+        if (period.draws.count > 0) {
+            add(
+                "5 draw: ${drawRate.short()} fps, scene ${sceneMillis?.short() ?: "?"} ms " +
+                    "at ${(sceneScale * 100).roundToInt()}% size, corners ${period.draws.average.short()} ms behind"
+            )
+        }
+        add("=> " + verdict(period, cameraRate, drawRate))
+    }
+
+    private fun verdict(period: Period, cameraRate: Float, drawRate: Float): String {
+        val problems = buildList {
+            if (cameraRate < SLOW_CAMERA) add("the camera is slow, maybe because it is dark")
+            if (period.follow.average > SLOW_FOLLOW) add("following the fingers is slow")
+            if (period.model.count == 0) add("no detection has finished")
+            if (period.model.average > SLOW_MODEL) add("the hand model is slow")
+            if (period.detectionsWithOne > period.detectionsWithBoth && period.follow.count > 0) {
+                add("only one hand is found")
+            }
+            val isDrawingSlow = drawRate < cameraRate * SLOW_DRAWING || (sceneMillis ?: 0f) > SLOW_SCENE
+            if (period.draws.count > 0 && isDrawingSlow) add("drawing is slow")
+        }
+        return if (problems.isEmpty()) "nothing is slow" else problems.joinToString(", ")
+    }
+
+    private fun Long.toMillis(): Float = this / 1_000_000f
+
+    private fun Float.short(): String = String.format(Locale.US, "%.1f", this)
+
+    companion object {
+        /** Filter the log by this to see everything about the speed. */
+        const val TAG = "HandPerf"
+
+        private const val MILLIS_BETWEEN_SUMMARIES = 2_000L
+        private const val SLOW_CAMERA = 24f
+        private const val SLOW_DRAWING = 0.8f
+
+        // In milliseconds.
+        private const val SLOW_FOLLOW = 15f
+        private const val SLOW_MODEL = 120f
+        private const val SLOW_SCENE = 20f
+    }
+}
