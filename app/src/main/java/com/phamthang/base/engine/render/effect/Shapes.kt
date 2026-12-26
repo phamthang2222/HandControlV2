@@ -34,6 +34,10 @@ internal fun LightBatch.ring(
     line(points, isClosed = true)
 }
 
+/** A soft glow around a solid shape. Its middle stays dark, so that it does not wash out the shape. */
+internal fun LightBatch.halo(center: Vec3, radius: Float, color: LightColor, brightness: Float) =
+    ring(center, radius * 1.05f, radius * 0.55f, color, brightness * 0.4f)
+
 /** A star with four long and four short rays. */
 internal fun LightBatch.star(center: Vec3, size: Float, color: LightColor, brightness: Float, turn: Float) {
     for (ray in 0 until 4) {

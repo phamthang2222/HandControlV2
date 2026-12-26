@@ -1,4 +1,4 @@
-"""Exports every .blend file in this folder to app/src/main/assets/models as a .glb of the same name.
+"""Exports the .blend file of every effect in this folder to app/src/main/assets/models as a .glb of the same name.
 
 Usage, with Blender 5.3 or newer:
     blender --background --python tools/blender/export.py
@@ -11,7 +11,10 @@ What the app expects of a file:
 - Animations loop over the frame range of the scene.
 - A file holds one shape for each gesture, which the app finds by the start of the object names:
   "one_finger", "two_fingers", "open_palm" and "fist". They all sit around the origin, so hide the
-  others while you work on one. In stars.blend, "two_fingers_star" and "two_fingers_moon" move apart.
+  others while you work on one. Some gestures have parts that the app moves on their own, such as
+  "two_fingers_star" and "two_fingers_moon" in stars.blend.
+- The app draws an object once for each of its materials. The newer files paint all their shapes with one
+  material, "paint", which reads its colors from a small palette image. That keeps them light on phones.
 - A shape that the app bends lies stretched out along Z. Its bones have no parent and
   are named after it, such as "fist_dragon_bone_00" at the tail.
 """
@@ -23,8 +26,15 @@ SOURCES = Path(__file__).resolve().parent
 MODELS = SOURCES.parents[1] / "app/src/main/assets/models"
 
 
+def reads_an_image():
+    trees = [material.node_tree for material in bpy.data.materials if material.node_tree]
+    return any(node.type == "TEX_IMAGE" for tree in trees for node in tree.nodes)
+
+
 def export(source):
     bpy.ops.wm.open_mainfile(filepath=str(source))
+    if not any(item.name.startswith("one_finger") for item in bpy.data.objects):
+        return  # A file of scene_sprites.py, which the app does not load as a model.
     bpy.ops.export_scene.gltf(
         filepath=str(MODELS / f"{source.stem}.glb"),
         export_format="GLB",
@@ -35,8 +45,8 @@ def export(source):
         # The app bends the dragons itself, so their bones need no keys.
         export_optimize_animation_keep_anim_armature=False,
         export_yup=True,
-        # The app lights nothing, so these would only make the files bigger.
-        export_texcoords=False,
+        # Only a palette needs these. In the other files they would be dead weight.
+        export_texcoords=reads_an_image(),
     )
 
 

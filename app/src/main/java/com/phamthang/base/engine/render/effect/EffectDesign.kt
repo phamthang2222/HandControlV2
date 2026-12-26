@@ -25,4 +25,14 @@ val Effect.design: EffectDesign
         Effect.SWORDS -> EffectDesign("swords", SWORD_MODELS) { swordForms(newModel = it) }
         Effect.WATER -> EffectDesign("water", WATER_MODELS) { waterForms(newModel = it) }
         Effect.DRAGON -> EffectDesign("dragon", DRAGON_MODELS) { dragonForms(newModel = it) }
+        Effect.HEARTS -> EffectDesign("hearts", HEART_MODELS) { heartForms(newModel = it) }
+        Effect.BUTTERFLIES -> EffectDesign("butterflies", BUTTERFLY_MODELS) { butterflyForms(newModel = it) }
+        Effect.GEMS -> EffectDesign("gems", GEM_MODELS) { gemForms(newModel = it) }
+        Effect.PHOENIX -> EffectDesign("phoenix", PHOENIX_MODELS) { phoenixForms(newModel = it) }
+        Effect.SPACE -> EffectDesign("space", SPACE_MODELS) { spaceForms(newModel = it) }
+        Effect.FOREST -> EffectDesign("forest", FOREST_MODELS) { forestForms(newModel = it) }
+        Effect.CYBER -> EffectDesign("cyber", CYBER_MODELS) { cyberForms(newModel = it) }
+        Effect.FIREWORKS -> EffectDesign("fireworks", FIREWORK_MODELS) { fireworkForms(newModel = it) }
+        Effect.HALLOWEEN -> EffectDesign("halloween", HALLOWEEN_MODELS) { halloweenForms(newModel = it) }
+        Effect.ARCADE -> EffectDesign("arcade", ARCADE_MODELS) { arcadeForms(newModel = it) }
     }

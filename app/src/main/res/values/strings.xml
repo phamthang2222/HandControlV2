@@ -76,6 +76,16 @@
     <string name="effect_swords">Swords</string>
     <string name="effect_water">Water</string>
     <string name="effect_dragon">Dragon</string>
+    <string name="effect_hearts">Hearts</string>
+    <string name="effect_butterflies">Butterflies</string>
+    <string name="effect_gems">Gems</string>
+    <string name="effect_phoenix">Phoenix</string>
+    <string name="effect_space">Space</string>
+    <string name="effect_forest">Forest</string>
+    <string name="effect_cyber">Cyber</string>
+    <string name="effect_fireworks">Fireworks</string>
+    <string name="effect_halloween">Halloween</string>
+    <string name="effect_arcade">Arcade</string>
     <string name="switch_camera">Switch camera</string>
     <string name="go_back">Back</string>
     <string name="camera_permission_needed">Allow camera access in Settings to use effects</string>

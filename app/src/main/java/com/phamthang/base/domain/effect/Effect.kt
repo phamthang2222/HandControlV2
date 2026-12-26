@@ -11,5 +11,15 @@ enum class Effect {
     MUSIC,
     SWORDS,
     WATER,
-    DRAGON
+    DRAGON,
+    HEARTS,
+    BUTTERFLIES,
+    GEMS,
+    PHOENIX,
+    SPACE,
+    FOREST,
+    CYBER,
+    FIREWORKS,
+    HALLOWEEN,
+    ARCADE
 }
