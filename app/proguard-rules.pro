@@ -33,8 +33,7 @@
 -keep class com.amazic.library.** { *; }
 -keep class retrofit2.** { *; }
 -keep interface retrofit2.** { *; }
--dontwarn retrofit2.**-keep
--keep class com.phamthang.base.model.** { *; }
+-dontwarn retrofit2.**
 
 -keep class * implements dagger.hilt.EntryPoint
 

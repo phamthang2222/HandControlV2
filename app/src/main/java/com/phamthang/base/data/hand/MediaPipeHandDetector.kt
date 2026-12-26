@@ -8,9 +8,10 @@ import com.google.mediapipe.tasks.core.BaseOptions
 import com.google.mediapipe.tasks.vision.core.RunningMode
 import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarker
 import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarkerResult
-import com.phamthang.base.camera.UprightImage
+import com.phamthang.base.domain.hand.HandDetector
 import com.phamthang.base.domain.hand.HandObservation
 import com.phamthang.base.domain.hand.HandPoint
+import com.phamthang.base.domain.hand.UprightImage
 import com.phamthang.base.domain.hand.Vec3
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject

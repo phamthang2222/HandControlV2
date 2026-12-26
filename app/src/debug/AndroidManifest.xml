@@ -5,7 +5,7 @@
     <application>
         <!-- Debug builds get a second launcher icon that opens the effect camera directly. -->
         <activity
-            android:name=".ui.feature.camera.CameraActivity"
+            android:name=".presentation.camera.CameraActivity"
             android:exported="true"
             android:label="Effect Test"
             android:screenOrientation="portrait"

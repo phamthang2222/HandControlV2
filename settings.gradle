@@ -25,5 +25,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "BasePhamThang"
+rootProject.name = "HandControlV2"
 include ':app'

@@ -1,6 +1,6 @@
 # Android Development Agents - Ads Integration Rules & Skill Set (`AGENT_ADS.md`)
 
-Tài liệu này định nghĩa bộ quy tắc, kỹ năng (Skill Set) và quy trình tự động hóa cho AI Agent khi thực hiện gắn quảng cáo trên dự án **BasePhamThang** dựa theo kịch bản trên **Google Sheet**.
+Tài liệu này định nghĩa bộ quy tắc, kỹ năng (Skill Set) và quy trình tự động hóa cho AI Agent khi thực hiện gắn quảng cáo trên dự án **HandControlV2** dựa theo kịch bản trên **Google Sheet**.
 
 ---
 
@@ -22,20 +22,20 @@ Khi người dùng yêu cầu gắn quảng cáo và cung cấp link Google Shee
      - `Remote Key`: Tên khóa điều khiển từ xa -> Map vào `Constants.RemoteKeys`.
 
 2. **Đồng bộ `Constants.AdsKey` & `Constants.RemoteKeys` (`Constants.kt`)**:
-   - Đối chiếu toàn bộ `New Ad Unit Name` và `Remote Key` trong Sheet với file `app/src/main/java/com/phamthang/base/utils/Constants.kt`.
+   - Đối chiếu toàn bộ `New Ad Unit Name` và `Remote Key` trong Sheet với file `app/src/main/java/com/phamthang/base/core/util/Constants.kt`.
    - Tự động bổ sung tất cả các key còn thiếu vào `object AdsKey` và `object RemoteKeys`.
    - Quét nội dung cột `Placement` và `Flow` để trích xuất các key cấu hình phụ (như `inter_ad_episode_interval`, `natibe_ad_episode_interval`, `even_or_odd_inter_next_episode`, `reload_interval_native_dropdown`, `show_ads`...) và thêm vào `Constants.RemoteKeys`.
    - Cập nhật danh sách `addListTurnOffRemoteKeys()` trong `SplashActivity.kt` cho các `RemoteKeys` quảng cáo mới được thêm.
 
-3. **Triển khai Logic Quảng cáo qua `AdsHelper`**:
-   - Tuyệt đối không gắn trùng lặp các quảng cáo đã có sẵn trong `ui.default_ui`.
-   - Tại các màn hình chức năng (`ui.feature`), mọi lời gọi quảng cáo **BẮT BUỘC** thông qua `AdsHelper` (và mở rộng `AdsHelper` nếu có biến thể mới từ kịch bản).
+3. **Triển khai Logic Quảng cáo qua `com.phamthang.base.core.ads.AdsHelper`**:
+   - Tuyệt đối không gắn trùng lặp các quảng cáo đã có sẵn trong `presentation.default_ui`.
+   - Tại các màn hình chức năng (`presentation`, ví dụ `presentation.home`, `presentation.camera`, `presentation.player`), mọi lời gọi quảng cáo **BẮT BUỘC** thông qua `com.phamthang.base.core.ads.AdsHelper` (và mở rộng `AdsHelper` nếu có biến thể mới từ kịch bản).
 
 ---
 
-## 2. Các Quảng cáo Đã Gắn Sẵn tại `ui.default_ui` (Không gắn lại trừ khi có yêu cầu sửa)
+## 2. Các Quảng cáo Đã Gắn Sẵn tại `presentation.default_ui` (Không gắn lại trừ khi có yêu cầu sửa)
 
-Hệ thống Base đã tích hợp sẵn toàn bộ luồng quảng cáo khởi đầu trong package `com.phamthang.base.ui.default_ui`:
+Hệ thống Base đã tích hợp sẵn toàn bộ luồng quảng cáo khởi đầu trong package `com.phamthang.base.presentation.default_ui`:
 
 | Màn hình | Class | AdsKey / RemoteKey đã tích hợp | Logic đã xử lý |
 | :--- | :--- | :--- | :--- |
@@ -44,12 +44,12 @@ Hệ thống Base đã tích hợp sẵn toàn bộ luồng quảng cáo khởi 
 | **Language Setting** | `LanguageSettingActivity` | `banner_setting` | Load banner ở đáy màn hình qua `AdsHelper.loadBannerAds(...)`. |
 | **Intro / Onboarding** | `TutorialActivity`, `IntroAdapter` | `native_intro`, `native_intro_2`, `native_intro_full`, `native_intro_full_2`, `native_intro_full1`, `native_intro_full1_2`, `inter_intro` | Hiển thị `native_intro` (`NATIVE_SMALL_ABOVE`), chèn trang quảng cáo full màn giữa slide 1-2 (`native_intro_full`) và slide 3-4 (`native_intro_full1`), preload `inter_intro` ở slide 2 và hiển thị sau bước Rate (lần mở 2, 5, 9) khi vào màn tiếp theo. |
 | **Permission** | `PermissionActivity` | `native_per` | Hiển thị `native_per` (`NATIVE_LARGE_ABOVE`) kèm `setupCtaZoomAnimation()`. Tự động disable AppOpen khi mở hộp thoại cấp quyền hệ thống và enable lại ở `onResume()`. |
-| **Welcome Back / Resume** | `WelcomeBackActivity`, `BaseActivity` | `resume_wb`, `native_wb` | Tự động bật AppOpen Resume trong `BaseActivity.onResume()` nếu `resume_wb` bật; preload và hiển thị resume ad tại `WelcomeBackActivity`. |
+| **Welcome Back / Resume** | `WelcomeBackActivity`, `BaseBindingActivity` / `BaseActivity` | `resume_wb`, `native_wb` | Tự động bật AppOpen Resume trong `BaseBindingActivity.onResume()` (thuộc `com.phamthang.base.core.base`, được `BaseActivity` kế thừa) nếu `resume_wb` và `enableAppOpenResume` bật; preload và hiển thị resume ad tại `WelcomeBackActivity`. |
 | **Setting** | `SettingActivity` | AppOpen Resume | Tự động bật lại AppOpen Resume sau 500ms trong `onResume()`. Không gắn `inter_all` tại màn Setting. |
 
 ---
 
-## 3. Quy tắc Ánh xạ & Triển khai Quảng cáo qua `AdsHelper`
+## 3. Quy tắc Ánh xạ & Triển khai Quảng cáo qua `AdsHelper` (`com.phamthang.base.core.ads.AdsHelper`)
 
 ### 3.1. Banner & Collapse Banner Ads
 - **Banner thường**:
@@ -126,7 +126,7 @@ Dựa vào mô tả trong cột **Placement** trên Google Sheet để chọn `N
   }
   ```
 
-### 3.4. Reward Ads (`loadReward`, `showReward`, `showDoubleReward`, `DialogReward`)
+### 3.4. Reward Ads (`loadReward`, `showReward`, `showDoubleReward`, `com.phamthang.base.core.ui.dialog.DialogReward`)
 - **Bước 1 - Preload**: Luôn gọi `AdsHelper.loadReward(activity, Constants.AdsKey.<ads_key>, Constants.RemoteKeys.<remote_key>)` trong `initView()` của Activity/Fragment có chứa tính năng khóa hoặc nhận thưởng để quảng cáo sẵn sàng hiển thị.
 - **Bước 2 - Hiển thị & Trao thưởng**:
   - **Mở khóa trực tiếp / Nhận thưởng đơn** (`reward_episode`, `reward_all`):
@@ -161,8 +161,10 @@ Dựa vào mô tả trong cột **Placement** trên Google Sheet để chọn `N
 ## 4. Checklist Kiểm tra cho AI Agent khi Thực hiện Task Gắn Quảng Cáo
 
 1. [ ] Đã tải và đọc toàn bộ các dòng trong Google Sheet được cung cấp chưa?
-2. [ ] Đã lọc bỏ các dòng thuộc `ui.default_ui` (dấu `` ` ``) và các dòng bị đánh dấu hủy (dấu `x`) chưa?
+2. [ ] Đã lọc bỏ các dòng thuộc `presentation.default_ui` (dấu `` ` ``) và các dòng bị đánh dấu hủy (dấu `x`) chưa?
 3. [ ] Đã thêm đầy đủ `AdsKey` và `RemoteKeys` (kể cả các key interval/boolean phụ trong cột `Placement` & `Flow`) vào `Constants.kt` chưa?
 4. [ ] Đã thêm các `RemoteKeys` quảng cáo mới vào `addListTurnOffRemoteKeys()` trong `SplashActivity.kt` chưa?
 5. [ ] Các phương thức mới (như Native Dropdown có custom interval hay xử lý ẩn nút dropdown) đã được đóng gói gọn gàng trong `AdsHelper.kt` chưa?
 6. [ ] Mọi luồng chuyển màn / mở khóa sau Inter hoặc Reward đã nằm trong callback `onNextAction` chưa?
+
+> Lưu ý: Các màn hình và dialog gắn quảng cáo sử dụng `BaseBindingActivity` / `BaseActivity`, `BaseBindingFragment` / `BaseFragment`, và `BaseDialogFragment` thuộc `com.phamthang.base.core.base`.

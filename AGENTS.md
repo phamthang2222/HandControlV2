@@ -1,45 +1,108 @@
 # Android Development Agents - Rules & Skill Set
 
-This document defines the rules and standards for AI Agents and developers working on the **BasePhamThang** project.
+This document defines the official architecture standard, rules, and conventions for AI Agents and developers working on the **HandControlV2** project.
 
 ## 1. Core Architecture & Tech Stack
 - **Architecture**: Strict MVVM (Model-View-ViewModel) + Clean Architecture.
-- **Language**: Kotlin 100%. Follow idiomatic Kotlin (immutability, data classes, extension functions).
-- **Dependency Injection**: Hilt (`@HiltViewModel`, `@Inject`, `@Module`, `@InstallIn`).
-- **Asynchronous / Stream**: Kotlin Coroutines & StateFlow/SharedFlow. **DO NOT** use LiveData, RxJava, or Callbacks.
-- **UI Framework**:  XML with ViewBinding if explicitly requested.
+- **Module Layout**: Single-module `:app`, `namespace` and `applicationId` = `com.phamthang.base`.
+- **Language**: Kotlin 100%. Follow idiomatic Kotlin (immutability, data classes, extension functions). Zero Java source files in `app/src/main/java`.
+- **Dependency Injection**: Hilt (`@HiltViewModel`, `@AndroidEntryPoint`, `@Inject`, `@Module`, `@InstallIn`).
+- **Asynchronous / Stream**: Kotlin Coroutines & `StateFlow`/`SharedFlow`. **DO NOT** use `LiveData`, `RxJava`, `EventBus`, or Callbacks.
+- **UI Framework**: XML with ViewBinding.
 
 ---
 
-## 2. ViewModel & State Management Guidelines
-- Every ViewModel MUST use `@HiltViewModel` and inject dependencies via constructor `@Inject`.
+## 2. Package Structure & Dependency Boundaries
+
+Official package tree under `com.phamthang.base`:
+
+```text
+com.phamthang.base
+├── App.kt
+├── core/
+│   ├── ads/            # AdsHelper, NativeType
+│   ├── base/           # BaseBindingActivity, BaseActivity, BaseBindingFragment, BaseFragment, BaseDialogFragment, BaseBottomSheetFragment, adapters
+│   ├── di/             # RepositoryModule (@Binds), AppModule (@Provides)
+│   ├── extension/      # Kotlin/Android extensions, collectLifecycleFlow
+│   ├── network/        # NetworkReceiver
+│   ├── ui/
+│   │   ├── component/  # Reusable custom views (BottomViewNav, EllipsizeTextView, MovableText, LoadingView, etc.)
+│   │   ├── dialog/     # Shared dialogs and bottom sheets (DialogPer, DialogReward, PermissionBts)
+│   │   └── rate/       # In-app rating helpers and RatingDialog
+│   └── util/           # Constants, SystemUtil, PermissionManager, AboutApp
+├── domain/             # Pure Kotlin contracts, models, and pragmatic use cases
+│   ├── effect/         # Effect, EffectRepository
+│   ├── hand/           # CameraFrame, UprightImage, FrameConverter, HandDetector, TrackHandsUseCase, HandsTracker, HandTracker, MonotonicClock, DiagnosticLogger, models/filters
+│   ├── preferences/    # AppPreferences
+│   └── video/          # VideoStore
+├── data/               # Concrete repository/store/preferences implementations
+│   ├── effect/         # EffectRepositoryImpl
+│   ├── hand/           # MediaPipeHandDetector, SecondHandSearch
+│   ├── local/          # AppPreferencesImpl
+│   └── video/          # VideoStoreImpl
+├── engine/             # Real-time camera & Filament 3D rendering engines
+│   ├── camera/         # CameraController, CameraViewController
+│   └── render/         # FilamentStage, EffectLayer, EffectOverlayFilter, GlbMaterials, meshes/loaders
+│       └── effect/     # EffectDirector, EffectModel, Curve, Joint, design, effect definitions
+└── presentation/       # Activities, Fragments, Adapters, UiStates, ViewModels
+    ├── default_ui/     # splash, language, no_internet, permission, setting, tutorial, welcome_back
+    ├── home/           # HomeActivity, HomeVM, HomeUiState, home/, statistic/, settings/
+    ├── camera/         # CameraActivity, CameraVM, CameraUiState, EffectAdapter
+    └── player/         # PlayerActivity
+```
+
+### Strict Unidirectional Dependency Rules
+- `presentation/` -> `domain/`, `engine/`, `core/` (**NEVER** `data/`).
+- `data/` -> `domain/` (bind implementations via `@Binds` in `core/di/RepositoryModule`). **NEVER** `presentation/` or `engine/`.
+- `engine/` -> `domain/` only (+ Android/CameraView/Filament SDKs). **NEVER** `data/`, `presentation/`, or `core/`.
+- `domain/` -> 100% Pure Kotlin (**ZERO** `android.*`, `androidx.*`, `dagger.*`, `com.phamthang.base.core.*`, `com.phamthang.base.data.*`, `com.phamthang.base.engine.*`, `com.phamthang.base.presentation.*`). `javax.inject.Inject` is allowed.
+
+---
+
+## 3. ViewModel & State Management Guidelines (UDF)
+- **Screens without ViewModel**: Extend `BaseBindingActivity<VB>` or `BaseBindingFragment<VB>` directly. **DO NOT** create empty ViewModels or `CommonVM`.
+- **Hilt Entry Points**: Every concrete Activity extending `BaseBindingActivity` or `BaseActivity` MUST be annotated with `@AndroidEntryPoint` (so Hilt injects `appPreferences: AppPreferences`). Do NOT annotate abstract generic base classes with `@AndroidEntryPoint`.
+- **Screens with State / Logic**: Extend `BaseActivity<VM, VB>` or `BaseFragment<VM, VB>` with a `@HiltViewModel` injecting dependencies via constructor `@Inject`.
 - State management strictly follows **Unidirectional Data Flow (UDF)**:
   - Expose UI State as a single `StateFlow<UiState>` (using `.asStateFlow()`).
   - Keep mutable state private (`private val _uiState = MutableStateFlow(...)`).
-  - Represent UI states using `sealed interface` or `sealed class` (e.g., `Idle`, `Loading`, `Success`, `Error`).
+  - Represent UI and recording states using `sealed interface` (or `sealed class`, e.g., `Idle`, `Loading`, `Success`, `Error`) and immutable data classes.
+  - Collect flows in Activities/Fragments using `collectLifecycleFlow`.
 - Handle Coroutines using `viewModelScope.launch` and appropriate Dispatchers (`Dispatchers.IO` for background, `Dispatchers.Main` for UI).
+- **Pragmatic UseCases**: Only create UseCases when there is real coordination logic (e.g., `TrackHandsUseCase`, injecting `MonotonicClock` and `DiagnosticLogger` so frame tracking stays pure Kotlin and unit-testable).
 
 ---
 
-## 3. Data & Repository Layer Rules
-- Repositories must be defined as `interface` with concrete implementations (e.g., `FeatureRepository` and `FeatureRepositoryImpl`).
-- Bind implementations using `@Binds` in a Hilt `@Module` installed in `SingletonComponent` (or `ViewModelComponent`).
-- Always wrap API or Database operations in Kotlin `Result<T>` or a custom `NetworkResult<T>` to safely catch and handle Exceptions.
-- Never expose raw DTOs / Network Entities directly to the UI layer; always map them to Domain Models first.
+## 4. Real-Time Camera & 3D Render Boundaries
+- Keep camera capture and Filament 3D rendering isolated inside `engine/camera/` and `engine/render/`.
+- Keep high-frequency frame/pose streams (e.g., `TrackHandsUseCase.hands: StateFlow<List<HandPose?>>`) separate from low-frequency `UiState` so UI updates are never spammed by per-frame emissions.
+- Always release GL/Filament and native detector resources (e.g., `stage.destroy()`, `handTracking.close()`) in `onDestroy()`.
 
 ---
 
-## 4. Coding Standards & Best Practices
-- **Null Safety**: Strictly avoid non-null assertions (`!!`). Use safe calls (`?.`), Elvis operator (`?:`), or `let`.
-- **String Resources**: Do not hardcode strings in UI / Compose components. Always use `stringResource(id)` or Context string resources.
-- **Unit Testing**:
-  - Write testable code without static calls or direct object instantiations inside ViewModels.
-  - When generating Unit Tests, use `MockK` for mocking and `Turbine` for testing `Flow` / `StateFlow`.
+## 5. Data & Dependency Injection Rules
+- Repository, store, and preferences `interface` contracts live in `domain/`; concrete implementations live in `data/`.
+- Bind implementations using `@Binds` in `core/di/RepositoryModule.kt` (`SingletonComponent`), and provide framework singletons (such as `MonotonicClock` and `DiagnosticLogger`) in `core/di/AppModule.kt` (`@Provides`).
+- Keep per-screen stateful native/detector resources unscoped (e.g., `HandDetector` is NOT `@Singleton` so each camera screen loads and closes its own model).
+- Always wrap fallible I/O, API, Database, or detector operations in Kotlin `Result<T>` to safely catch and handle exceptions.
+- Never expose raw DTOs / platform entities directly to the UI layer; map them to Domain models first.
+- Preserve existing `SharedPreferences` file names (`SharePrefConfigApp`, `effects`, `MY_PRE`) and key strings to maintain compatibility with persisted user data.
+
+---
+
+## 6. Coding Standards & Testing
+- **Null Safety**: Strictly avoid non-null assertions (`!!`). Use safe calls (`?.`), Elvis operator (`?:`), `let`, or `checkNotNull(...)` with clear messages.
+- **Kotlin 100%**: Zero `.java` source files in `app/src/main/java`.
+- **String Resources**: Do not hardcode user-facing strings in UI/XML. Always use `@string/...` or Context string resources.
 - **Code Style**: Keep functions concise and single-responsibility. Follow official Kotlin Coding Conventions.
-
+- **Unit Testing**:
+  - Write testable code without static calls or direct object instantiations inside ViewModels or UseCases.
+  - Use `JUnit4`, `MockK` for mocking, `Turbine` for testing `Flow` / `StateFlow`, and `kotlinx-coroutines-test`.
+  - Keep `ArchitectureTest` passing — it enforces layer import boundaries, zero `LiveData`/`EventBus`, zero `!!`, and 100% Kotlin under `app/src/main/java/com/phamthang/base`.
+- **Verification**: Verify changes with `./gradlew testDebugUnitTest assembleDebug`.
 
 ---
 
-## 5. Specialized Agent Skill Files
+## 7. Specialized Agent Skill Files
 - **Ads Integration (`AGENT_ADS.md`)**: Whenever the task involves integrating ads, reading an Ads Google Sheet, updating `AdsKey` / `RemoteKeys`, or using `AdsHelper`, you MUST read and follow `AGENT_ADS.md`.
 - **Figma to Android XML UI (`AGENT_FIGMA_UI.md`)**: Whenever the task involves building or updating Android XML layouts, drawables, colors, or assets from a Figma URL/design, you MUST read and follow `AGENT_FIGMA_UI.md`.

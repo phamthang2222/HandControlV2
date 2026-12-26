@@ -68,7 +68,7 @@ android {
 
 def formattedDate = new Date().format('MM.dd.yyyy')
 base {
-    archivesName = "App47_ChatAi_v${android.defaultConfig.versionName}_${formattedDate}"
+    archivesName = "HandControlV2_v${android.defaultConfig.versionName}_${formattedDate}"
 }
 
 

@@ -1,6 +1,6 @@
 # Android Development Agents - Figma to XML UI Rules & Skill Set (`AGENT_FIGMA_UI.md`)
 
-Tài liệu này định nghĩa bộ quy tắc và quy trình chuẩn để AI Agent chuyển đổi thiết kế từ **Figma** sang giao diện **Android XML (ViewBinding)** cho dự án **BasePhamThang**, đảm bảo độ chính xác 100% về icon, hình ảnh, mã màu, font chữ và bố cục.
+Tài liệu này định nghĩa bộ quy tắc và quy trình chuẩn để AI Agent chuyển đổi thiết kế từ **Figma** sang giao diện **Android XML (ViewBinding)** cho dự án **HandControlV2**, đảm bảo độ chính xác 100% về icon, hình ảnh, mã màu, font chữ và bố cục.
 
 ---
 
@@ -67,21 +67,21 @@ Khi người dùng cung cấp link Figma (ví dụ: `https://www.figma.com/desig
 
 ---
 
-### Bước 4: Dựng Layout XML theo Chuẩn `BasePhamThang`
+### Bước 4: Dựng Layout XML theo Chuẩn `HandControlV2`
 
 1. **Cấu trúc Layout**:
    - Chuyển đổi `Auto Layout` của Figma sang `ConstraintLayout`, `LinearLayout` (với `orientation` và `layout_weight`), `FrameLayout`, hoặc `RecyclerView` (kèm file `item_*.xml` riêng nếu là danh sách).
    - Không dùng vị trí tuyệt đối cứng nhắc; đảm bảo giao diện thích ứng tốt trên nhiều tỷ lệ màn hình.
 2. **Đơn vị Kích thước**:
    - Sử dụng `dp`/`sp` chuẩn hoặc `@dimen/_<n>sdp` / `@dimen/_<n>ssp` (thư viện `sdp-android` & `ssp-android` đã tích hợp sẵn) đồng bộ với các màn hình trong project.
-3. **Tận dụng Custom View có sẵn trong `com.phamthang.base.custome_view`**:
+3. **Tận dụng Custom View có sẵn trong `com.phamthang.base.core.ui.component`**:
    - **`GradientStrokeTextView`**: Dùng khi Figma có chữ viền (`strokeColor`, `strokeWidth`) hoặc chữ hiệu ứng đặc biệt.
    - **`EllipsizeTextView`**: Dùng cho tiêu đề cần tự động cắt `...` gọn gàng.
    - **`MovableText`**: Dùng cho chữ chạy ngang (marquee).
    - **`BottomViewNav`**: Dùng cho các tab điều hướng dưới đáy màn hình.
    - **`LockNestedScrollView`**: Dùng khi cần cuộn nội dung có điều khiển khóa cuộn.
-4. **Quy ước ID bắt buộc để đồng bộ với `BaseActivity` và `AGENT_ADS.md`**:
-   - **Nút Back**: Đặt `android:id="@+id/icBack"` (hoặc `iv_back`) để `BaseActivity` tự động nhận diện và xử lý sự kiện quay lại.
+4. **Quy ước ID bắt buộc để đồng bộ với `BaseBindingActivity` / `BaseActivity` (`com.phamthang.base.core.base`) và `AGENT_ADS.md`**:
+   - **Nút Back**: Đặt `android:id="@+id/icBack"` (hoặc `iv_back`) để `BaseBindingActivity` / `BaseActivity` tự động nhận diện và xử lý sự kiện quay lại.
    - **Khung chứa Quảng cáo Native / Banner**: Đặt `android:id="@+id/frAds"` hoặc `android:id="@+id/bannerContainerView"` ở vị trí đáy/đỉnh theo đúng thiết kế và kịch bản trong `AGENT_ADS.md`.
    - **Khung chứa Collapse Banner**: Đặt `android:id="@+id/collapsible_banner_container_view"`.
 
@@ -95,4 +95,4 @@ Trước khi hoàn tất task dựng UI từ Figma, AI Agent phải tự kiểm 
 - [ ] Mã màu nền, màu chữ, màu nút bấm, viền và độ trong suốt (alpha) trong `colors.xml` / `bg_*.xml` đã khớp 100% với thông số trên Figma chưa?
 - [ ] Font chữ (`@font/...`), cỡ chữ, kiểu căn lề (`gravity`) và khoảng cách (`padding` / `margin`) đã đúng với node Figma chưa?
 - [ ] Các chuỗi văn bản đã được đưa vào `res/values/strings.xml` chưa?
-- [ ] File XML đã sẵn sàng cho `ViewBinding` trong `BaseActivity` / `BaseFragment` / `BaseDialogFragment` mà không gặp lỗi biên dịch nào chưa?
+- [ ] File XML đã sẵn sàng cho `ViewBinding` trong `BaseBindingActivity` / `BaseActivity`, `BaseBindingFragment` / `BaseFragment`, hoặc `BaseDialogFragment` (`com.phamthang.base.core.base`) mà không gặp lỗi biên dịch nào chưa?

@@ -2,6 +2,7 @@ package com.phamthang.base.data.video
 
 import android.content.Context
 import android.os.Environment
+import com.phamthang.base.domain.video.VideoStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import javax.inject.Inject
