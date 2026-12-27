@@ -13,6 +13,9 @@ interface EffectProducer {
     /** How much darker the camera image gets behind the effect, from 0 to 1. Read on the GL threads. */
     val darkness: Float
 
+    /** How the camera image is bent behind the effect. */
+    val cameraMeshes: CameraMeshQueue
+
     fun onSurfaceAvailable(surface: Surface, width: Int, height: Int)
 
     /** The previous frame was picked up, so the next one can be drawn. */
@@ -56,9 +59,26 @@ class EffectLayer(private val producer: EffectProducer) {
 
     val darkness: Float get() = producer.darkness
 
+    /** How to bend the camera image behind the newest effect frame, or null to show it as it is. */
+    val cameraMesh: CameraMeshQueue.Frame? get() = producer.cameraMeshes.current
+
+    /** Columns and rows of the grid on which the camera image lies. */
+    val gridSize: Pair<Int, Int> get() = producer.cameraMeshes.let { it.columns to it.rows }
+
+    /** A picture that the camera took a while ago, for effects that make it stand still, or 0. */
+    @Volatile
+    var stillTexture = 0
+        private set
+    private var stillCopy: TextureCopy? = null
+    private var stillShot: Int? = null
+    private var stillWidth = 0
+    private var stillHeight = 0
+
     fun create(width: Int, height: Int) = preservingGlState {
         externalTexture = newTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES)
         copy = TextureCopy(width, height)
+        stillWidth = width
+        stillHeight = height
 
         val newTexture = SurfaceTexture(externalTexture).apply {
             setDefaultBufferSize(width, height)
@@ -78,6 +98,7 @@ class EffectLayer(private val producer: EffectProducer) {
         val source = surfaceTexture ?: return
         val frames = pendingFrames.getAndSet(0)
         if (frames > 0) {
+            producer.cameraMeshes.advance(frames)
             preservingGlState {
                 // Buffers come out in order, so older ones have to be passed over to reach the
                 // newest. This also binds the external texture to the active texture unit, which
@@ -88,6 +109,23 @@ class EffectLayer(private val producer: EffectProducer) {
             }
         }
         mainHandler.post { if (surface != null) producer.onFrameRequested() }
+    }
+
+    /** Keeps the camera image that is bound to the active texture unit, if the effect asks for a new picture. */
+    fun keepStill(cameraTransform: FloatArray) {
+        val shot = cameraMesh?.still?.shot ?: return
+        if (shot == stillShot || stillWidth == 0) return
+        stillShot = shot
+        val cameraTexture = getInteger(GLES11Ext.GL_TEXTURE_BINDING_EXTERNAL_OES)
+        preservingGlState {
+            val copy = stillCopy ?: TextureCopy(stillWidth, stillHeight, copies = 1).also { stillCopy = it }
+            stillTexture = copy.draw(cameraTexture, cameraTransform)
+        }
+    }
+
+    fun bindStill(textureUnit: Int) {
+        GLES20.glActiveTexture(textureUnit)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, stillTexture)
     }
 
     fun bind(textureUnit: Int) {
@@ -104,6 +142,10 @@ class EffectLayer(private val producer: EffectProducer) {
         surface = null
         copy?.release()
         copy = null
+        stillCopy?.release()
+        stillCopy = null
+        stillShot = null
+        stillTexture = 0
         GLES20.glDeleteTextures(1, intArrayOf(externalTexture), 0)
         externalTexture = 0
         mainHandler.post {

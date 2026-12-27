@@ -21,5 +21,18 @@ enum class Effect {
     CYBER,
     FIREWORKS,
     HALLOWEEN,
-    ARCADE
+    ARCADE,
+    TWIN_ORBS,
+    TIME_TWIST,
+    BROKEN_GLASS,
+    PUZZLE,
+    FREEZE_FRAME,
+    STAR_GATE,
+    TYPHOON,
+    PRISM_BEAM,
+    DANDELION,
+    NEON_CUT,
+    MOON_WAVE,
+    INK_BLOOM,
+    SILK_DANCE
 }

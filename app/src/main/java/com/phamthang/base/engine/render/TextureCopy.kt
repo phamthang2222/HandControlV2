@@ -16,11 +16,12 @@ internal class TextureCopy(
     private val width: Int,
     private val height: Int,
     /** Adds smaller versions, for blurred reads. Both sides must be powers of two. */
-    private val hasMipmaps: Boolean = false
+    private val hasMipmaps: Boolean = false,
+    private val copies: Int = COPIES
 ) {
 
-    private val textures = IntArray(COPIES) { newTexture(GLES20.GL_TEXTURE_2D) }
-    private val framebuffers = IntArray(COPIES).also { GLES20.glGenFramebuffers(COPIES, it, 0) }
+    private val textures = IntArray(copies) { newTexture(GLES20.GL_TEXTURE_2D) }
+    private val framebuffers = IntArray(copies).also { GLES20.glGenFramebuffers(copies, it, 0) }
     private val program = linkProgram(VERTEX_SHADER, FRAGMENT_SHADER)
     private val positionAttribute = GLES20.glGetAttribLocation(program, "aPosition")
     private val matrixUniform = GLES20.glGetUniformLocation(program, "uMatrix")
@@ -32,7 +33,7 @@ internal class TextureCopy(
     private var next = 0
 
     init {
-        for (index in 0 until COPIES) {
+        for (index in 0 until copies) {
             GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textures[index])
             if (hasMipmaps) {
                 GLES20.glTexParameteri(
@@ -54,7 +55,7 @@ internal class TextureCopy(
     /** Returns the texture that now holds the copy. */
     fun draw(externalTexture: Int, transform: FloatArray): Int {
         val index = next
-        next = (next + 1) % COPIES
+        next = (next + 1) % copies
 
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, framebuffers[index])
         GLES20.glViewport(0, 0, width, height)
@@ -77,8 +78,8 @@ internal class TextureCopy(
     }
 
     fun release() {
-        GLES20.glDeleteFramebuffers(COPIES, framebuffers, 0)
-        GLES20.glDeleteTextures(COPIES, textures, 0)
+        GLES20.glDeleteFramebuffers(copies, framebuffers, 0)
+        GLES20.glDeleteTextures(copies, textures, 0)
         GLES20.glDeleteProgram(program)
     }
 

@@ -5,8 +5,8 @@ import com.phamthang.base.domain.hand.HandGesture
 
 /** What it takes to show an effect. */
 class EffectDesign(
-    /** Name of the Blender file, without its extension. */
-    val file: String,
+    /** Name of the Blender file without its extension, or null for effects that bend the camera image instead. */
+    val file: String?,
     /** How many times [newForms] asks for a model. */
     val modelCount: Int,
     /** Creates the forms for one hand. */
@@ -35,4 +35,20 @@ val Effect.design: EffectDesign
         Effect.FIREWORKS -> EffectDesign("fireworks", FIREWORK_MODELS) { fireworkForms(newModel = it) }
         Effect.HALLOWEEN -> EffectDesign("halloween", HALLOWEEN_MODELS) { halloweenForms(newModel = it) }
         Effect.ARCADE -> EffectDesign("arcade", ARCADE_MODELS) { arcadeForms(newModel = it) }
+        Effect.TWIN_ORBS -> drawnDesign { twinOrbForms() }
+        Effect.TIME_TWIST -> drawnDesign { timeTwistForms() }
+        Effect.BROKEN_GLASS -> drawnDesign { brokenGlassForms() }
+        Effect.PUZZLE -> drawnDesign { puzzleForms() }
+        Effect.FREEZE_FRAME -> drawnDesign { freezeFrameForms() }
+        Effect.STAR_GATE -> drawnDesign { starGateForms() }
+        Effect.TYPHOON -> drawnDesign { typhoonForms() }
+        Effect.PRISM_BEAM -> drawnDesign { prismBeamForms() }
+        Effect.DANDELION -> drawnDesign { dandelionForms() }
+        Effect.NEON_CUT -> drawnDesign { neonCutForms() }
+        Effect.MOON_WAVE -> drawnDesign { moonWaveForms() }
+        Effect.INK_BLOOM -> drawnDesign { inkBloomForms() }
+        Effect.SILK_DANCE -> drawnDesign { silkDanceForms() }
     }
+
+/** An effect without a Blender file: it bends, cuts or darkens the camera image and draws with light. */
+private fun drawnDesign(newForms: () -> Map<HandGesture, EffectForm>) = EffectDesign(file = null, modelCount = 0) { newForms() }

@@ -31,12 +31,13 @@ class FloatersTest {
         ),
         space
     )
+    private val camera = CameraMesh()
     private var time = 0f
 
     private fun Floaters.run(seconds: Float, hand: HandInSpace?, step: Float = 1 / 30f, isChosen: Boolean = true) =
         repeat((seconds / step).toInt()) {
             time += step
-            update(EffectFrame(time, step, hand, HandGesture.FIST, space, isChosen), hand, level = 1f)
+            update(EffectFrame(time, step, hand, HandGesture.FIST, space, camera, isChosen = isChosen), hand, level = 1f)
         }
 
     private fun floaters(drift: Drift = Drift(size = 0.4f)) = Floaters(List(COUNT) { FakeModel() }, Random(4), drift)
