@@ -13,10 +13,13 @@ import com.google.android.filament.View
 import com.google.android.filament.Viewport
 import com.google.android.filament.gltfio.Gltfio
 import com.phamthang.base.domain.effect.Effect
+import com.phamthang.base.domain.hand.HandGesture
 import com.phamthang.base.domain.hand.HandPose
 import com.phamthang.base.domain.hand.HandsTracker
 import com.phamthang.base.engine.render.effect.CameraDimmer
+import com.phamthang.base.engine.render.effect.CameraMesh
 import com.phamthang.base.engine.render.effect.EffectDirector
+import com.phamthang.base.engine.render.effect.EffectForm
 import com.phamthang.base.engine.render.effect.LightBatch
 import com.phamthang.base.engine.render.effect.PoseGlide
 import com.phamthang.base.engine.render.effect.ViewSpace
@@ -39,12 +42,11 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
     private val models = mutableMapOf<Effect, ModelCopies>()
 
     /** One for each hand, so that every hand has its own gesture and its own charge. */
-    private val directors = List(HandsTracker.MAX_HANDS) {
-        EffectDirector { effect -> effect.design.newForms(modelsOf(effect)::take) }
-    }
+    private val directors = List(HandsTracker.MAX_HANDS) { EffectDirector(::formsOf) }
 
     private val glides = List(HandsTracker.MAX_HANDS) { PoseGlide() }
     private val dimmer = CameraDimmer()
+    private val cameraMesh = CameraMesh()
 
     private var swapChain: SwapChain? = null
     private var isDestroyed = false
@@ -57,6 +59,7 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
     var effect: Effect = Effect.entries.first()
 
     override val darkness: Float get() = dimmer.darkness
+    override val cameraMeshes = CameraMeshQueue(cameraMesh.columns, cameraMesh.rows, cameraMesh.pieceCapacity)
 
     init {
         Filament.init()
@@ -85,10 +88,13 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
         lightMesh = LightMesh(engine, scene, assets, lights.capacity)
     }
 
-    private fun modelsOf(effect: Effect): ModelCopies = models.getOrPut(effect) {
+    private fun formsOf(effect: Effect): Map<HandGesture, EffectForm> {
         val design = effect.design
-        val count = design.modelCount * HandsTracker.MAX_HANDS
-        ModelCopies(engine, scene, loader, "models/${design.file}.glb", count)
+        val file = design.file ?: return design.newForms { part -> error("$effect has no model for $part") }
+        val copies = models.getOrPut(effect) {
+            ModelCopies(engine, scene, loader, "models/$file.glb", design.modelCount * HandsTracker.MAX_HANDS)
+        }
+        return design.newForms(copies::take)
     }
 
     override fun onSurfaceAvailable(surface: Surface, width: Int, height: Int) {
@@ -108,14 +114,17 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
         lastFrameNanos = now
         dimmer.update(step, hands)
         lights.clear()
+        cameraMesh.clear(space)
         val time = (now - startNanos) / NANOS_PER_SECOND
+        val poses = glides.mapIndexed { index, glide -> glide.update(hands.getOrNull(index), step) }
         directors.forEachIndexed { index, director ->
-            director.update(time, step, glides[index].update(hands.getOrNull(index), step), effect, space, lights)
+            director.update(time, step, poses[index], poses.getOrNull(1 - index), effect, space, lights, cameraMesh)
         }
         if (renderer.beginFrame(target, now)) {
             lightMesh.show(lights)
             renderer.render(view)
             renderer.endFrame()
+            cameraMeshes.add(cameraMesh)
         }
     }
 

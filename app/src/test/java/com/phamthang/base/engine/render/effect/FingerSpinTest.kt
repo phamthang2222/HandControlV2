@@ -52,7 +52,7 @@ class FingerSpinTest {
     private fun FingerSpin.run(frames: Int, hand: HandInSpace?) = repeat(frames) {
         time += STEP
         lights.clear()
-        update(EffectFrame(time, STEP, hand, hand?.let { HandGesture.TWO_FINGERS }, space), lights)
+        update(EffectFrame(time, STEP, hand, hand?.let { HandGesture.TWO_FINGERS }, space, CameraMesh()), lights)
     }
 
     /** How far the ring turns in one frame, seen from above. Below 0 it turns the other way. */

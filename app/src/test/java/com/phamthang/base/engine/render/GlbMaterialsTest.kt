@@ -26,7 +26,7 @@ class GlbMaterialsTest {
     @Test
     fun `every material in every model glows`() {
         val files = folder.listFiles { file -> file.extension == "glb" }.orEmpty()
-        assertEquals(Effect.entries.map { "${it.design.file}.glb" }.sorted(), files.map(File::getName).sorted())
+        assertEquals(Effect.entries.mapNotNull { it.design.file }.map { "$it.glb" }.sorted(), files.map(File::getName).sorted())
         for (file in files) {
             val emission = GlbMaterials.readEmission(file.readBytes())
             assertTrue(file.name, emission.isNotEmpty() && emission.values.all { it > 0f })
@@ -55,7 +55,8 @@ class GlbMaterialsTest {
             override fun hide() = Unit
         }
         for (effect in Effect.entries) {
-            val text = File(folder, "${effect.design.file}.glb").readText(Charsets.ISO_8859_1)
+            val file = effect.design.file ?: continue
+            val text = File(folder, "$file.glb").readText(Charsets.ISO_8859_1)
             val parts = mutableSetOf<String>()
             effect.design.newForms { part -> nothing.also { parts += part } }
             for (part in parts) assertTrue("$effect $part", "\"name\":\"$part" in text)

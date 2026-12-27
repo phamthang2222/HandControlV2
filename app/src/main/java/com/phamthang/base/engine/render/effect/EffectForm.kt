@@ -35,6 +35,10 @@ class EffectFrame(
     /** What the hand is doing now, also when that is not the gesture of this form. */
     val gesture: HandGesture?,
     val space: ViewSpace,
+    /** The camera image behind the effect, to be bent or cut. */
+    val camera: CameraMesh,
+    /** The other hand, whatever it does, or null. */
+    val other: HandInSpace? = null,
     /** False once the user has switched to another effect, and this one has to go. */
     val isChosen: Boolean = true
 )

@@ -50,9 +50,9 @@ com.phamthang.base
 │   └── video/          # VideoStoreImpl
 ├── engine/             # Real-time camera & Filament 3D rendering engines
 │   ├── camera/         # CameraController, CameraViewController, ReopenPolicy
-│   └── render/         # FilamentStage, EffectLayer, EffectOverlayFilter, GlbMaterials, meshes/loaders
+│   └── render/         # FilamentStage, EffectLayer, EffectOverlayFilter, CameraMeshQueue, GlbMaterials, meshes/loaders
 │       ├── scene/      # Hand Tracking and Reverse Effects: Scene, SceneLayer, SceneFilter. Shaders are in assets/scenes
-│       └── effect/     # EffectDirector, CameraDimmer, PoseGlide, EffectModel, Curve, Joint, design, effect definitions
+│       └── effect/     # EffectDirector, CameraMesh (bends the camera image), CameraDimmer, PoseGlide, EffectModel, Curve, Joint, design, effect definitions
 └── presentation/       # Activities, Fragments, Adapters, UiStates, ViewModels
     ├── default_ui/     # splash, language, no_internet, permission, setting, tutorial, welcome_back
     ├── home/           # HomeActivity, HomeVM, HomeUiState, home/, collection/, settings/

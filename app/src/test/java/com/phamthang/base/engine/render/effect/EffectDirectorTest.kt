@@ -39,7 +39,10 @@ class EffectDirectorTest {
 
     private val models = Effect.entries.associateWith { mutableListOf<FakeModel>() }
     private val circles = models.getValue(Effect.MAGIC_CIRCLE)
+    /** The effects made in Blender. The others draw with light and the camera image only. */
+    private val modelled = Effect.entries.filter { it.design.file != null }
     private val lights = LightBatch()
+    private val camera = CameraMesh()
     private val space = ViewSpace(2f, 4f)
     private var frame = 0
 
@@ -47,21 +50,25 @@ class EffectDirectorTest {
 
     private fun newModel(effect: Effect, part: String) = FakeModel(part).also(models.getValue(effect)::add)
 
-    private fun pose(gesture: HandGesture, x: Float) = HandPose(
-        gesture, ViewPoint(x, 0.5f), ViewPoint(x, 0.4f), ViewPoint(x + 0.1f, 0.4f), ViewPoint(x, 0.47f), 0.15f,
+    /** [apart] is the way from the tip of the index finger to that of the middle finger. */
+    private fun pose(gesture: HandGesture, x: Float, apart: Float = 0.1f) = HandPose(
+        gesture, ViewPoint(x, 0.5f), ViewPoint(x, 0.4f), ViewPoint(x + apart, 0.4f), ViewPoint(x, 0.47f), 0.15f,
         up = Vec3(0f, 1f, 0f), normal = Vec3(0f, 0f, 1f)
     )
 
-    private fun run(frames: Int, effect: Effect, gesture: HandGesture?, x: (Int) -> Float = { 0.5f }) =
+    private fun run(frames: Int, effect: Effect, gesture: HandGesture?, apart: Float = 0.1f, x: (Int) -> Float = { 0.5f }) =
         repeat(frames) {
             lights.clear()
-            director.update(frame++ * STEP, STEP, gesture?.let { g -> pose(g, x(it)) }, effect, space, lights)
+            camera.clear(space)
+            val hand = gesture?.let { g -> pose(g, x(it), apart) }
+            director.update(frame++ * STEP, STEP, hand, other = null, effect, space, lights, camera)
             val used = lights.vertices.take(lights.shapeCount * LightBatch.FLOATS_PER_SHAPE)
             assertTrue("Broken vertex in frame $frame", used.all(Float::isFinite))
             assertTrue("Too many shapes in frame $frame", lights.shapeCount < lights.capacity)
+            assertTrue("Broken corner in frame $frame", camera.pieces.take(camera.pieceFloats).all(Float::isFinite))
         }
 
-    private fun isAnythingShown() = lights.shapeCount > 0 || models.values.flatten().any { it.isShown }
+    private fun isAnythingShown() = lights.shapeCount > 0 || !camera.isPlain || models.values.flatten().any { it.isShown }
 
     @Test
     fun `draws nothing without a hand`() {
@@ -116,7 +123,7 @@ class EffectDirectorTest {
 
     @Test
     fun `every gesture shows shapes of its own`() {
-        for (effect in Effect.entries) {
+        for (effect in modelled) {
             for (gesture in HandGesture.entries) {
                 run(20, effect, gesture)
                 val parts = models.getValue(effect).filter { it.isShown }.map { it.part }
@@ -133,7 +140,7 @@ class EffectDirectorTest {
 
     @Test
     fun `ten effects turn a ring around every raised fingertip`() {
-        for (effect in Effect.entries.drop(10)) {
+        for (effect in modelled.drop(10)) {
             for ((gesture, fingers) in listOf(HandGesture.ONE_FINGER to 1, HandGesture.TWO_FINGERS to 2)) {
                 run(20, effect, gesture)
                 val parts = models.getValue(effect).filter { it.isShown }.map { it.part }
@@ -146,7 +153,7 @@ class EffectDirectorTest {
 
     @Test
     fun `loose shapes float on for seconds after a release and then leave`() {
-        for (effect in Effect.entries) {
+        for (effect in modelled) {
             fun loose() = models.getValue(effect).filter { it.isShown && !it.part.startsWith(Part.OPEN_PALM) }
             run(60, effect, HandGesture.FIST)
             run(160, effect, HandGesture.OPEN_PALM)
@@ -170,11 +177,14 @@ class EffectDirectorTest {
         for (effect in Effect.entries) {
             run(45, effect, HandGesture.FIST)
             var most = 0
+            var mostFloats = 0
             repeat(40) {
                 run(1, effect, HandGesture.OPEN_PALM)
                 most = maxOf(most, lights.shapeCount)
+                mostFloats = maxOf(mostFloats, camera.pieceFloats)
             }
             assertTrue("$effect $most", most * 2 < lights.capacity)
+            assertTrue("$effect $mostFloats", mostFloats * 2 < camera.pieces.size)
             run(90, effect, gesture = null)
         }
     }
@@ -185,6 +195,47 @@ class EffectDirectorTest {
         val resting = lights.shapeCount
         run(30, Effect.STARS, HandGesture.ONE_FINGER, x = { 0.1f + it * 0.025f })
         assertTrue("$resting, ${lights.shapeCount}", lights.shapeCount > resting + 40)
+    }
+
+    @Test
+    fun `effects without models bend the camera image with every gesture`() {
+        for (effect in Effect.entries - modelled.toSet()) {
+            for (gesture in HandGesture.entries) {
+                run(20, effect, gesture)
+                assertFalse("$effect $gesture", camera.isPlain)
+                run(90, effect, gesture = null)
+                assertTrue("$effect $gesture", camera.isPlain)
+            }
+        }
+    }
+
+    @Test
+    fun `what floats after a release stays for seconds and then leaves, without models too`() {
+        for (effect in Effect.entries - modelled.toSet()) {
+            run(60, effect, HandGesture.OPEN_PALM)
+            val palm = (1..30).maxOf { run(1, effect, HandGesture.OPEN_PALM); lights.shapeCount }
+            run(90, effect, gesture = null)
+            run(60, effect, HandGesture.FIST)
+            run(150, effect, HandGesture.OPEN_PALM)
+            // A hand that goes away takes its palm along, but what floats is still there for a moment.
+            assertTrue("$effect $palm ${lights.shapeCount}", isAnythingShown())
+            run(150, effect, gesture = null)
+            assertFalse("$effect", isAnythingShown())
+        }
+    }
+
+    @Test
+    fun `fingers that touch join the orbs, and an open palm throws them`() {
+        run(40, Effect.TWIN_ORBS, HandGesture.TWO_FINGERS)
+        val apart = lights.shapeCount
+        run(40, Effect.TWIN_ORBS, HandGesture.TWO_FINGERS, apart = 0.02f)
+        assertTrue("$apart ${lights.shapeCount}", lights.shapeCount != apart)
+        fun mostShapes() = (1..75).maxOf { run(1, Effect.TWIN_ORBS, HandGesture.OPEN_PALM); lights.shapeCount }
+        val thrown = mostShapes()
+        run(90, Effect.TWIN_ORBS, gesture = null)
+        val palm = mostShapes()
+        // It bursts into sparks and ribbons at the end of its way.
+        assertTrue("$thrown $palm", thrown > palm + 100)
     }
 
     @Test

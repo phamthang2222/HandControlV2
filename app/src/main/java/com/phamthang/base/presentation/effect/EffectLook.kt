@@ -28,6 +28,19 @@ val Effect.title: Int
         Effect.FIREWORKS -> R.string.effect_fireworks
         Effect.HALLOWEEN -> R.string.effect_halloween
         Effect.ARCADE -> R.string.effect_arcade
+        Effect.TWIN_ORBS -> R.string.effect_twin_orbs
+        Effect.TIME_TWIST -> R.string.effect_time_twist
+        Effect.BROKEN_GLASS -> R.string.effect_broken_glass
+        Effect.PUZZLE -> R.string.effect_puzzle
+        Effect.FREEZE_FRAME -> R.string.effect_freeze_frame
+        Effect.STAR_GATE -> R.string.effect_star_gate
+        Effect.TYPHOON -> R.string.effect_typhoon
+        Effect.PRISM_BEAM -> R.string.effect_prism_beam
+        Effect.DANDELION -> R.string.effect_dandelion
+        Effect.NEON_CUT -> R.string.effect_neon_cut
+        Effect.MOON_WAVE -> R.string.effect_moon_wave
+        Effect.INK_BLOOM -> R.string.effect_ink_bloom
+        Effect.SILK_DANCE -> R.string.effect_silk_dance
     }
 
 @get:DrawableRes
@@ -53,4 +66,17 @@ val Effect.image: Int
         Effect.FIREWORKS -> R.drawable.img_effect_fireworks
         Effect.HALLOWEEN -> R.drawable.img_effect_halloween
         Effect.ARCADE -> R.drawable.img_effect_arcade
+        Effect.TWIN_ORBS -> R.drawable.img_effect_twin_orbs
+        Effect.TIME_TWIST -> R.drawable.img_effect_time_twist
+        Effect.BROKEN_GLASS -> R.drawable.img_effect_broken_glass
+        Effect.PUZZLE -> R.drawable.img_effect_puzzle
+        Effect.FREEZE_FRAME -> R.drawable.img_effect_freeze_frame
+        Effect.STAR_GATE -> R.drawable.img_effect_star_gate
+        Effect.TYPHOON -> R.drawable.img_effect_typhoon
+        Effect.PRISM_BEAM -> R.drawable.img_effect_prism_beam
+        Effect.DANDELION -> R.drawable.img_effect_dandelion
+        Effect.NEON_CUT -> R.drawable.img_effect_neon_cut
+        Effect.MOON_WAVE -> R.drawable.img_effect_moon_wave
+        Effect.INK_BLOOM -> R.drawable.img_effect_ink_bloom
+        Effect.SILK_DANCE -> R.drawable.img_effect_silk_dance
     }
