@@ -230,12 +230,25 @@ class EffectDirectorTest {
         val apart = lights.shapeCount
         run(40, Effect.TWIN_ORBS, HandGesture.TWO_FINGERS, apart = 0.02f)
         assertTrue("$apart ${lights.shapeCount}", lights.shapeCount != apart)
-        fun mostShapes() = (1..75).maxOf { run(1, Effect.TWIN_ORBS, HandGesture.OPEN_PALM); lights.shapeCount }
-        val thrown = mostShapes()
+        // The styles are only made ready so far.
+        assertEquals(0f, camera.look?.amount)
+        fun styles() = (1..100).mapNotNull {
+            run(1, Effect.TWIN_ORBS, HandGesture.OPEN_PALM)
+            camera.look?.takeIf { it.amount > 0f }?.style
+        }.distinct()
+        assertEquals(listOf(CameraLook.Style.INK, CameraLook.Style.BLAST), styles())
+        // An open palm throws nothing by itself.
         run(90, Effect.TWIN_ORBS, gesture = null)
-        val palm = mostShapes()
-        // It bursts into sparks and ribbons at the end of its way.
-        assertTrue("$thrown $palm", thrown > palm + 100)
+        assertEquals(emptyList<CameraLook.Style>(), styles())
+    }
+
+    @Test
+    fun `another effect ends the style of a thrown orb at once`() {
+        run(80, Effect.TWIN_ORBS, HandGesture.TWO_FINGERS, apart = 0.02f)
+        run(15, Effect.TWIN_ORBS, HandGesture.OPEN_PALM)
+        assertEquals(CameraLook.Style.INK, camera.look?.style)
+        run(2, Effect.TIME_TWIST, HandGesture.OPEN_PALM)
+        assertEquals(null, camera.look)
     }
 
     @Test

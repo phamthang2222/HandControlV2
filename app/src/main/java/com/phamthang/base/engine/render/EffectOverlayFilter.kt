@@ -2,6 +2,7 @@ package com.phamthang.base.engine.render
 
 import android.opengl.GLES20
 import com.otaliastudios.cameraview.filter.BaseFilter
+import com.phamthang.base.engine.render.effect.CameraLook
 import com.phamthang.base.engine.render.effect.CameraMesh
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -45,6 +46,9 @@ class EffectOverlayFilter private constructor(
     private var isUpsideDown = false
     private var gridIndices: ShortBuffer? = null
 
+    /** The styles that effects have asked for so far. Null for one that this phone cannot draw. */
+    private val looks = mutableMapOf<CameraLook.Style, LookProgram?>()
+
     override fun onCopy(): BaseFilter = EffectOverlayFilter(layer, turn, isPreview = false)
 
     override fun getVertexShader(): String = VERTEX_SHADER
@@ -85,7 +89,23 @@ class EffectOverlayFilter private constructor(
         }
         mesh = layer.cameraMesh
         isUpsideDown = turn.isUpsideDown(transformMatrix)
-        super.draw(timestampUs, if (isUpsideDown) transformMatrix.turnedOver() else transformMatrix)
+        val transform = if (isUpsideDown) transformMatrix.turnedOver() else transformMatrix
+        if (!drawLook(transform)) super.draw(timestampUs, transform)
+    }
+
+    /** Draws the camera image in the style that the effect asks for. Returns false if it is to look as usual. */
+    private fun drawLook(transform: FloatArray): Boolean {
+        val frame = mesh ?: return false
+        val look = frame.look ?: return false
+        val program = looks.getOrPut(look.style) { runCatching { LookProgram(look.style) }.getOrNull() }
+        // Preparing a style changes neither the program in use nor unit 0, which has the camera image.
+        if (program == null || look.amount <= 0f) return false
+        program.use(look, layer, outputWidth / outputHeight.toFloat(), transform, isUpsideDown)
+        val attributes = intArrayOf(program.position, program.source, program.shade)
+        attributes.forEach(GLES20::glEnableVertexAttribArray)
+        drawMesh(frame, program.position, program.source, program.shade)
+        attributes.forEach(GLES20::glDisableVertexAttribArray)
+        return true
     }
 
     override fun onPreDraw(timestampUs: Long, transformMatrix: FloatArray) {
@@ -122,18 +142,22 @@ class EffectOverlayFilter private constructor(
             return super.onDraw(timestampUs)
         }
         GLES20.glEnableVertexAttribArray(shade)
-        setPoints(frame.grid)
-        val indices = gridIndices ?: createGridIndices().also { gridIndices = it }
-        GLES20.glDrawElements(GLES20.GL_TRIANGLES, indices.capacity(), GLES20.GL_UNSIGNED_SHORT, indices)
-        if (frame.pieceVertices > 0) {
-            setPoints(frame.pieces)
-            GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, frame.pieceVertices)
-        }
+        drawMesh(frame, position, source, shade)
         GLES20.glDisableVertexAttribArray(shade)
     }
 
+    private fun drawMesh(frame: CameraMeshQueue.Frame, position: Int, source: Int, shade: Int) {
+        setPoints(frame.grid, position, source, shade)
+        val indices = gridIndices ?: createGridIndices().also { gridIndices = it }
+        GLES20.glDrawElements(GLES20.GL_TRIANGLES, indices.capacity(), GLES20.GL_UNSIGNED_SHORT, indices)
+        if (frame.pieceVertices > 0) {
+            setPoints(frame.pieces, position, source, shade)
+            GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, frame.pieceVertices)
+        }
+    }
+
     /** The base class has enabled the first two, and sets them again for the next frame. */
-    private fun setPoints(points: CameraMeshQueue.Points) {
+    private fun setPoints(points: CameraMeshQueue.Points, position: Int, source: Int, shade: Int) {
         val stride = CameraMesh.FLOATS_PER_POINT * Float.SIZE_BYTES
         GLES20.glVertexAttribPointer(position, 2, GLES20.GL_FLOAT, false, stride, points.position)
         GLES20.glVertexAttribPointer(source, 2, GLES20.GL_FLOAT, false, stride, points.source)
@@ -157,6 +181,8 @@ class EffectOverlayFilter private constructor(
 
     override fun onDestroy() {
         if (isPreview) layer.release()
+        looks.values.forEach { it?.release() }
+        looks.clear()
         super.onDestroy()
     }
 

@@ -1,6 +1,7 @@
 package com.phamthang.base.engine.render
 
 import com.phamthang.base.domain.hand.Vec3
+import com.phamthang.base.engine.render.effect.CameraLook
 import com.phamthang.base.engine.render.effect.CameraMesh
 import com.phamthang.base.engine.render.effect.ViewSpace
 import org.junit.Assert.assertEquals
@@ -42,6 +43,21 @@ class CameraMeshQueueTest {
         assertEquals(3, blots())
         queue.advance(9)
         assertEquals(5, blots())
+    }
+
+    @Test
+    fun `places a style in the view`() {
+        mesh.clear(ViewSpace(2f, 4f))
+        mesh.look = CameraLook(CameraLook.Style.INK, Vec3(0.5f, -1f, 0f), amount = 1f, hole = 0.5f)
+        queue.add(mesh)
+        queue.advance(1)
+        val look = requireNotNull(queue.current?.look)
+        assertEquals(0.75f, look.center.x, 1e-4f)
+        assertEquals(0.25f, look.center.y, 1e-4f)
+        assertEquals(0.25f, look.hole, 1e-4f)
+        add(1)
+        queue.advance(1)
+        assertNull(queue.current?.look)
     }
 
     @Test
