@@ -19,6 +19,9 @@ class EffectDirectorTest {
 
     private class FakeModel(val part: String) : EffectModel {
         var isShown = false
+        var head = Vec3(0f, 0f, 0f)
+            private set
+
         override fun show(
             center: Vec3, right: Vec3, up: Vec3, normal: Vec3, radius: Float, brightness: Float, phase: Float
         ) {
@@ -28,6 +31,7 @@ class EffectDirectorTest {
 
         override fun showAlong(size: Float, brightness: Float, spine: (behindHead: Float) -> Joint) {
             isShown = true
+            head = spine(0f).position
             for (bone in 0..20) {
                 val joint = spine(bone * 0.08f * size)
                 assertTrue(listOf(joint.position.x, joint.position.z, joint.scale).all(Float::isFinite))
@@ -35,6 +39,11 @@ class EffectDirectorTest {
                 assertEquals(1f, joint.back.length, 0.01f)
                 assertEquals(0f, joint.forward dot joint.back, 0.01f)
             }
+        }
+
+        var colors = emptyMap<String, LightColor>()
+        override fun paint(colors: Map<String, LightColor>) {
+            this.colors = colors
         }
 
         override fun hide() {
@@ -254,6 +263,34 @@ class EffectDirectorTest {
         assertEquals(CameraLook.Style.INK, camera.look?.style)
         run(2, Effect.TIME_TWIST, HandGesture.OPEN_PALM)
         assertEquals(null, camera.look)
+    }
+
+    @Test
+    fun `a dragon of fire and one of ice fly around the whole screen`() {
+        val dragons = models.getValue(Effect.DRAGON)
+        run(50, Effect.DRAGON, HandGesture.TWO_FINGERS)
+        val fliers = dragons.filter { it.isShown }
+        assertEquals(listOf("two_fingers_red", "two_fingers_jade"), fliers.map { it.part })
+        assertTrue(fliers.first().colors.isEmpty() && fliers.last().colors.isNotEmpty())
+        val ways = (1..180).map { run(1, Effect.DRAGON, HandGesture.TWO_FINGERS); fliers.map { it.head } }
+        for (index in fliers.indices) {
+            val way = ways.map { it[index].onScreen() }
+            assertTrue(way.maxOf { it.x } - way.minOf { it.x } > space.width * 0.55f)
+            assertTrue(way.maxOf { it.y } - way.minOf { it.y } > space.height * 0.55f)
+            assertTrue(way.all { it.x in -space.width / 2..space.width / 2 && it.y in -space.height / 2..space.height / 2 })
+        }
+    }
+
+    @Test
+    fun `an egg hatches a dragon of either kind`() {
+        val hatched = List(24) {
+            run(30, Effect.DRAGON, HandGesture.FIST)
+            run(20, Effect.DRAGON, HandGesture.OPEN_PALM)
+            val dragon = models.getValue(Effect.DRAGON).single { it.isShown && it.part == "fist_dragon" }
+            run(260, Effect.DRAGON, gesture = null)
+            dragon.colors.isEmpty()
+        }
+        assertEquals(setOf(true, false), hatched.toSet())
     }
 
     @Test

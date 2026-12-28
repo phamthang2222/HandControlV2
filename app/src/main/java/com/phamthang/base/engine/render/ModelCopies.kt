@@ -7,6 +7,7 @@ import com.google.android.filament.gltfio.FilamentInstance
 import com.phamthang.base.domain.hand.Vec3
 import com.phamthang.base.engine.render.effect.EffectModel
 import com.phamthang.base.engine.render.effect.shared.Joint
+import com.phamthang.base.engine.render.effect.shared.LightColor
 import java.io.File
 
 /** Copies of one model from Blender. They share their shape, so a copy costs little memory. */
@@ -99,6 +100,13 @@ class ModelCopies(
         private fun setBrightness(brightness: Float) {
             for ((material, emission) in materials) {
                 material.setParameter("emissiveStrength", emission * brightness)
+            }
+        }
+
+        override fun paint(colors: Map<String, LightColor>) {
+            for ((material, _) in materials) {
+                val color = colors[material.name.substringAfterLast('_')] ?: continue
+                material.setParameter("emissiveFactor", color.red, color.green, color.blue)
             }
         }
 

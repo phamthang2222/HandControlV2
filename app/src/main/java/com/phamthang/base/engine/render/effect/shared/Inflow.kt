@@ -22,6 +22,7 @@ class Mote(val number: Int, val a: Float, val b: Float)
  * @param points how finely the tail is drawn. A way with more bends needs more.
  * @param halfWidth how thick a light is
  * @param head size of the star at the front, or 0 for none
+ * @param color gives a light a color of its own, or null for one between the two of the fist
  * @param route where a light is, seen from the fist, after a part of its way from 0 to 1
  */
 class Stream(
@@ -31,6 +32,7 @@ class Stream(
     val points: Int = 5,
     val halfWidth: Float = 0.035f,
     val head: Float = 0f,
+    val color: ((Mote) -> LightColor)? = null,
     val route: (progress: Float, mote: Mote) -> Vec3
 )
 
@@ -53,12 +55,9 @@ internal class Inflow(
         travellers.removeAll { it.progress >= 1f }
         if (!isFlowing) return
         repeat(emitter.count(step)) {
-            travellers.addLast(
-                Traveller(
-                    Mote(count++, random.nextFloat(), random.nextFloat()),
-                    colors.first.mix(colors.second, random.nextFloat())
-                )
-            )
+            val mote = Mote(count++, random.nextFloat(), random.nextFloat())
+            val mixed = colors.first.mix(colors.second, random.nextFloat())
+            travellers.addLast(Traveller(mote, stream.color?.invoke(mote) ?: mixed))
         }
     }
 

@@ -39,8 +39,11 @@ abstract class ChargedForm(
     private val presence = Presence()
     private val charge = FistCharge()
     private val inflow = Inflow(random, style.colors, style.stream)
-    private val wave = ShockWave(style.colors.first, style.colors.second, style.outline, style.spin)
+    private val wave = ShockWave(style.outline, style.spin)
     private var origin: HandInSpace? = null
+
+    /** Colors of the wave when the hand opens. Read after [onRelease]. */
+    protected open val waveColors: Pair<LightColor, LightColor> = style.colors
 
     /** Grows faster as the charge fills up, so that shapes speed up smoothly. */
     protected var phase = 0f
@@ -52,10 +55,10 @@ abstract class ChargedForm(
         val hand = presence.update(frame)
         if (charge.update(frame) && hand != null) {
             origin = hand
-            wave.start(hand)
             inflow.clear()
             floaters.release(hand, frame.space)
             onRelease(hand, frame)
+            wave.start(hand, waveColors)
         }
         phase += frame.step * (1f + 3f * charge.level)
         inflow.update(frame.step, isFlowing = frame.hand != null)
