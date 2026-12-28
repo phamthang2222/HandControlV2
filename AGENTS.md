@@ -53,7 +53,18 @@ com.phamthang.base
 │   ├── camera/         # CameraController, CameraViewController, ReopenPolicy
 │   └── render/         # FilamentStage, EffectLayer, EffectOverlayFilter, CameraMeshQueue, GlbMaterials, meshes/loaders
 │       ├── scene/      # Hand Tracking and Reverse Effects: Scene, SceneLayer, SceneFilter. Shaders come from the server; what they share is in assets/scenes
-│       └── effect/     # EffectDirector, CameraMesh (bends the camera image), CameraDimmer, PoseGlide, EffectModel, Curve, Joint, design, effect definitions
+│       └── effect/     # EffectDirector, EffectDesign (lists every effect), EffectForm, EffectModel, EffectMath, PoseGlide. Each effect is a *Forms.kt file in the folder of its group:
+│           ├── camera/    # What bends or darkens the camera image: CameraMesh, CameraLook, CameraDimmer, CameraPieces
+│           ├── shared/    # What effects are built from: HeldForm, ChargedForm, Floaters, FingerSpin, LightBatch, Particles, Curve, ...
+│           ├── element/   # Fire, Ice, Water, Lightning, Typhoon
+│           ├── nature/    # Forest, Dandelion, Gem
+│           ├── creature/  # Dragon, Phoenix, Butterfly
+│           ├── cosmos/    # Star, Space, StarGate, MoonWave
+│           ├── magic/     # Energy, MagicCircle, Sword, TwinOrb
+│           ├── party/     # Heart, Firework, Halloween
+│           ├── tech/      # Cyber, Arcade, NeonCut, PrismBeam
+│           ├── illusion/  # TimeTwist, BrokenGlass, Puzzle, FreezeFrame
+│           └── art/       # Music, InkBloom, SilkDance
 └── presentation/       # Activities, Fragments, Adapters, UiStates, ViewModels
     ├── default_ui/     # splash, language, no_internet, permission, setting, tutorial, welcome_back
     ├── home/           # HomeActivity, HomeVM, HomeUiState, home/, collection/, settings/

@@ -2,8 +2,8 @@ package com.phamthang.base.engine.render
 
 import android.opengl.GLES20
 import com.otaliastudios.cameraview.filter.BaseFilter
-import com.phamthang.base.engine.render.effect.CameraLook
-import com.phamthang.base.engine.render.effect.CameraMesh
+import com.phamthang.base.engine.render.effect.camera.CameraLook
+import com.phamthang.base.engine.render.effect.camera.CameraMesh
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.ShortBuffer

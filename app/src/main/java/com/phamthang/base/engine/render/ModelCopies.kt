@@ -6,7 +6,7 @@ import com.google.android.filament.Scene
 import com.google.android.filament.gltfio.FilamentInstance
 import com.phamthang.base.domain.hand.Vec3
 import com.phamthang.base.engine.render.effect.EffectModel
-import com.phamthang.base.engine.render.effect.Joint
+import com.phamthang.base.engine.render.effect.shared.Joint
 import java.io.File
 
 /** Copies of one model from Blender. They share their shape, so a copy costs little memory. */

@@ -17,14 +17,14 @@ import com.phamthang.base.domain.hand.HandGesture
 import com.phamthang.base.domain.hand.HandPose
 import com.phamthang.base.domain.hand.HandsTracker
 import com.phamthang.base.domain.hand.TrackingReport
-import com.phamthang.base.engine.render.effect.CameraDimmer
-import com.phamthang.base.engine.render.effect.CameraMesh
 import com.phamthang.base.engine.render.effect.EffectDirector
 import com.phamthang.base.engine.render.effect.EffectForm
-import com.phamthang.base.engine.render.effect.LightBatch
 import com.phamthang.base.engine.render.effect.PoseGlide
 import com.phamthang.base.engine.render.effect.ViewSpace
+import com.phamthang.base.engine.render.effect.camera.CameraDimmer
+import com.phamthang.base.engine.render.effect.camera.CameraMesh
 import com.phamthang.base.engine.render.effect.design
+import com.phamthang.base.engine.render.effect.shared.LightBatch
 import java.io.File
 import kotlin.math.tan
 

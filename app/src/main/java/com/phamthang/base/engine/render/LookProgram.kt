@@ -1,7 +1,7 @@
 package com.phamthang.base.engine.render
 
 import android.opengl.GLES20
-import com.phamthang.base.engine.render.effect.CameraLook
+import com.phamthang.base.engine.render.effect.camera.CameraLook
 import java.nio.ByteBuffer
 import kotlin.random.Random
 

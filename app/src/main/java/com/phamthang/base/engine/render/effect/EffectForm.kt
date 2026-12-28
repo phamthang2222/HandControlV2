@@ -4,6 +4,8 @@ import com.phamthang.base.domain.hand.HandGesture
 import com.phamthang.base.domain.hand.HandPose
 import com.phamthang.base.domain.hand.Vec3
 import com.phamthang.base.domain.hand.ViewPoint
+import com.phamthang.base.engine.render.effect.camera.CameraMesh
+import com.phamthang.base.engine.render.effect.shared.LightBatch
 
 /** What an effect looks like for one gesture. The next frame starts from the state the last one left. */
 interface EffectForm {

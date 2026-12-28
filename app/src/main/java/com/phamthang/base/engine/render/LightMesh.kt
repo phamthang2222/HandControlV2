@@ -11,7 +11,7 @@ import com.google.android.filament.Scene
 import com.google.android.filament.VertexBuffer
 import com.google.android.filament.VertexBuffer.AttributeType
 import com.google.android.filament.VertexBuffer.VertexAttribute
-import com.phamthang.base.engine.render.effect.LightBatch
+import com.phamthang.base.engine.render.effect.shared.LightBatch
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 

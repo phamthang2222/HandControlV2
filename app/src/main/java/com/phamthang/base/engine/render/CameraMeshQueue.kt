@@ -1,10 +1,10 @@
 package com.phamthang.base.engine.render
 
 import com.phamthang.base.domain.hand.Vec3
-import com.phamthang.base.engine.render.effect.CameraLook
-import com.phamthang.base.engine.render.effect.CameraMesh
-import com.phamthang.base.engine.render.effect.Still
 import com.phamthang.base.engine.render.effect.ViewSpace
+import com.phamthang.base.engine.render.effect.camera.CameraLook
+import com.phamthang.base.engine.render.effect.camera.CameraMesh
+import com.phamthang.base.engine.render.effect.camera.Still
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
