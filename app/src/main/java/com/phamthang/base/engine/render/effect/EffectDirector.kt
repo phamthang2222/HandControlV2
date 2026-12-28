@@ -3,6 +3,8 @@ package com.phamthang.base.engine.render.effect
 import com.phamthang.base.domain.effect.Effect
 import com.phamthang.base.domain.hand.HandGesture
 import com.phamthang.base.domain.hand.HandPose
+import com.phamthang.base.engine.render.effect.camera.CameraMesh
+import com.phamthang.base.engine.render.effect.shared.LightBatch
 
 /**
  * Gives a hand to the form of the chosen effect for its gesture, and lets all others fade out.

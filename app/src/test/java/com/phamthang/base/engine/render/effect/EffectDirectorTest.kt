@@ -5,6 +5,11 @@ import com.phamthang.base.domain.hand.HandGesture
 import com.phamthang.base.domain.hand.HandPose
 import com.phamthang.base.domain.hand.Vec3
 import com.phamthang.base.domain.hand.ViewPoint
+import com.phamthang.base.engine.render.effect.camera.CameraLook
+import com.phamthang.base.engine.render.effect.camera.CameraMesh
+import com.phamthang.base.engine.render.effect.shared.Joint
+import com.phamthang.base.engine.render.effect.shared.LightBatch
+import com.phamthang.base.engine.render.effect.shared.LightColor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

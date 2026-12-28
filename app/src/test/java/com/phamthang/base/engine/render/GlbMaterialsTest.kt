@@ -4,12 +4,12 @@ import com.phamthang.base.domain.effect.Effect
 import com.phamthang.base.domain.hand.HandGesture
 import com.phamthang.base.domain.hand.Vec3
 import com.phamthang.base.engine.render.effect.EffectModel
-import com.phamthang.base.engine.render.effect.Joint
 import com.phamthang.base.engine.render.effect.design
+import com.phamthang.base.engine.render.effect.shared.Joint
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 /** Checks the real files, so an export that the app cannot use fails here and not on a phone. */
 class GlbMaterialsTest {

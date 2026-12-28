@@ -1,6 +1,7 @@
 package com.phamthang.base.engine.render.effect
 
 import com.phamthang.base.domain.hand.Vec3
+import com.phamthang.base.engine.render.effect.shared.Joint
 
 /** One copy of a shape that was modelled in Blender. Its radius there is 1. */
 interface EffectModel {

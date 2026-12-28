@@ -1,9 +1,9 @@
 package com.phamthang.base.engine.render
 
 import com.phamthang.base.domain.hand.Vec3
-import com.phamthang.base.engine.render.effect.CameraLook
-import com.phamthang.base.engine.render.effect.CameraMesh
 import com.phamthang.base.engine.render.effect.ViewSpace
+import com.phamthang.base.engine.render.effect.camera.CameraLook
+import com.phamthang.base.engine.render.effect.camera.CameraMesh
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
