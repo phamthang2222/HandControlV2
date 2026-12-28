@@ -4,17 +4,16 @@ import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.core.view.isVisible
-import androidx.core.view.updateLayoutParams
 import com.bumptech.glide.Glide
 import com.phamthang.base.R
 import com.phamthang.base.core.base.BaseActivity
 import com.phamthang.base.core.extension.collectLifecycleFlow
+import com.phamthang.base.core.extension.coverParent
 import com.phamthang.base.core.extension.tap
 import com.phamthang.base.databinding.ActivityCaptureResultBinding
 import com.phamthang.base.domain.collection.MediaKind
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
-import kotlin.math.ceil
 
 /** Shows a new photo or video, to keep it or to try again. */
 @AndroidEntryPoint
@@ -56,7 +55,7 @@ class CaptureResultActivity : BaseActivity<CaptureResultVM, ActivityCaptureResul
     }
 
     private fun showVideo() = with(binding) {
-        videoView.setOnPreparedListener { fillScreen(it.videoWidth, it.videoHeight) }
+        videoView.setOnPreparedListener { videoView.coverParent(it) }
         videoView.setOnErrorListener { _, _, _ ->
             toast(R.string.video_cannot_play)
             btnPlay.isVisible = false
@@ -69,19 +68,6 @@ class CaptureResultActivity : BaseActivity<CaptureResultVM, ActivityCaptureResul
         videoView.setVideoPath(capture.path)
         btnPlay.setOnClickListener { play(true) }
         root.setOnClickListener { play(false) }
-    }
-
-    /**
-     * Makes the video cover the whole screen without stretching it. The part that does not fit is
-     * cut off equally on both sides, because the layout keeps the video in the center.
-     */
-    private fun fillScreen(videoWidth: Int, videoHeight: Int) = with(binding) {
-        if (videoWidth <= 0 || videoHeight <= 0) return@with
-        val scale = maxOf(root.width / videoWidth.toFloat(), root.height / videoHeight.toFloat())
-        videoView.updateLayoutParams {
-            width = ceil(videoWidth * scale).toInt()
-            height = ceil(videoHeight * scale).toInt()
-        }
     }
 
     private fun play(isPlaying: Boolean) = with(binding) {
