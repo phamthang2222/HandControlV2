@@ -24,6 +24,8 @@ class LumaPyramid(private val frameWidth: Int, private val frameHeight: Int) {
     val width: Int get() = levels[0].width
     val height: Int get() = levels[0].height
 
+    fun longSide(): Int = maxOf(width, height)
+
     fun fits(frame: CameraFrame): Boolean = frame.width == frameWidth && frame.height == frameHeight
 
     fun read(frame: CameraFrame) {

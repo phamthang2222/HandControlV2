@@ -16,31 +16,35 @@ class TrackHandsUseCaseTest {
     private val logger = FakeLogger()
     private val report = TrackingReport(clock, logger, DeviceName("test"))
     private val useCase = TrackHandsUseCase(
-        BackgroundHandDetection(detector, FakeThread(), clock, report), tracker, clock
+        BackgroundHandDetection(detector, FakeThread(), clock, report), tracker, HandsFollower(), clock
     )
 
     private val frame = CameraFrame(ByteArray(4 * 4 * 3 / 2), width = 4, height = 4, rotation = 0, isMirrored = false)
 
+    private val pose = HandPose(
+        HandGesture.OPEN_PALM, ViewPoint(0.5f, 0.5f), ViewPoint(0.45f, 0.3f), ViewPoint(0.5f, 0.3f),
+        ViewPoint(0.45f, 0.45f), size = 0.2f, up = Vec3(0f, 1f, 0f), normal = Vec3(0f, 0f, 1f)
+    )
+
     @Test
-    fun `emits the poses of the detected hands`() {
+    fun `shows the detected hands with the next frame`() {
         val observations = listOf(handAt(0.5f))
-        val poses: List<HandPose?> = listOf(mockk<HandPose>(), null)
-        every { detector.detect(any(), 1_234, HandSearch.GESTURES) } returns Result.success(observations)
-        every { tracker.update(observations, 1f, 0.75f, 1_234) } returns poses
-        assertEquals(emptyList<HandPose?>(), useCase.hands.value)
+        every { detector.detect(any(), any(), HandSearch.GESTURES) } returns Result.success(observations)
+        every { tracker.update(observations, 1f, 0.75f, 1_234) } returns listOf(pose, null)
         useCase.onFrame(frame, viewAspect = 0.75f)
-        assertEquals(poses, useCase.hands.value)
+        useCase.onFrame(frame, viewAspect = 0.75f)
+        assertEquals(listOf(HandGesture.OPEN_PALM, null), useCase.hands.value.map { it?.gesture })
     }
 
     @Test
     fun `drops the hands when the detection fails`() {
         every { detector.close() } just runs
         every { detector.detect(any(), any(), any()) } returns Result.success(emptyList())
-        every { tracker.update(any(), any(), any(), any()) } returns listOf(mockk<HandPose>(), null)
+        every { tracker.update(any(), any(), any(), any()) } returns listOf(pose, null)
         useCase.onFrame(frame, viewAspect = 1f)
         every { detector.detect(any(), any(), any()) } returns Result.failure(IllegalStateException())
-        useCase.onFrame(frame, viewAspect = 1f)
-        assertEquals(emptyList<HandPose?>(), useCase.hands.value)
+        repeat(2) { useCase.onFrame(frame, viewAspect = 1f) }
+        assertEquals(emptyList<HandPose>(), useCase.hands.value.filterNotNull())
     }
 
     @Test

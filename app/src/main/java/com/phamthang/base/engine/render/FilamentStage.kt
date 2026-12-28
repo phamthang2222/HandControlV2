@@ -16,6 +16,7 @@ import com.phamthang.base.domain.effect.Effect
 import com.phamthang.base.domain.hand.HandGesture
 import com.phamthang.base.domain.hand.HandPose
 import com.phamthang.base.domain.hand.HandsTracker
+import com.phamthang.base.domain.hand.TrackingReport
 import com.phamthang.base.engine.render.effect.CameraDimmer
 import com.phamthang.base.engine.render.effect.CameraMesh
 import com.phamthang.base.engine.render.effect.EffectDirector
@@ -27,7 +28,7 @@ import com.phamthang.base.engine.render.effect.design
 import kotlin.math.tan
 
 /** Renders the effects with Filament, as light on a black background. Main thread only. */
-class FilamentStage(assets: AssetManager) : EffectProducer {
+class FilamentStage(assets: AssetManager, private val report: TrackingReport) : EffectProducer {
 
     private val engine: Engine
     private val renderer: Renderer
@@ -84,6 +85,15 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
             strength = BLOOM_STRENGTH
             threshold = false
         }
+        // The effects are opaque light on black. Half the bits per pixel hold that as well, and big glows
+        // that lie on top of each other are read and written many times.
+        view.renderQuality = View.RenderQuality().apply { hdrColorBuffer = View.QualityLevel.MEDIUM }
+        // Draws fewer pixels while the GPU cannot keep up. Phones that cannot measure that ignore it.
+        view.dynamicResolutionOptions = View.DynamicResolutionOptions().apply {
+            enabled = true
+            homogeneousScaling = true
+            minScale = MIN_SCALE
+        }
         loader = ModelLoader(engine, assets)
         lightMesh = LightMesh(engine, scene, assets, lights.capacity)
     }
@@ -113,6 +123,8 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
         val step = ((now - lastFrameNanos) / NANOS_PER_SECOND).coerceAtMost(MAX_STEP_SECONDS)
         lastFrameNanos = now
         dimmer.update(step, hands)
+        // Light has soft edges of its own. Only the shapes from Blender need theirs smoothed.
+        view.antiAliasing = if (effect.design.file == null) View.AntiAliasing.NONE else View.AntiAliasing.FXAA
         lights.clear()
         cameraMesh.clear(space)
         val time = (now - startNanos) / NANOS_PER_SECOND
@@ -120,6 +132,7 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
         directors.forEachIndexed { index, director ->
             director.update(time, step, poses[index], poses.getOrNull(1 - index), effect, space, lights, cameraMesh)
         }
+        report.onEffectDrawn(effect.name, System.nanoTime() - now, lights.shapeCount)
         if (renderer.beginFrame(target, now)) {
             lightMesh.show(lights)
             renderer.render(view)
@@ -158,6 +171,8 @@ class FilamentStage(assets: AssetManager) : EffectProducer {
         const val FIELD_OF_VIEW = 45.0
         const val NEAR = 0.1
         const val FAR = 50.0
+        /** Part of the full width and height. */
+        const val MIN_SCALE = 0.5f
         const val BLOOM_STRENGTH = 0.5f
         const val MAX_STEP_SECONDS = 0.1f
         const val NANOS_PER_SECOND = 1_000_000_000f

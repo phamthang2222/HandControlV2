@@ -16,17 +16,12 @@ import kotlin.math.hypot
  */
 class HandFrameFollower @Inject constructor() {
 
-    /** A camera frame, and where the fingers were in it. */
-    private class Moment(val luma: LumaPyramid) {
-        var number = -1L
-        val points = FloatArray(2 * POINTS)
-    }
-
     private val flow = PointFlow()
-    private val moments = arrayOfNulls<Moment>(MOMENTS)
-    private var turn = ImageTurn(rotation = 0, isMirrored = false)
+    private val frames = RecentFrames()
 
-    private var number = -1L
+    /** Where the fingers were in each of the [frames]. */
+    private val earlierPoints = List(RecentFrames.SIZE) { FloatArray(2 * POINTS) }
+    private val turn: ImageTurn get() = frames.turn
     private var isFollowing = false
     private var missedDetections = 0
     private var lastSeenMillis = 0L
@@ -49,23 +44,16 @@ class HandFrameFollower @Inject constructor() {
      * @return a number for [onDetected]
      */
     fun onFrame(frame: CameraFrame, timeMillis: Long): Long {
-        val turn = ImageTurn(frame.rotation, frame.isMirrored)
-        val before = moment(number)
-        if (turn != this.turn || before?.luma?.fits(frame) == false) reset()
-        this.turn = turn
-        number++
-        val slot = (number % MOMENTS).toInt()
-        val moment = moments[slot]?.takeIf { it.luma.fits(frame) } ?: Moment(LumaPyramid(frame.width, frame.height))
-        moments[slot] = moment
-        moment.luma.read(frame)
-        moment.number = number
+        if (!frames.add(frame)) lose()
         lastFrameMillis = timeMillis
-        val last = moment(number - 1)
-        if (isFollowing && last != null) {
-            follow(last.luma, moment.luma, points, speed)
+        val number = frames.number
+        val before = frames[number - 1]
+        val now = frames[number]
+        if (isFollowing && before != null && now != null) {
+            follow(before, now, points, speed)
             for (i in leftover.indices) leftover[i] *= LEFTOVER_PER_FRAME
         }
-        points.copyInto(moment.points)
+        points.copyInto(pointsAt(number))
         return number
     }
 
@@ -77,11 +65,12 @@ class HandFrameFollower @Inject constructor() {
      * or null if there was nothing to compare
      */
     fun onDetected(hands: List<HandObservation>, frameNumber: Long): Float? {
-        val newest = moment(number) ?: return null
+        val number = frames.number
+        val newest = frames.newest ?: return null
         // It has gone from memory if the phone is extremely slow. The oldest one is the next best.
-        val oldest = maxOf(frameNumber, number - MOMENTS + 1)
-        val seenIn = moment(oldest) ?: return null
-        val found = pair(hands, newest.luma)
+        val oldest = frames.nearest(frameNumber)
+        if (frames[oldest] == null) return null
+        val found = pair(hands, newest)
         if (found == null) {
             missedDetections++
             // Slow phones take long for a single detection, so time alone does not tell.
@@ -90,24 +79,24 @@ class HandFrameFollower @Inject constructor() {
         }
         missedDetections = 0
         lastSeenMillis = lastFrameMillis
-        if (isFollowing) inOrder(found, seenIn.points)
+        if (isFollowing) inOrder(found, pointsAt(oldest))
         val foundSpeed = speed.copyOf()
         for (next in oldest + 1..number) {
-            val from = moment(next - 1) ?: break
-            val to = moment(next) ?: break
-            follow(from.luma, to.luma, found, foundSpeed)
+            val from = frames[next - 1] ?: break
+            val to = frames[next] ?: break
+            follow(from, to, found, foundSpeed)
         }
-        val strayed = if (isFollowing) correct(found, newest.luma.longSide()) else null
+        val strayed = if (isFollowing) correct(found, newest.longSide()) else null
         if (strayed == null) found.copyInto(points)
         foundSpeed.copyInto(speed)
-        points.copyInto(newest.points)
+        points.copyInto(pointsAt(number))
         isFollowing = true
         return strayed
     }
 
     /** Null while there are fewer than two hands. */
     fun frame(viewAspect: Float): HandFrame? {
-        val luma = moment(number)?.luma
+        val luma = frames.newest
         if (!isFollowing || luma == null) return null
         val sensorAspect = luma.width / luma.height.toFloat()
         val imageAspect = if (turn.isSideways) 1 / sensorAspect else sensorAspect
@@ -136,7 +125,7 @@ class HandFrameFollower @Inject constructor() {
 
     fun reset() {
         lose()
-        moments.forEach { it?.number = -1 }
+        frames.clear()
     }
 
     private fun lose() {
@@ -146,10 +135,7 @@ class HandFrameFollower @Inject constructor() {
         leftover.fill(0f)
     }
 
-    private fun moment(number: Long): Moment? =
-        if (number < 0) null else moments[(number % MOMENTS).toInt()]?.takeIf { it.number == number }
-
-    private fun LumaPyramid.longSide() = maxOf(width, height)
+    private fun pointsAt(number: Long): FloatArray = earlierPoints[(number % RecentFrames.SIZE).toInt()]
 
     /** Moves all fingers from one camera frame to the next. */
     private fun follow(from: LumaPyramid, to: LumaPyramid, points: FloatArray, speed: FloatArray) {
@@ -259,9 +245,6 @@ class HandFrameFollower @Inject constructor() {
         const val FINGERS_PER_HAND = 2
         const val POINTS = 2 * POINTS_PER_HAND
         const val CORNERS = 4
-
-        /** The camera frames to remember: 0.8 seconds at 30 a second. */
-        const val MOMENTS = 24
 
         const val HOLD_MILLIS = 300L
         const val DETECTIONS_TO_LOSE = 3

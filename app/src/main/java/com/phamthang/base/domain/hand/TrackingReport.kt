@@ -48,7 +48,10 @@ class TrackingReport @Inject constructor(
         val resultAge = Measure()
         val corrections = Measure()
         val draws = Measure()
+        val effects = Measure()
+        var shapes = 0
         var framesShown = 0
+        var needsPair = true
         var detectionsWithBoth = 0
         var detectionsWithOne = 0
     }
@@ -60,6 +63,7 @@ class TrackingReport @Inject constructor(
     private var failure: Throwable? = null
     private var sceneMillis: Float? = null
     private var sceneScale = 1f
+    private var effectName = ""
 
     /** Call it first for every camera frame. */
     @Synchronized
@@ -76,10 +80,14 @@ class TrackingReport @Inject constructor(
         period = Period(now)
     }
 
-    /** @param isShown true if both hands are followed */
+    /**
+     * @param isShown true if the hands are followed
+     * @param needsPair true if one hand alone is of no use
+     */
     @Synchronized
-    fun onFollowed(nanos: Long, isShown: Boolean) {
+    fun onFollowed(nanos: Long, isShown: Boolean, needsPair: Boolean = true) {
         val current = period ?: return
+        current.needsPair = needsPair
         current.follow.add(nanos.toMillis())
         if (isShown) current.framesShown++
     }
@@ -130,6 +138,20 @@ class TrackingReport @Inject constructor(
         sceneScale = scale
     }
 
+    /**
+     * An effect has worked out what to draw.
+     *
+     * @param name what the log calls it
+     * @param shapes how many lights it is made of
+     */
+    @Synchronized
+    fun onEffectDrawn(name: String, nanos: Long, shapes: Int) {
+        val current = period ?: return
+        effectName = name
+        current.effects.add(nanos.toMillis())
+        current.shapes = maxOf(current.shapes, shapes)
+    }
+
     fun note(message: String) = logger.info(TAG, message)
 
     fun onFailure(message: String, cause: Throwable) = logger.error(TAG, message, cause)
@@ -163,10 +185,17 @@ class TrackingReport @Inject constructor(
                     "at ${(sceneScale * 100).roundToInt()}% size, corners ${period.draws.average.short()} ms behind"
             )
         }
-        add("=> " + verdict(period, cameraRate, drawRate))
+        val effectRate = period.effects.count / seconds
+        if (period.effects.count > 0) {
+            add(
+                "6 effect: $effectName ${effectRate.short()} fps, worked out in " +
+                    "${period.effects.average.short()} ms, max ${period.effects.max.short()} ms, up to ${period.shapes} lights"
+            )
+        }
+        add("=> " + verdict(period, cameraRate, drawRate, effectRate))
     }
 
-    private fun verdict(period: Period, cameraRate: Float, drawRate: Float): String {
+    private fun verdict(period: Period, cameraRate: Float, drawRate: Float, effectRate: Float): String {
         val problems = buildList {
             if (cameraRate < SLOW_CAMERA) add("the camera is slow, maybe because it is dark")
             if (period.follow.average > SLOW_FOLLOW) add("following the fingers is slow")
@@ -181,11 +210,15 @@ class TrackingReport @Inject constructor(
                 )
             }
             if (period.model.average > SLOW_MODEL) add("the hand model is slow")
-            if (period.detectionsWithOne > period.detectionsWithBoth && period.follow.count > 0) {
+            if (period.needsPair && period.detectionsWithOne > period.detectionsWithBoth && period.follow.count > 0) {
                 add("only one hand is found")
             }
             val isDrawingSlow = drawRate < cameraRate * SLOW_DRAWING || (sceneMillis ?: 0f) > SLOW_SCENE
             if (period.draws.count > 0 && isDrawingSlow) add("drawing is slow")
+            if (period.effects.average > SLOW_EFFECT) add("working out the effect is slow")
+            if (period.effects.count > 0 && effectRate < cameraRate * SLOW_DRAWING) {
+                add("drawing the effect is slow")
+            }
         }
         return if (problems.isEmpty()) "nothing is slow" else problems.joinToString(", ")
     }
@@ -206,5 +239,6 @@ class TrackingReport @Inject constructor(
         private const val SLOW_FOLLOW = 15f
         private const val SLOW_MODEL = 120f
         private const val SLOW_SCENE = 20f
+        private const val SLOW_EFFECT = 15f
     }
 }

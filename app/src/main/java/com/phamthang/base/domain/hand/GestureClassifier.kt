@@ -7,6 +7,7 @@ class GestureClassifier {
     private var gesture: HandGesture? = null
     private var candidate: HandGesture? = null
     private var candidateSince = 0L
+    private var lastMillis: Long? = null
 
     /**
      * Returns the gesture once it has been held for a moment, and until then the one before it.
@@ -23,6 +24,10 @@ class GestureClassifier {
             candidate = seen
             candidateSince = timeMillis
         }
+        // Slow phones would only notice a new gesture at the second look, half a second later.
+        val isRareLook = lastMillis?.let { timeMillis - it >= MILLIS_OF_RARE_LOOK } ?: false
+        lastMillis = timeMillis
+        if (isRareLook && seen != null) gesture = seen
         val heldMillis = timeMillis - candidateSince
         if (heldMillis >= if (seen == null) MILLIS_TO_LEAVE else MILLIS_TO_CHANGE) gesture = seen
         return gesture
@@ -32,6 +37,7 @@ class GestureClassifier {
         isStraight.fill(false)
         gesture = null
         candidate = null
+        lastMillis = null
     }
 
     private fun gestureOf(index: Boolean, middle: Boolean, ring: Boolean, little: Boolean) = when {
@@ -60,5 +66,8 @@ class GestureClassifier {
 
         const val MILLIS_TO_CHANGE = 80L
         const val MILLIS_TO_LEAVE = 200L
+
+        /** Looks this far apart hardly ever catch a hand in the middle of a change. */
+        const val MILLIS_OF_RARE_LOOK = 250L
     }
 }
