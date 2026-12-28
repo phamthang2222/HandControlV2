@@ -12,6 +12,7 @@ import com.bumptech.glide.Glide
 import com.phamthang.base.R
 import com.phamthang.base.core.base.BaseActivity
 import com.phamthang.base.core.extension.collectLifecycleFlow
+import com.phamthang.base.core.extension.coverParent
 import com.phamthang.base.core.extension.formatTimeDuration
 import com.phamthang.base.core.extension.shareAll
 import com.phamthang.base.core.extension.tap
@@ -72,7 +73,8 @@ class PlayerActivity : BaseActivity<PlayerVM, ActivityPlayerBinding>() {
     }
 
     private fun showVideo() = with(binding) {
-        videoView.setOnPreparedListener {
+        videoView.setOnPreparedListener { player ->
+            videoView.coverParent(player)
             seekBar.max = videoView.duration
             tvDuration.text = time(videoView.duration)
         }
