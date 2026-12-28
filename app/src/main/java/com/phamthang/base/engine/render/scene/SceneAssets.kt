@@ -7,21 +7,28 @@ import android.graphics.Matrix
 import android.opengl.GLES20
 import android.opengl.GLUtils
 import com.phamthang.base.engine.render.newTexture
+import java.io.File
 import java.io.IOException
+import java.io.InputStream
 
-/** Reads the shaders and pictures in assets/scenes. */
+/** Reads the shaders and pictures of the scenes, and what all of them share from assets/scenes. */
 class SceneAssets(private val assets: AssetManager) {
 
     /** The fragment shader that draws [scene]. */
-    fun shader(scene: Scene): String = text("common.glsl") + text("${scene.id}.glsl") + text("main.glsl")
+    fun shader(scene: Scene): String = text("common.glsl") + scene.shader.readText() + text("main.glsl")
 
     /** The fragment shader that lays a scene over the camera image. */
     fun composite(): String = COMPOSITE_HEAD + text("composite.glsl")
 
-    /** Loads a picture with its bottom row first, as OpenGL counts them. Must run on a GL thread. */
-    fun texture(name: String, repeats: Boolean, hasMipmaps: Boolean): Int {
-        val image = assets.open("$FOLDER/$name").use(BitmapFactory::decodeStream)
-            ?: throw IOException("Cannot read $name")
+    /** Loads the tileable noise that every scene can read. Must run on a GL thread. */
+    fun noise(): Int = texture(assets.open("$FOLDER/noise.png"), repeats = true, hasMipmaps = false)
+
+    /** Loads the picture of a scene. Must run on a GL thread. */
+    fun sprites(file: File): Int = texture(file.inputStream(), repeats = false, hasMipmaps = true)
+
+    /** Loads a picture with its bottom row first, as OpenGL counts them. */
+    private fun texture(input: InputStream, repeats: Boolean, hasMipmaps: Boolean): Int {
+        val image = input.use(BitmapFactory::decodeStream) ?: throw IOException("Cannot read a picture")
         val flipped = Bitmap.createBitmap(
             image, 0, 0, image.width, image.height, Matrix().apply { setScale(1f, -1f) }, false
         )

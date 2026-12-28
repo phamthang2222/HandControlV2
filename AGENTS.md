@@ -31,6 +31,7 @@ com.phamthang.base
 │   │   └── rate/       # In-app rating helpers and RatingDialog
 │   └── util/           # Constants, SystemUtil, PermissionManager, AboutApp
 ├── domain/             # Pure Kotlin contracts, models, and pragmatic use cases
+│   ├── catalog/        # EffectCatalog, CatalogEffect: the effects on the server, and downloading them
 │   ├── character/      # FingerCharacter, CharacterSet, FingerSlot, CharacterRepository
 │   ├── collection/     # MediaKind, CollectionRepository (saved photos and videos)
 │   ├── effect/         # Effect, EffectRepository
@@ -38,20 +39,20 @@ com.phamthang.base
 │   │                   # TrackHandFrameUseCase (fingertips: HandFrameFollower, PointFlow), TrackingReport, MonotonicClock, DiagnosticLogger, models/filters
 │   ├── preferences/    # AppPreferences
 │   ├── sound/          # Sound, SoundRepository
-│   ├── template/       # Template, TemplateKind, TemplateRepository
+│   ├── template/       # TemplateKind
 │   └── video/          # VideoStore
 ├── data/               # Concrete repository/store/preferences implementations
+│   ├── catalog/        # EffectCatalogImpl, CatalogApi, DTOs. Files are kept by their SHA-256 in noBackupFilesDir
 │   ├── collection/     # CollectionRepositoryImpl
 │   ├── effect/         # EffectRepositoryImpl
 │   ├── hand/           # MediaPipeHandDetector, SecondHandSearch
 │   ├── local/          # AppPreferencesImpl
 │   ├── placeholder/    # Stand-ins for characters and sounds until there is real data
-│   ├── template/       # TemplateRepositoryImpl: names and pictures of the Hand Tracking and Reverse Effects scenes
 │   └── video/          # VideoStoreImpl
 ├── engine/             # Real-time camera & Filament 3D rendering engines
 │   ├── camera/         # CameraController, CameraViewController, ReopenPolicy
 │   └── render/         # FilamentStage, EffectLayer, EffectOverlayFilter, CameraMeshQueue, GlbMaterials, meshes/loaders
-│       ├── scene/      # Hand Tracking and Reverse Effects: Scene, SceneLayer, SceneFilter. Shaders are in assets/scenes
+│       ├── scene/      # Hand Tracking and Reverse Effects: Scene, SceneLayer, SceneFilter. Shaders come from the server; what they share is in assets/scenes
 │       └── effect/     # EffectDirector, CameraMesh (bends the camera image), CameraDimmer, PoseGlide, EffectModel, Curve, Joint, design, effect definitions
 └── presentation/       # Activities, Fragments, Adapters, UiStates, ViewModels
     ├── default_ui/     # splash, language, no_internet, permission, setting, tutorial, welcome_back

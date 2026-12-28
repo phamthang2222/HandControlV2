@@ -1,4 +1,6 @@
-"""Exports the .blend file of every effect in this folder to app/src/main/assets/models as a .glb of the same name.
+"""Exports the .blend file of every effect in this folder to server/effects/effect_control/<name>/v1/model.glb.
+
+The app loads them from the server, so upload them afterwards: see server/README.md.
 
 Usage, with Blender 5.3 or newer:
     blender --background --python tools/blender/export.py
@@ -27,7 +29,7 @@ from pathlib import Path
 import bpy
 
 SOURCES = Path(__file__).resolve().parent
-MODELS = SOURCES.parents[1] / "app/src/main/assets/models"
+MODELS = SOURCES.parents[1] / "server/effects/effect_control"
 
 
 def reads_an_image():
@@ -40,7 +42,7 @@ def export(source):
     if not any(item.name.startswith("one_finger") for item in bpy.data.objects):
         return  # A file of scene_sprites.py, which the app does not load as a model.
     bpy.ops.export_scene.gltf(
-        filepath=str(MODELS / f"{source.stem}.glb"),
+        filepath=str(MODELS / source.stem / "v1/model.glb"),
         export_format="GLB",
         export_animations=True,
         export_animation_mode="SCENE",

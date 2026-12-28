@@ -1,20 +1,20 @@
 package com.phamthang.base.core.di
 
+import com.phamthang.base.data.catalog.EffectCatalogImpl
 import com.phamthang.base.data.collection.CollectionRepositoryImpl
 import com.phamthang.base.data.effect.EffectRepositoryImpl
 import com.phamthang.base.data.hand.MediaPipeHandDetector
 import com.phamthang.base.data.local.AppPreferencesImpl
 import com.phamthang.base.data.placeholder.PlaceholderCharacterRepository
 import com.phamthang.base.data.placeholder.PlaceholderSoundRepository
-import com.phamthang.base.data.template.TemplateRepositoryImpl
 import com.phamthang.base.data.video.VideoStoreImpl
+import com.phamthang.base.domain.catalog.EffectCatalog
 import com.phamthang.base.domain.character.CharacterRepository
 import com.phamthang.base.domain.collection.CollectionRepository
 import com.phamthang.base.domain.effect.EffectRepository
 import com.phamthang.base.domain.hand.HandDetector
 import com.phamthang.base.domain.preferences.AppPreferences
 import com.phamthang.base.domain.sound.SoundRepository
-import com.phamthang.base.domain.template.TemplateRepository
 import com.phamthang.base.domain.video.VideoStore
 import dagger.Binds
 import dagger.Module
@@ -50,9 +50,7 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
-    abstract fun bindTemplateRepository(
-        templateRepositoryImpl: TemplateRepositoryImpl
-    ): TemplateRepository
+    abstract fun bindEffectCatalog(effectCatalogImpl: EffectCatalogImpl): EffectCatalog
 
     @Binds
     @Singleton

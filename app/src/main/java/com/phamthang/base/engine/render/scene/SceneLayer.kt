@@ -63,7 +63,7 @@ class SceneLayer(
     internal fun create() = preservingGlState {
         // The GL context may be new, so nothing from before is valid.
         forget()
-        noise = assets.texture("noise.png", repeats = true, hasMipmaps = false)
+        noise = assets.noise()
         startNanos = SystemClock.elapsedRealtimeNanos()
         lastNanos = startNanos
         report.note("gpu: ${GLES20.glGetString(GLES20.GL_RENDERER)}")

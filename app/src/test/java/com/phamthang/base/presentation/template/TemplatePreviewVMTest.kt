@@ -1,11 +1,12 @@
 package com.phamthang.base.presentation.template
 
 import androidx.lifecycle.SavedStateHandle
-import com.phamthang.base.domain.template.Template
+import com.phamthang.base.domain.catalog.Download
+import com.phamthang.base.domain.catalog.FakeEffectCatalog
+import com.phamthang.base.domain.catalog.Feature
+import com.phamthang.base.domain.catalog.catalogEffect
 import com.phamthang.base.domain.template.TemplateKind
-import com.phamthang.base.domain.template.TemplateRepository
-import io.mockk.coEvery
-import io.mockk.mockk
+import com.phamthang.base.presentation.feature.DownloadState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -16,37 +17,33 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TemplatePreviewVMTest {
 
-    private val galaxy = Template("galaxy", "Galaxy", "galaxy.png", "galaxy_large.png")
-    private val meadow = Template("meadow", "Meadow", "meadow.png", "meadow_large.png")
-    private val repository = mockk<TemplateRepository>()
+    private val galaxy = catalogEffect("galaxy", Feature.REVERSE_EFFECTS)
+    private val meadow = catalogEffect("meadow", Feature.REVERSE_EFFECTS)
+    private val catalog = FakeEffectCatalog(listOf(galaxy, meadow, catalogEffect("galaxy", Feature.HAND_TRACKING)))
 
     @Before
-    fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
-        coEvery { repository.loadTemplates(any()) } returns Result.success(listOf(galaxy, meadow))
-    }
+    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun viewModel(templateId: String) = TemplatePreviewVM(
+    private fun viewModel(code: String) = TemplatePreviewVM(
         SavedStateHandle(
             mapOf(
                 TemplatePreviewVM.KEY_KIND to TemplateKind.REVERSE_EFFECTS.name,
-                TemplatePreviewVM.KEY_TEMPLATE to templateId
+                TemplatePreviewVM.KEY_TEMPLATE to code
             )
         ),
-        repository
+        catalog
     )
 
     @Test
     fun `starts with the template that was opened`() {
-        val viewModel = viewModel(meadow.id)
+        val viewModel = viewModel(meadow.code)
         assertEquals(meadow, viewModel.uiState.value.chosen)
         viewModel.onTemplateClick(galaxy)
         assertEquals(galaxy, viewModel.uiState.value.chosen)
@@ -59,7 +56,21 @@ class TemplatePreviewVMTest {
 
     @Test
     fun `tells when the templates could not be loaded`() {
-        coEvery { repository.loadTemplates(any()) } returns Result.failure(IOException())
-        assertTrue(viewModel(galaxy.id).uiState.value.hasFailed)
+        catalog.isOnline = false
+        assertTrue(viewModel(galaxy.code).uiState.value.hasFailed)
+    }
+
+    @Test
+    fun `gets the chosen template ready, unless another one is chosen meanwhile`() {
+        val viewModel = viewModel(meadow.code)
+        assertEquals(listOf(galaxy, meadow), viewModel.uiState.value.templates)
+        viewModel.onTryClick()
+        catalog.send(meadow, Download.Running(10))
+        assertEquals(DownloadState.Running(meadow, 10), viewModel.uiState.value.download)
+        viewModel.onTemplateClick(galaxy)
+        assertEquals(DownloadState.Idle, viewModel.uiState.value.download)
+        viewModel.onTryClick()
+        catalog.finish(galaxy)
+        assertEquals(galaxy, (viewModel.uiState.value.download as DownloadState.Ready).effect)
     }
 }

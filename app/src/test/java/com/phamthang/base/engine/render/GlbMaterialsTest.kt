@@ -14,32 +14,35 @@ import java.io.File
 /** Checks the real files, so an export that the app cannot use fails here and not on a phone. */
 class GlbMaterialsTest {
 
-    private val folder = File("src/main/assets/models")
+    private val folder = File("../server/effects/effect_control")
+
+    private val files = folder.walk().filter { it.extension == "glb" }.toList()
+
+    private fun model(code: String) = File(folder, "$code/v1/model.glb")
 
     @Test
     fun `reads the emission that was set in Blender`() {
-        val emission = GlbMaterials.readEmission(File(folder, "magic_circle.glb").readBytes())
+        val emission = GlbMaterials.readEmission(model("magic_circle").readBytes())
         assertEquals(setOf("gold", "amber", "paint"), emission.keys)
         assertEquals(2.2f, emission.getValue("gold"), 0.001f)
     }
 
     @Test
     fun `every material in every model glows`() {
-        val files = folder.listFiles { file -> file.extension == "glb" }.orEmpty()
-        assertEquals(Effect.entries.mapNotNull { it.design.file }.map { "$it.glb" }.sorted(), files.map(File::getName).sorted())
+        assertEquals(Effect.entries.count { it.design.hasModel }, files.size)
         for (file in files) {
             val emission = GlbMaterials.readEmission(file.readBytes())
-            assertTrue(file.name, emission.isNotEmpty() && emission.values.all { it > 0f })
+            assertTrue(file.path, emission.isNotEmpty() && emission.values.all { it > 0f })
         }
     }
 
     @Test
     fun `every model has a shape for every gesture`() {
-        for (file in folder.listFiles { file -> file.extension == "glb" }.orEmpty()) {
+        for (file in files) {
             // The names of the objects are in the JSON at the start of the file.
             val text = file.readText(Charsets.ISO_8859_1)
             for (gesture in HandGesture.entries) {
-                assertTrue("${file.name} $gesture", "\"name\":\"${gesture.name.lowercase()}" in text)
+                assertTrue("$file $gesture", "\"name\":\"${gesture.name.lowercase()}" in text)
             }
         }
     }
@@ -55,8 +58,8 @@ class GlbMaterialsTest {
             override fun hide() = Unit
         }
         for (effect in Effect.entries) {
-            val file = effect.design.file ?: continue
-            val text = File(folder, "$file.glb").readText(Charsets.ISO_8859_1)
+            if (!effect.design.hasModel) continue
+            val text = model(effect.name.lowercase()).readText(Charsets.ISO_8859_1)
             val parts = mutableSetOf<String>()
             effect.design.newForms { part -> nothing.also { parts += part } }
             for (part in parts) assertTrue("$effect $part", "\"name\":\"$part" in text)

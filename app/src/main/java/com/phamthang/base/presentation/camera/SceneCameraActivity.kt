@@ -7,13 +7,15 @@ import com.bumptech.glide.Glide
 import com.phamthang.base.R
 import com.phamthang.base.core.extension.collectLifecycleFlow
 import com.phamthang.base.core.extension.tap
-import com.phamthang.base.domain.template.Template
+import com.phamthang.base.domain.catalog.CatalogEffect
 import com.phamthang.base.engine.camera.CameraController
 import com.phamthang.base.engine.camera.CameraViewController
 import com.phamthang.base.engine.render.scene.Scene
 import com.phamthang.base.engine.render.scene.SceneAssets
 import com.phamthang.base.engine.render.scene.SceneFilter
 import com.phamthang.base.engine.render.scene.SceneLayer
+import com.phamthang.base.presentation.feature.DownloadState
+import com.phamthang.base.presentation.feature.showDownloadFailed
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -52,7 +54,15 @@ class SceneCameraActivity : CaptureActivity<SceneCameraVM>() {
     override fun bindViewModel() {
         super.bindViewModel()
         collectLifecycleFlow(viewModel.uiState) { state ->
-            layer.scene = Scene.of(state.templateId)
+            when (val template = state.template) {
+                is DownloadState.Ready -> layer.scene = Scene.of(template.effect, template.files)
+                is DownloadState.Failed -> {
+                    viewModel.onDownloadShown()
+                    showDownloadFailed(viewModel::prepareTemplate)
+                }
+
+                DownloadState.Idle, is DownloadState.Running -> Unit
+            }
             renderCapture(state.capture)
         }
     }
@@ -60,9 +70,10 @@ class SceneCameraActivity : CaptureActivity<SceneCameraVM>() {
     companion object {
         private const val EXTRA_THUMBNAIL = "thumbnail"
 
-        fun newIntent(context: Context, template: Template): Intent =
+        fun newIntent(context: Context, template: CatalogEffect): Intent =
             Intent(context, SceneCameraActivity::class.java)
-                .putExtra(SceneCameraVM.KEY_TEMPLATE, template.id)
+                .putExtra(SceneCameraVM.KEY_KIND, template.feature.name)
+                .putExtra(SceneCameraVM.KEY_TEMPLATE, template.code)
                 .putExtra(EXTRA_THUMBNAIL, template.thumbnail)
     }
 }

@@ -40,7 +40,7 @@ class EffectDirectorTest {
     private val models = Effect.entries.associateWith { mutableListOf<FakeModel>() }
     private val circles = models.getValue(Effect.MAGIC_CIRCLE)
     /** The effects made in Blender. The others draw with light and the camera image only. */
-    private val modelled = Effect.entries.filter { it.design.file != null }
+    private val modelled = Effect.entries.filter { it.design.hasModel }
     private val lights = LightBatch()
     private val camera = CameraMesh()
     private val space = ViewSpace(2f, 4f)

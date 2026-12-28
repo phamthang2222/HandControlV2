@@ -7,18 +7,33 @@
     android:layout_marginEnd="12dp"
     android:orientation="vertical">
 
-    <com.google.android.material.imageview.ShapeableImageView
-        android:id="@+id/imgEffect"
+    <FrameLayout
         android:layout_width="64dp"
-        android:layout_height="64dp"
-        android:background="@drawable/bg_item_r16"
-        android:contentDescription="@null"
-        android:padding="1dp"
-        android:scaleType="centerCrop"
-        app:shapeAppearanceOverlay="@style/shape_16dp"
-        app:strokeColor="@color/stroke_filter"
-        app:strokeWidth="2dp"
-        tools:src="@drawable/img_effect_dragon" />
+        android:layout_height="64dp">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/imgEffect"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:background="@drawable/bg_item_r16"
+            android:contentDescription="@null"
+            android:padding="1dp"
+            android:scaleType="centerCrop"
+            app:shapeAppearanceOverlay="@style/shape_16dp"
+            app:strokeColor="@color/stroke_filter"
+            app:strokeWidth="2dp" />
+
+        <TextView
+            android:id="@+id/tvPercent"
+            style="@style/AppText"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_download"
+            android:gravity="center"
+            android:visibility="gone"
+            tools:text="45%"
+            tools:visibility="visible" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/tvEffect"
@@ -30,5 +45,5 @@
         android:maxLines="1"
         android:shadowColor="@color/black"
         android:shadowRadius="4"
-        tools:text="@string/effect_dragon" />
+        tools:text="Dragon" />
 </LinearLayout>

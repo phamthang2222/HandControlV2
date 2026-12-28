@@ -60,3 +60,6 @@
 -keep class com.google.mediapipe.** { *; }
 -keep class com.google.protobuf.** { *; }
 -keep class com.google.android.filament.** { *; }
+
+# Read and written as JSON
+-keep class com.phamthang.base.data.catalog.*Dto { *; }

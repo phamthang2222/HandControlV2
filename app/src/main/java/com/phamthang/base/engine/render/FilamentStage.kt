@@ -25,6 +25,7 @@ import com.phamthang.base.engine.render.effect.LightBatch
 import com.phamthang.base.engine.render.effect.PoseGlide
 import com.phamthang.base.engine.render.effect.ViewSpace
 import com.phamthang.base.engine.render.effect.design
+import java.io.File
 import kotlin.math.tan
 
 /** Renders the effects with Filament, as light on a black background. Main thread only. */
@@ -39,7 +40,7 @@ class FilamentStage(assets: AssetManager, private val report: TrackingReport) : 
     private val loader: ModelLoader
     private val lights = LightBatch()
     private val lightMesh: LightMesh
-    /** Loaded when an effect is chosen for the first time, so that the camera opens quickly. */
+    /** Loaded when an effect is shown for the first time. */
     private val models = mutableMapOf<Effect, ModelCopies>()
 
     /** One for each hand, so that every hand has its own gesture and its own charge. */
@@ -57,7 +58,9 @@ class FilamentStage(assets: AssetManager, private val report: TrackingReport) : 
 
     /** The hands that carry the effect. Each one keeps its place in the list, which is null without it. */
     var hands: List<HandPose?> = emptyList()
-    var effect: Effect = Effect.entries.first()
+
+    /** Null until the first call of [show]. */
+    private var effect: Effect? = null
 
     override val darkness: Float get() = dimmer.darkness
     override val cameraMeshes = CameraMeshQueue(cameraMesh.columns, cameraMesh.rows, cameraMesh.pieceCapacity)
@@ -94,18 +97,32 @@ class FilamentStage(assets: AssetManager, private val report: TrackingReport) : 
             homogeneousScaling = true
             minScale = MIN_SCALE
         }
-        loader = ModelLoader(engine, assets)
+        loader = ModelLoader(engine)
         lightMesh = LightMesh(engine, scene, assets, lights.capacity)
     }
 
-    private fun formsOf(effect: Effect): Map<HandGesture, EffectForm> {
-        val design = effect.design
-        val file = design.file ?: return design.newForms { part -> error("$effect has no model for $part") }
-        val copies = models.getOrPut(effect) {
-            ModelCopies(engine, scene, loader, "models/$file.glb", design.modelCount * HandsTracker.MAX_HANDS)
+    /**
+     * Puts [chosen] in the hands.
+     *
+     * @param model the file from Blender, if the effect needs one. If it cannot be read, the last effect stays.
+     */
+    fun show(chosen: Effect, model: File?) {
+        if (isDestroyed || chosen == effect) return
+        if (chosen.design.hasModel && chosen !in models) {
+            runCatching {
+                val file = requireNotNull(model) { "The file is missing" }
+                models[chosen] =
+                    ModelCopies(engine, scene, loader, file, chosen.design.modelCount * HandsTracker.MAX_HANDS)
+            }.onFailure {
+                report.onFailure("Cannot load the model of $chosen", it)
+                return
+            }
         }
-        return design.newForms(copies::take)
+        effect = chosen
     }
+
+    private fun formsOf(effect: Effect): Map<HandGesture, EffectForm> =
+        effect.design.newForms { part -> models.getValue(effect).take(part) }
 
     override fun onSurfaceAvailable(surface: Surface, width: Int, height: Int) {
         if (isDestroyed) return
@@ -124,15 +141,17 @@ class FilamentStage(assets: AssetManager, private val report: TrackingReport) : 
         lastFrameNanos = now
         dimmer.update(step, hands)
         // Light has soft edges of its own. Only the shapes from Blender need theirs smoothed.
-        view.antiAliasing = if (effect.design.file == null) View.AntiAliasing.NONE else View.AntiAliasing.FXAA
+        view.antiAliasing = if (effect?.design?.hasModel == true) View.AntiAliasing.FXAA else View.AntiAliasing.NONE
         lights.clear()
         cameraMesh.clear(space)
         val time = (now - startNanos) / NANOS_PER_SECOND
         val poses = glides.mapIndexed { index, glide -> glide.update(hands.getOrNull(index), step) }
-        directors.forEachIndexed { index, director ->
-            director.update(time, step, poses[index], poses.getOrNull(1 - index), effect, space, lights, cameraMesh)
+        effect?.let { chosen ->
+            directors.forEachIndexed { index, director ->
+                director.update(time, step, poses[index], poses.getOrNull(1 - index), chosen, space, lights, cameraMesh)
+            }
+            report.onEffectDrawn(chosen.name, System.nanoTime() - now, lights.shapeCount)
         }
-        report.onEffectDrawn(effect.name, System.nanoTime() - now, lights.shapeCount)
         if (renderer.beginFrame(target, now)) {
             lightMesh.show(lights)
             renderer.render(view)

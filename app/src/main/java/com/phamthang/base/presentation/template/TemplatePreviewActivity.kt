@@ -11,6 +11,8 @@ import com.phamthang.base.core.extension.tap
 import com.phamthang.base.databinding.ActivityTemplatePreviewBinding
 import com.phamthang.base.domain.template.TemplateKind
 import com.phamthang.base.presentation.camera.SceneCameraActivity
+import com.phamthang.base.presentation.feature.DownloadState
+import com.phamthang.base.presentation.feature.showDownloadFailed
 import dagger.hilt.android.AndroidEntryPoint
 
 /** Shows what an effect looks like before the camera opens. */
@@ -28,32 +30,52 @@ class TemplatePreviewActivity : BaseActivity<TemplatePreviewVM, ActivityTemplate
     override fun initView() {
         binding.toolbar.tvTitle.setText(R.string.preview_effect)
         binding.rvFilters.adapter = adapter
-        binding.btnTry.tap {
-            viewModel.uiState.value.chosen?.let { template ->
-                startActivity(SceneCameraActivity.newIntent(this, template))
-            }
-        }
+        binding.btnTry.tap { viewModel.onTryClick() }
     }
 
     override fun bindViewModel() {
         collectLifecycleFlow(viewModel.uiState, action = ::render)
     }
 
+    /** The effects that were downloaded work offline, so losing the connection must not cover them. */
+    override fun onNetworkChanged(isConnected: Boolean) = Unit
+
     private fun render(state: TemplatePreviewUiState) {
         if (state.hasFailed) Toast.makeText(this, R.string.load_failed, Toast.LENGTH_LONG).show()
         adapter.submitList(state.templates.map { TemplateItem(it, isChosen = it == state.chosen) })
+        renderDownload(state.download)
         val chosen = state.chosen ?: return
-        Glide.with(this).load(chosen.preview).into(binding.imgPreview)
+        Glide.with(this).load(chosen.preview ?: chosen.thumbnail).into(binding.imgPreview)
         if (!hasScrolledToChosen) {
             hasScrolledToChosen = true
             binding.rvFilters.scrollToPosition(state.templates.indexOf(chosen))
         }
     }
 
+    private fun renderDownload(download: DownloadState) {
+        val percent = (download as? DownloadState.Running)?.percent
+        binding.btnTry.isEnabled = percent == null
+        binding.btnTry.text =
+            if (percent == null) getString(R.string.try_this_effect) else getString(R.string.downloading, percent)
+        when (download) {
+            is DownloadState.Ready -> {
+                viewModel.onDownloadShown()
+                startActivity(SceneCameraActivity.newIntent(this, download.effect))
+            }
+
+            is DownloadState.Failed -> {
+                viewModel.onDownloadShown()
+                showDownloadFailed(viewModel::onTryClick)
+            }
+
+            DownloadState.Idle, is DownloadState.Running -> Unit
+        }
+    }
+
     companion object {
-        fun newIntent(context: Context, kind: TemplateKind, templateId: String): Intent =
+        fun newIntent(context: Context, kind: TemplateKind, code: String): Intent =
             Intent(context, TemplatePreviewActivity::class.java)
                 .putExtra(TemplatePreviewVM.KEY_KIND, kind.name)
-                .putExtra(TemplatePreviewVM.KEY_TEMPLATE, templateId)
+                .putExtra(TemplatePreviewVM.KEY_TEMPLATE, code)
     }
 }

@@ -1,6 +1,5 @@
 package com.phamthang.base.engine.render
 
-import android.content.res.AssetManager
 import com.google.android.filament.Engine
 import com.google.android.filament.EntityManager
 import com.google.android.filament.gltfio.AssetLoader
@@ -8,6 +7,7 @@ import com.google.android.filament.gltfio.FilamentAsset
 import com.google.android.filament.gltfio.FilamentInstance
 import com.google.android.filament.gltfio.ResourceLoader
 import com.google.android.filament.gltfio.UbershaderProvider
+import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -20,18 +20,18 @@ class LoadedModel(
 )
 
 /** Loads the .glb models exported from the Blender files in tools/blender. */
-class ModelLoader(engine: Engine, private val assets: AssetManager) {
+class ModelLoader(engine: Engine) {
 
     private val materials = UbershaderProvider(engine)
     private val assetLoader = AssetLoader(engine, materials, EntityManager.get())
     private val resourceLoader = ResourceLoader(engine)
 
-    fun load(path: String, copies: Int): LoadedModel {
-        val bytes = assets.open(path).use { it.readBytes() }
+    fun load(file: File, copies: Int): LoadedModel {
+        val bytes = file.readBytes()
         val buffer = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder()).put(bytes)
         buffer.rewind()
         val instances = arrayOfNulls<FilamentInstance>(copies)
-        val asset = requireNotNull(assetLoader.createInstancedAsset(buffer, instances)) { "Cannot read $path" }
+        val asset = requireNotNull(assetLoader.createInstancedAsset(buffer, instances)) { "Cannot read $file" }
         resourceLoader.loadResources(asset)
         asset.releaseSourceData()
         return LoadedModel(asset, instances.filterNotNull(), GlbMaterials.readEmission(bytes))
