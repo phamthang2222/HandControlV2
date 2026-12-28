@@ -85,4 +85,17 @@ class TrackingReportTest {
         assertTrue(logger.infos.none { it.startsWith("2") || it.startsWith("5") })
         assertEquals("=> no detection has finished", logger.infos.last())
     }
+
+    @Test
+    fun `tells how long an effect takes, and accepts a single hand there`() {
+        for (index in 0..70) {
+            report.onCameraFrame(frame)
+            report.onFollowed(nanos = 2_000_000, isShown = true, needsPair = false)
+            report.onDetected(4_000_000, 50_000_000, ageMillis = 60, hands = 1)
+            report.onEffectDrawn("INK_BLOOM", nanos = 20_000_000, shapes = 900)
+            nowMillis += 33
+        }
+        assertTrue(logger.infos.any { it.startsWith("6 effect: INK_BLOOM") && it.endsWith("up to 900 lights") })
+        assertTrue(logger.infos.any { it == "=> working out the effect is slow" })
+    }
 }

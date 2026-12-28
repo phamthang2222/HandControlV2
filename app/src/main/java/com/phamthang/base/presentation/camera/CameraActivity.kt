@@ -27,7 +27,7 @@ class CameraActivity : CaptureActivity<CameraVM>() {
     override fun createViewModel(): Class<CameraVM> = CameraVM::class.java
 
     override fun createCamera(): CameraController {
-        stage = FilamentStage(assets)
+        stage = FilamentStage(assets, viewModel.report)
         return CameraViewController(
             cameraView = binding.cameraView,
             effectFilter = EffectOverlayFilter(EffectLayer(stage))

@@ -7,6 +7,7 @@ import com.phamthang.base.domain.effect.EffectRepository
 import com.phamthang.base.domain.hand.CameraFrame
 import com.phamthang.base.domain.hand.HandPose
 import com.phamthang.base.domain.hand.TrackHandsUseCase
+import com.phamthang.base.domain.hand.TrackingReport
 import com.phamthang.base.domain.video.VideoStore
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -29,6 +30,8 @@ class CameraVM @Inject constructor(
 
     /** The hands in the newest camera frame. Separate from [uiState], as they change every frame. */
     val hands: StateFlow<List<HandPose?>> = handTracking.hands
+
+    val report: TrackingReport get() = handTracking.report
 
     init {
         handTracking.prepare()

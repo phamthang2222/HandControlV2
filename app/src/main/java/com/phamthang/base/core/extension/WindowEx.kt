@@ -1,6 +1,5 @@
 package com.phamthang.base.core.extension
 
-import android.graphics.Rect
 import android.os.Build
 import android.view.Window
 import android.view.WindowManager
@@ -13,10 +12,10 @@ import com.phamthang.base.R
 fun Window.hideNavigation() {
     if (setFullScreen()) return
     decorView.viewTreeObserver.addOnGlobalLayoutListener {
-        val rect = Rect()
-        val activityRoot = decorView
-        activityRoot.getWindowVisibleDisplayFrame(rect)
-        if (setFullScreen()) return@addOnGlobalLayoutListener
+        // Setting flags or hiding what is hidden would ask for another layout, which leads here again:
+        // the window would be laid out in every frame for as long as it is open.
+        val insets = ViewCompat.getRootWindowInsets(decorView) ?: return@addOnGlobalLayoutListener
+        if (insets.isVisible(WindowInsetsCompat.Type.navigationBars())) setFullScreen()
     }
 }
 
