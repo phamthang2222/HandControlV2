@@ -1,6 +1,7 @@
 package com.phamthang.base.engine.render
 
 import com.phamthang.base.domain.hand.Vec3
+import com.phamthang.base.engine.render.effect.CameraLook
 import com.phamthang.base.engine.render.effect.CameraMesh
 import com.phamthang.base.engine.render.effect.Still
 import com.phamthang.base.engine.render.effect.ViewSpace
@@ -27,6 +28,8 @@ class CameraMeshQueue(val columns: Int, val rows: Int, pieceCapacity: Int) {
         var pieceVertices = 0
             internal set
         var still: Still? = null
+            internal set
+        var look: CameraLook? = null
             internal set
         var isPlain = true
             internal set
@@ -64,6 +67,7 @@ class CameraMeshQueue(val columns: Int, val rows: Int, pieceCapacity: Int) {
             frame.pieceBuffer.put(mesh.pieces, 0, mesh.pieceFloats)
             frame.pieceVertices = mesh.pieceFloats / CameraMesh.FLOATS_PER_POINT
             frame.still = mesh.still?.inView(mesh.space)
+            frame.look = mesh.look?.inView(mesh.space)
         }
         written++
     }
@@ -75,10 +79,14 @@ class CameraMeshQueue(val columns: Int, val rows: Int, pieceCapacity: Int) {
     }
 
     /** The middle goes from 0 to 1 across the view, and the radius is relative to its height. */
-    private fun Still.inView(space: ViewSpace) = copy(
-        center = Vec3(center.x / space.width + 0.5f, center.y / space.height + 0.5f, 0f),
-        radius = radius / space.height
-    )
+    private fun Still.inView(space: ViewSpace) =
+        copy(center = center.inView(space), radius = radius / space.height)
+
+    /** The same, but the radius is relative to half the height. */
+    private fun CameraLook.inView(space: ViewSpace) =
+        copy(center = center.inView(space), hole = hole * 2 / space.height)
+
+    private fun Vec3.inView(space: ViewSpace) = Vec3(x / space.width + 0.5f, y / space.height + 0.5f, 0f)
 
     companion object {
         /** One is being written, two may wait, and two may still be read. */

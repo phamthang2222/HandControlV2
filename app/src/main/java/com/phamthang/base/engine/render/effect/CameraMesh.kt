@@ -39,10 +39,13 @@ class CameraMesh(val columns: Int = 36, val rows: Int = 64, val pieceCapacity: I
 
     var still: Still? = null
 
+    /** The style that all of the image is drawn in, or null for the usual one. */
+    var look: CameraLook? = null
+
     /** False while the camera image is shown as it is. */
     var isBent = false
         private set
-    val isPlain: Boolean get() = !isBent && pieceFloats == 0 && still == null
+    val isPlain: Boolean get() = !isBent && pieceFloats == 0 && still == null && look == null
 
     /** Starts a new frame with the camera image as it is. */
     fun clear(space: ViewSpace) {
@@ -51,6 +54,7 @@ class CameraMesh(val columns: Int = 36, val rows: Int = 64, val pieceCapacity: I
         isBent = false
         pieceFloats = 0
         still = null
+        look = null
     }
 
     /**
