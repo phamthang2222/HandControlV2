@@ -1,4 +1,4 @@
-"""Grows ice ferns over a window and writes assets/scenes/frost.png.
+"""Grows ice ferns over a window and writes the picture that the scene "frost" reads.
 
 Red is how thick the ice is, which gives its shape. Green is how early it froze, from the edges of
 the window inwards, so the scene can let it grow. Blue is fine frost between the ferns.

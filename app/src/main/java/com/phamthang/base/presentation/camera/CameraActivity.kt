@@ -3,6 +3,7 @@ package com.phamthang.base.presentation.camera
 import android.content.Context
 import android.content.Intent
 import androidx.core.view.isVisible
+import com.bumptech.glide.Glide
 import com.phamthang.base.core.extension.collectLifecycleFlow
 import com.phamthang.base.core.extension.tap
 import com.phamthang.base.domain.effect.Effect
@@ -12,7 +13,9 @@ import com.phamthang.base.engine.camera.CameraViewController
 import com.phamthang.base.engine.render.EffectLayer
 import com.phamthang.base.engine.render.EffectOverlayFilter
 import com.phamthang.base.engine.render.FilamentStage
-import com.phamthang.base.presentation.effect.image
+import com.phamthang.base.presentation.feature.DownloadState
+import com.phamthang.base.presentation.feature.percentOf
+import com.phamthang.base.presentation.feature.showDownloadFailed
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapNotNull
@@ -63,13 +66,29 @@ class CameraActivity : CaptureActivity<CameraVM>() {
     private fun toggleEffects() {
         binding.rvEffects.isVisible = !binding.rvEffects.isVisible
         val state = viewModel.uiState.value
-        binding.rvEffects.scrollToPosition(state.effects.indexOf(state.chosenEffect))
+        binding.rvEffects.scrollToPosition(state.effects.indexOf(state.shown?.effect).coerceAtLeast(0))
     }
 
     private fun render(state: CameraUiState) {
-        stage.effect = state.chosenEffect
-        effectAdapter.submitList(state.effects.map { EffectItem(it, isChosen = it == state.chosenEffect) })
-        binding.btnThumbnail.setImageResource(state.chosenEffect.image)
+        state.shown?.let { shown ->
+            stage.show(shown.effect.motion, shown.model)
+            Glide.with(this).load(shown.effect.details.thumbnail).into(binding.btnThumbnail)
+        }
+        effectAdapter.submitList(
+            state.effects.map {
+                EffectItem(
+                    effect = it,
+                    isChosen = it.motion == state.shown?.effect?.motion,
+                    percent = state.download.percentOf(it.details)
+                )
+            }
+        )
+        (state.download as? DownloadState.Failed)?.let { failed ->
+            viewModel.onDownloadFailureShown()
+            showDownloadFailed {
+                state.effects.find { it.details.code == failed.effect.code }?.let(viewModel::onEffectClick)
+            }
+        }
         renderCapture(state.capture)
         if (state.capture.recording != RecordingState.Idle) binding.rvEffects.isVisible = false
     }

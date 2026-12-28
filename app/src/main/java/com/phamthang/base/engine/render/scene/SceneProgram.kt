@@ -11,7 +11,7 @@ import java.nio.FloatBuffer
 internal class SceneProgram(val scene: Scene, assets: SceneAssets) {
 
     private val program = linkProgram(VERTEX_SHADER, assets.shader(scene))
-    private val sprites = scene.sprites?.let { assets.texture(it, repeats = false, hasMipmaps = true) } ?: 0
+    private val sprites = scene.sprites?.let(assets::sprites) ?: 0
     private val position = GLES20.glGetAttribLocation(program, "aPosition")
     private val range = uniform("uRange")
     private val time = uniform("uTime")

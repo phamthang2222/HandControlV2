@@ -2,8 +2,6 @@ package com.phamthang.base.presentation.template
 
 import android.content.Context
 import android.content.Intent
-import android.widget.Toast
-import com.phamthang.base.R
 import com.phamthang.base.core.base.BaseActivity
 import com.phamthang.base.core.extension.collectLifecycleFlow
 import com.phamthang.base.databinding.ActivityFeatureListBinding
@@ -11,6 +9,8 @@ import com.phamthang.base.domain.template.TemplateKind
 import com.phamthang.base.presentation.feature.FeatureAdapter
 import com.phamthang.base.presentation.feature.FeatureItem
 import com.phamthang.base.presentation.feature.ListUiState
+import com.phamthang.base.presentation.feature.nameIn
+import com.phamthang.base.presentation.feature.showProgress
 import dagger.hilt.android.AndroidEntryPoint
 
 /** The effects of Hand Tracking or of Reverse Effects. */
@@ -33,17 +33,15 @@ class TemplateListActivity : BaseActivity<TemplateListVM, ActivityFeatureListBin
 
     override fun bindViewModel() {
         collectLifecycleFlow(viewModel.uiState) { state ->
-            when (state) {
-                ListUiState.Loading -> Unit
-                is ListUiState.Ready -> adapter.submitList(
-                    state.items.map { FeatureItem(it.id, it.name, it.thumbnail) }
-                )
-
-                ListUiState.Failed ->
-                    Toast.makeText(this, R.string.load_failed, Toast.LENGTH_LONG).show()
+            binding.showProgress(state, onRetry = viewModel::load)
+            if (state is ListUiState.Ready) {
+                adapter.submitList(state.items.map { FeatureItem(it.code, it.nameIn(this), it.thumbnail) })
             }
         }
     }
+
+    /** The effects that were downloaded work offline, so losing the connection must not cover them. */
+    override fun onNetworkChanged(isConnected: Boolean) = Unit
 
     companion object {
         fun newIntent(context: Context, kind: TemplateKind): Intent =

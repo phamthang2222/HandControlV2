@@ -7,16 +7,17 @@ import com.google.android.filament.gltfio.FilamentInstance
 import com.phamthang.base.domain.hand.Vec3
 import com.phamthang.base.engine.render.effect.EffectModel
 import com.phamthang.base.engine.render.effect.Joint
+import java.io.File
 
 /** Copies of one model from Blender. They share their shape, so a copy costs little memory. */
 class ModelCopies(
     private val engine: Engine,
     private val scene: Scene,
     private val loader: ModelLoader,
-    path: String,
+    file: File,
     count: Int
 ) {
-    private val model = loader.load(path, count)
+    private val model = loader.load(file, count)
     private val unused = ArrayDeque(model.copies)
 
     /**

@@ -1,0 +1,1817 @@
+{
+ "data": [
+  {
+   "id": 1,
+   "feature": "effect_control",
+   "code": "lightning",
+   "name": {
+    "en": "Lightning"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/lightning/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "model",
+     "url": "https://example.com/effects/effect_control/lightning/v1/model.glb",
+     "size_bytes": 323984,
+     "sha256": "0c10ec8d422766ca5eb0bc572a57787c9e72f6b875272a35f1d46bac078e013b"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "feature": "effect_control",
+   "code": "energy",
+   "name": {
+    "en": "Energy"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/energy/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "model",
+     "url": "https://example.com/effects/effect_control/energy/v1/model.glb",
+     "size_bytes": 326640,
+     "sha256": "f186aacbcf1c1d48818ed73a014f388852d0a8770f1996cdbb4ba4e22115ae4c"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "feature": "effect_control",
+   "code": "stars",
+   "name": {
+    "en": "Stars"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/stars/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "model",
+     "url": "https://example.com/effects/effect_control/stars/v1/model.glb",
+     "size_bytes": 524800,
+     "sha256": "41fa655038f55e515ebe16348bbeb80e43e172e3336ad62beb75c727bc0a0057"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "feature": "effect_control",
+   "code": "magic_circle",
+   "name": {
+    "en": "Magic circle"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/magic_circle/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "model",
+     "url": "https://example.com/effects/effect_control/magic_circle/v1/model.glb",
+     "size_bytes": 645444,
+     "sha256": "c356a0f247229eff6fa7d4296b27a9c57f696ff6d74d306880dbd469ba2e9a5f"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "feature": "effect_control",
+   "code": "fire",
+   "name": {
+    "en": "Fire"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/fire/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "model",
+     "url": "https://example.com/effects/effect_control/fire/v1/model.glb",
+     "size_bytes": 641988,
+     "sha256": "4dc2a9fe24aee6c1a8d65a4979672af170d14312248fe48dc102209c184ff564"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "feature": "effect_control",
+   "code": "ice",
+   "name": {
+    "en": "Ice"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/ice/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "model",
+     "url": "https://example.com/effects/effect_control/ice/v1/model.glb",
+     "size_bytes": 477008,
+     "sha256": "55633dee06c271f81026486a5f0244252ab1222885356fccf2e1bec50503c311"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "feature": "effect_control",
+   "code": "music",
+   "name": {
+    "en": "Music wave"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/music/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "model",
+     "url": "https://example.com/effects/effect_control/music/v1/model.glb",
+     "size_bytes": 378208,
+     "sha256": "33f633f502c88ab66e8d18900089dedc20e7eaa22cf09a881458eaec7f952dbc"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "feature": "effect_control",
+   "code": "swords",
+   "name": {
+    "en": "Swords"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/swords/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "model",
+     "url": "https://example.com/effects/effect_control/swords/v1/model.glb",
+     "size_bytes": 261868,
+     "sha256": "db48c29b006136e920bf4fbc892257cde64c5d76921643af3e36ca2e312f77e5"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "feature": "effect_control",
+   "code": "water",
+   "name": {
+    "en": "Water"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/water/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "model",
+     "url": "https://example.com/effects/effect_control/water/v1/model.glb",
+     "size_bytes": 1118608,
+     "sha256": "ff00f38bb5397fdf3a090740b61752bef24592dde237f453dc93ed2958c6bab8"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "feature": "effect_control",
+   "code": "dragon",
+   "name": {
+    "en": "Dragon"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/dragon/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "model",
+     "url": "https://example.com/effects/effect_control/dragon/v1/model.glb",
+     "size_bytes": 2134956,
+     "sha256": "0cb912de24b722cb5348fe53ae87524de58505c1e62dffe827e86e60c002e72d"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "feature": "effect_control",
+   "code": "hearts",
+   "name": {
+    "en": "Hearts"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/hearts/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "model",
+     "url": "https://example.com/effects/effect_control/hearts/v1/model.glb",
+     "size_bytes": 695888,
+     "sha256": "3758fb50719e577380aafa813d17f6fcee9a939f287ff6f2536bb9cc6d9e24d9"
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "feature": "effect_control",
+   "code": "butterflies",
+   "name": {
+    "en": "Butterflies"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/butterflies/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "model",
+     "url": "https://example.com/effects/effect_control/butterflies/v1/model.glb",
+     "size_bytes": 1393296,
+     "sha256": "3e264ee4141b20ceb7e67fd689cf6c23c35da431d184323a82bea585eadc9d61"
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "feature": "effect_control",
+   "code": "gems",
+   "name": {
+    "en": "Gems"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/gems/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "model",
+     "url": "https://example.com/effects/effect_control/gems/v1/model.glb",
+     "size_bytes": 974944,
+     "sha256": "eb546d663d504e572b9560bbeff8382c86e7aa7098e4b49b847b5e1f02ae2b67"
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "feature": "effect_control",
+   "code": "phoenix",
+   "name": {
+    "en": "Phoenix"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/phoenix/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "model",
+     "url": "https://example.com/effects/effect_control/phoenix/v1/model.glb",
+     "size_bytes": 886816,
+     "sha256": "8d57110eded1abe77eab93275566a1480e1aa5a539cd1d53d9d000ee7452dd34"
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "feature": "effect_control",
+   "code": "space",
+   "name": {
+    "en": "Space"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/space/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "model",
+     "url": "https://example.com/effects/effect_control/space/v1/model.glb",
+     "size_bytes": 598848,
+     "sha256": "08050c2c551e151e9bdf8f4e491261f63ee674e4ad977ed96789041ae6099294"
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "feature": "effect_control",
+   "code": "forest",
+   "name": {
+    "en": "Forest"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/forest/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "model",
+     "url": "https://example.com/effects/effect_control/forest/v1/model.glb",
+     "size_bytes": 1498884,
+     "sha256": "f8e7d741238bbfa23ccee76beb91b2e9c2025eed1c3a5fcba000eded91072580"
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "feature": "effect_control",
+   "code": "cyber",
+   "name": {
+    "en": "Cyber"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/cyber/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "model",
+     "url": "https://example.com/effects/effect_control/cyber/v1/model.glb",
+     "size_bytes": 539308,
+     "sha256": "33f996f14a5097effde960386cab10c8e59ed3d6bf30c855b997cbd8c8775279"
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "feature": "effect_control",
+   "code": "fireworks",
+   "name": {
+    "en": "Fireworks"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/fireworks/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "model",
+     "url": "https://example.com/effects/effect_control/fireworks/v1/model.glb",
+     "size_bytes": 618976,
+     "sha256": "c45c64fc71174b54b9b3f1fa7213305e1893d385a3ce31e579c0d0d1c1c780a6"
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "feature": "effect_control",
+   "code": "halloween",
+   "name": {
+    "en": "Halloween"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/halloween/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "model",
+     "url": "https://example.com/effects/effect_control/halloween/v1/model.glb",
+     "size_bytes": 359424,
+     "sha256": "8449eb576406b9d26663014ed36446d6afffa2894d285eeb8528c4e9d15aff7f"
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "feature": "effect_control",
+   "code": "arcade",
+   "name": {
+    "en": "Arcade"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/arcade/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "model",
+     "url": "https://example.com/effects/effect_control/arcade/v1/model.glb",
+     "size_bytes": 675416,
+     "sha256": "1c710e67e64e0a2ef4a52319279812588816d47b3500a1540034eb9805ec06a4"
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "feature": "effect_control",
+   "code": "twin_orbs",
+   "name": {
+    "en": "Twin orbs"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/twin_orbs/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": []
+  },
+  {
+   "id": 22,
+   "feature": "effect_control",
+   "code": "time_twist",
+   "name": {
+    "en": "Time twist"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/time_twist/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": []
+  },
+  {
+   "id": 23,
+   "feature": "effect_control",
+   "code": "broken_glass",
+   "name": {
+    "en": "Broken glass"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/broken_glass/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": []
+  },
+  {
+   "id": 24,
+   "feature": "effect_control",
+   "code": "puzzle",
+   "name": {
+    "en": "Puzzle"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/puzzle/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": []
+  },
+  {
+   "id": 25,
+   "feature": "effect_control",
+   "code": "freeze_frame",
+   "name": {
+    "en": "Freeze frame"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/freeze_frame/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": []
+  },
+  {
+   "id": 26,
+   "feature": "effect_control",
+   "code": "star_gate",
+   "name": {
+    "en": "Star gate"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/star_gate/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": []
+  },
+  {
+   "id": 27,
+   "feature": "effect_control",
+   "code": "typhoon",
+   "name": {
+    "en": "Typhoon"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/typhoon/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": []
+  },
+  {
+   "id": 28,
+   "feature": "effect_control",
+   "code": "prism_beam",
+   "name": {
+    "en": "Prism beam"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/prism_beam/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": []
+  },
+  {
+   "id": 29,
+   "feature": "effect_control",
+   "code": "dandelion",
+   "name": {
+    "en": "Dandelion"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/dandelion/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": []
+  },
+  {
+   "id": 30,
+   "feature": "effect_control",
+   "code": "neon_cut",
+   "name": {
+    "en": "Neon cut"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/neon_cut/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": []
+  },
+  {
+   "id": 31,
+   "feature": "effect_control",
+   "code": "moon_wave",
+   "name": {
+    "en": "Moon wave"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/moon_wave/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": []
+  },
+  {
+   "id": 32,
+   "feature": "effect_control",
+   "code": "ink_bloom",
+   "name": {
+    "en": "Ink bloom"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/ink_bloom/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": []
+  },
+  {
+   "id": 33,
+   "feature": "effect_control",
+   "code": "silk_dance",
+   "name": {
+    "en": "Silk dance"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/silk_dance/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": []
+  },
+  {
+   "id": 34,
+   "feature": "hand_tracking",
+   "code": "galaxy",
+   "name": {
+    "en": "Galaxy"
+   },
+   "thumbnail_url": "https://example.com/effects/hand_tracking/galaxy/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/hand_tracking/galaxy/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     0.5,
+     0.62,
+     1
+    ],
+    "usesCamera": false
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/hand_tracking/galaxy/v1/shader.glsl",
+     "size_bytes": 2018,
+     "sha256": "374063482237802e7c3aa516f2bda8839314060f94848e4c6ef0387124cdefcc"
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "feature": "hand_tracking",
+   "code": "meadow",
+   "name": {
+    "en": "Sunset meadow"
+   },
+   "thumbnail_url": "https://example.com/effects/hand_tracking/meadow/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/hand_tracking/meadow/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     1,
+     0.7,
+     0.38
+    ],
+    "usesCamera": false
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/hand_tracking/meadow/v1/shader.glsl",
+     "size_bytes": 4174,
+     "sha256": "52cce9b2fd4e692d5653b0c20ab1d2268eeb9f8b720f995271afa1e646ff2d2d"
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "feature": "hand_tracking",
+   "code": "aurora",
+   "name": {
+    "en": "Northern lights"
+   },
+   "thumbnail_url": "https://example.com/effects/hand_tracking/aurora/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/hand_tracking/aurora/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     0.25,
+     1,
+     0.75
+    ],
+    "usesCamera": false
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/hand_tracking/aurora/v1/shader.glsl",
+     "size_bytes": 4023,
+     "sha256": "8585c439146efb6240175ff1f3b6b3d51189d6129e2094dd40adf97b15ba49f3"
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "feature": "hand_tracking",
+   "code": "ocean",
+   "name": {
+    "en": "Coral reef"
+   },
+   "thumbnail_url": "https://example.com/effects/hand_tracking/ocean/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/hand_tracking/ocean/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     0.3,
+     0.9,
+     1
+    ],
+    "usesCamera": false
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/hand_tracking/ocean/v1/shader.glsl",
+     "size_bytes": 5720,
+     "sha256": "2a9e13f01ae77e4d54ede462af823fc93a0df542afdcad8db1d64f9386972abe"
+    },
+    {
+     "type": "texture",
+     "url": "https://example.com/effects/hand_tracking/ocean/v1/sprites.webp",
+     "size_bytes": 119908,
+     "sha256": "ce6872ae053a450324178b1aeed07d2da32a254e812325bd2b6133f3319ab5e8"
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "feature": "hand_tracking",
+   "code": "sakura",
+   "name": {
+    "en": "Cherry blossom"
+   },
+   "thumbnail_url": "https://example.com/effects/hand_tracking/sakura/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/hand_tracking/sakura/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     1,
+     0.62,
+     0.8
+    ],
+    "usesCamera": false
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/hand_tracking/sakura/v1/shader.glsl",
+     "size_bytes": 6042,
+     "sha256": "b453b169dad0a47579e25af8cfa64b4df112b1428e148e2ba030b298405fc25c"
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "feature": "hand_tracking",
+   "code": "neon_city",
+   "name": {
+    "en": "Neon city"
+   },
+   "thumbnail_url": "https://example.com/effects/hand_tracking/neon_city/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/hand_tracking/neon_city/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     1,
+     0.32,
+     0.78
+    ],
+    "usesCamera": false
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/hand_tracking/neon_city/v1/shader.glsl",
+     "size_bytes": 6110,
+     "sha256": "c424288b04cc9d816c34ed280db1a222449874fe5cb164a8ea29b426fd70213b"
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "feature": "hand_tracking",
+   "code": "cloud_sea",
+   "name": {
+    "en": "Sea of clouds"
+   },
+   "thumbnail_url": "https://example.com/effects/hand_tracking/cloud_sea/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/hand_tracking/cloud_sea/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     1,
+     0.75,
+     0.6
+    ],
+    "usesCamera": false
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/hand_tracking/cloud_sea/v1/shader.glsl",
+     "size_bytes": 4118,
+     "sha256": "d5f760b96143ef9f016757f3b748f5ffeba3c71a08a62b43345526e02c1f3b06"
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "feature": "hand_tracking",
+   "code": "lanterns",
+   "name": {
+    "en": "Sky lanterns"
+   },
+   "thumbnail_url": "https://example.com/effects/hand_tracking/lanterns/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/hand_tracking/lanterns/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     1,
+     0.62,
+     0.28
+    ],
+    "usesCamera": false
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/hand_tracking/lanterns/v1/shader.glsl",
+     "size_bytes": 4941,
+     "sha256": "0c7118f0315ec50747f6a46fc3797a4a5227799345ea6fadb240d1601a6f7a18"
+    }
+   ]
+  },
+  {
+   "id": 42,
+   "feature": "hand_tracking",
+   "code": "black_hole",
+   "name": {
+    "en": "Black hole"
+   },
+   "thumbnail_url": "https://example.com/effects/hand_tracking/black_hole/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/hand_tracking/black_hole/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     1,
+     0.58,
+     0.28
+    ],
+    "usesCamera": true
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/hand_tracking/black_hole/v1/shader.glsl",
+     "size_bytes": 3094,
+     "sha256": "6128cc06857613abb631626b74256cf7c98dc16b5129ebec910d0b74f4e845e9"
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "feature": "hand_tracking",
+   "code": "crystal_cave",
+   "name": {
+    "en": "Crystal cave"
+   },
+   "thumbnail_url": "https://example.com/effects/hand_tracking/crystal_cave/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/hand_tracking/crystal_cave/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     0.62,
+     0.52,
+     1
+    ],
+    "usesCamera": false
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/hand_tracking/crystal_cave/v1/shader.glsl",
+     "size_bytes": 4709,
+     "sha256": "0db1eeee6ce42a77a55c6c9fbe819a5a421c44ad63dc0916812d104ff4f9b721"
+    },
+    {
+     "type": "texture",
+     "url": "https://example.com/effects/hand_tracking/crystal_cave/v1/sprites.webp",
+     "size_bytes": 61958,
+     "sha256": "605e092f3a5cddacd352fe58dff849e4aaa47267e221ad9385accd3dd0367cff"
+    }
+   ]
+  },
+  {
+   "id": 44,
+   "feature": "hand_tracking",
+   "code": "volcano",
+   "name": {
+    "en": "Volcano"
+   },
+   "thumbnail_url": "https://example.com/effects/hand_tracking/volcano/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/hand_tracking/volcano/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     1,
+     0.42,
+     0.16
+    ],
+    "usesCamera": false
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/hand_tracking/volcano/v1/shader.glsl",
+     "size_bytes": 6396,
+     "sha256": "87d32897ec5dd31485c150fb60f61e4f1be43e488321ff2759fd3f516037f520"
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "feature": "hand_tracking",
+   "code": "autumn_lake",
+   "name": {
+    "en": "Autumn lake"
+   },
+   "thumbnail_url": "https://example.com/effects/hand_tracking/autumn_lake/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/hand_tracking/autumn_lake/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     1,
+     0.66,
+     0.26
+    ],
+    "usesCamera": false
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/hand_tracking/autumn_lake/v1/shader.glsl",
+     "size_bytes": 6940,
+     "sha256": "5ca15ef0a0d8782e3a7ac18b0b861086cb89c38f3dc3885e77c29e6babe62b92"
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "feature": "hand_tracking",
+   "code": "dunes",
+   "name": {
+    "en": "Desert caravan"
+   },
+   "thumbnail_url": "https://example.com/effects/hand_tracking/dunes/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/hand_tracking/dunes/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     1,
+     0.72,
+     0.45
+    ],
+    "usesCamera": false
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/hand_tracking/dunes/v1/shader.glsl",
+     "size_bytes": 5934,
+     "sha256": "f288c022add3300a1e711442c867a0db935d73bf6aa705a95d874e1e5a519e63"
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "feature": "hand_tracking",
+   "code": "fireworks",
+   "name": {
+    "en": "Fireworks bay"
+   },
+   "thumbnail_url": "https://example.com/effects/hand_tracking/fireworks/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/hand_tracking/fireworks/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     1,
+     0.7,
+     0.85
+    ],
+    "usesCamera": false
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/hand_tracking/fireworks/v1/shader.glsl",
+     "size_bytes": 6572,
+     "sha256": "6a38ba259f5fa3a427f50a623429e551db75d95620b996d72c6b8e659bab30c4"
+    }
+   ]
+  },
+  {
+   "id": 48,
+   "feature": "hand_tracking",
+   "code": "winter_village",
+   "name": {
+    "en": "Winter village"
+   },
+   "thumbnail_url": "https://example.com/effects/hand_tracking/winter_village/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/hand_tracking/winter_village/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     0.7,
+     0.84,
+     1
+    ],
+    "usesCamera": false
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/hand_tracking/winter_village/v1/shader.glsl",
+     "size_bytes": 9688,
+     "sha256": "5756ae888aa65cc0fd1cb7605cfa994f1963d721f1d3c90307adcae252b3a56c"
+    }
+   ]
+  },
+  {
+   "id": 49,
+   "feature": "hand_tracking",
+   "code": "firefly_forest",
+   "name": {
+    "en": "Firefly forest"
+   },
+   "thumbnail_url": "https://example.com/effects/hand_tracking/firefly_forest/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/hand_tracking/firefly_forest/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     0.55,
+     1,
+     0.6
+    ],
+    "usesCamera": false
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/hand_tracking/firefly_forest/v1/shader.glsl",
+     "size_bytes": 6934,
+     "sha256": "9401d1e26b9f8c6716b713de376e6054a20e4dbe99669f258ab1cc392a8430f8"
+    }
+   ]
+  },
+  {
+   "id": 50,
+   "feature": "hand_tracking",
+   "code": "jellyfish",
+   "name": {
+    "en": "Jellyfish"
+   },
+   "thumbnail_url": "https://example.com/effects/hand_tracking/jellyfish/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/hand_tracking/jellyfish/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     0.72,
+     0.55,
+     1
+    ],
+    "usesCamera": false
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/hand_tracking/jellyfish/v1/shader.glsl",
+     "size_bytes": 5581,
+     "sha256": "528e4163f9a7d1937a7009b142837ad741e92cbb56952ab2baa3d4a3f7da2e15"
+    }
+   ]
+  },
+  {
+   "id": 51,
+   "feature": "hand_tracking",
+   "code": "koi_pond",
+   "name": {
+    "en": "Koi pond"
+   },
+   "thumbnail_url": "https://example.com/effects/hand_tracking/koi_pond/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/hand_tracking/koi_pond/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     1,
+     0.6,
+     0.42
+    ],
+    "usesCamera": false
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/hand_tracking/koi_pond/v1/shader.glsl",
+     "size_bytes": 7759,
+     "sha256": "9b9925bfcd5434f24d3abca58e77cf627a9a1a60d11ba5d2906337147bc49cce"
+    }
+   ]
+  },
+  {
+   "id": 52,
+   "feature": "hand_tracking",
+   "code": "ringed_planet",
+   "name": {
+    "en": "Ringed planet"
+   },
+   "thumbnail_url": "https://example.com/effects/hand_tracking/ringed_planet/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/hand_tracking/ringed_planet/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     1,
+     0.66,
+     0.72
+    ],
+    "usesCamera": false
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/hand_tracking/ringed_planet/v1/shader.glsl",
+     "size_bytes": 8171,
+     "sha256": "32863d52c44e4ad58ee7577a24dfc56b7ba300ffea4215859db2e838935e8247"
+    }
+   ]
+  },
+  {
+   "id": 53,
+   "feature": "hand_tracking",
+   "code": "lighthouse",
+   "name": {
+    "en": "Stormy lighthouse"
+   },
+   "thumbnail_url": "https://example.com/effects/hand_tracking/lighthouse/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/hand_tracking/lighthouse/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     1,
+     0.88,
+     0.55
+    ],
+    "usesCamera": false
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/hand_tracking/lighthouse/v1/shader.glsl",
+     "size_bytes": 9523,
+     "sha256": "7168ce288f72bad54f750e72a87dd13dd0433a2427837ea978265ca338c87fbf"
+    }
+   ]
+  },
+  {
+   "id": 54,
+   "feature": "reverse_effects",
+   "code": "frost",
+   "name": {
+    "en": "Frozen glass"
+   },
+   "thumbnail_url": "https://example.com/effects/reverse_effects/frost/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/reverse_effects/frost/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     0.62,
+     0.88,
+     1
+    ],
+    "usesCamera": true
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/reverse_effects/frost/v1/shader.glsl",
+     "size_bytes": 2388,
+     "sha256": "9213370ff7c142c1de3ee84566a1242c69a0dde9fc079682b4c4438a140a3fe4"
+    },
+    {
+     "type": "texture",
+     "url": "https://example.com/effects/reverse_effects/frost/v1/sprites.webp",
+     "size_bytes": 258758,
+     "sha256": "8633f9864f7807c815374f2d284b865d1881ebdb87294ec51aaea99a84cc3a69"
+    }
+   ]
+  },
+  {
+   "id": 55,
+   "feature": "reverse_effects",
+   "code": "rain",
+   "name": {
+    "en": "Rainy window"
+   },
+   "thumbnail_url": "https://example.com/effects/reverse_effects/rain/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/reverse_effects/rain/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     0.5,
+     0.75,
+     1
+    ],
+    "usesCamera": true
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/reverse_effects/rain/v1/shader.glsl",
+     "size_bytes": 4177,
+     "sha256": "f438727715d730982fce3de0379f2ecd301e4f4df7c80f42ab8ec7533e22d6fd"
+    }
+   ]
+  },
+  {
+   "id": 56,
+   "feature": "reverse_effects",
+   "code": "ink",
+   "name": {
+    "en": "Ink painting"
+   },
+   "thumbnail_url": "https://example.com/effects/reverse_effects/ink/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/reverse_effects/ink/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     0.8,
+     0.3,
+     0.2
+    ],
+    "usesCamera": true
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/reverse_effects/ink/v1/shader.glsl",
+     "size_bytes": 5767,
+     "sha256": "13858b85865748fda1d11f067923ee1700142bc20fe63372d57d58c4d3e13f5e"
+    }
+   ]
+  },
+  {
+   "id": 57,
+   "feature": "reverse_effects",
+   "code": "kaleidoscope",
+   "name": {
+    "en": "Kaleidoscope"
+   },
+   "thumbnail_url": "https://example.com/effects/reverse_effects/kaleidoscope/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/reverse_effects/kaleidoscope/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     1,
+     0.82,
+     0.55
+    ],
+    "usesCamera": true
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/reverse_effects/kaleidoscope/v1/shader.glsl",
+     "size_bytes": 2395,
+     "sha256": "fddaf9d3e09ce42567538a1f5f00c54d1da03dc337c8c7535aaee7551defb9cd"
+    }
+   ]
+  },
+  {
+   "id": 58,
+   "feature": "reverse_effects",
+   "code": "stained_glass",
+   "name": {
+    "en": "Stained glass"
+   },
+   "thumbnail_url": "https://example.com/effects/reverse_effects/stained_glass/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/reverse_effects/stained_glass/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     1,
+     0.76,
+     0.36
+    ],
+    "usesCamera": true
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/reverse_effects/stained_glass/v1/shader.glsl",
+     "size_bytes": 4097,
+     "sha256": "11b9a55eb30d970743112163bb3b4f5457c8d2e5834df03495592681793f285b"
+    }
+   ]
+  },
+  {
+   "id": 59,
+   "feature": "reverse_effects",
+   "code": "starry_oil",
+   "name": {
+    "en": "Starry oil"
+   },
+   "thumbnail_url": "https://example.com/effects/reverse_effects/starry_oil/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/reverse_effects/starry_oil/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     1,
+     0.82,
+     0.36
+    ],
+    "usesCamera": true
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/reverse_effects/starry_oil/v1/shader.glsl",
+     "size_bytes": 3679,
+     "sha256": "f5678e7b2f9f45d0915f18f6df9d2794303063ecbf34613c554cd89776c07fc3"
+    }
+   ]
+  },
+  {
+   "id": 60,
+   "feature": "reverse_effects",
+   "code": "mandala",
+   "name": {
+    "en": "Golden mandala"
+   },
+   "thumbnail_url": "https://example.com/effects/reverse_effects/mandala/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/reverse_effects/mandala/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     1,
+     0.8,
+     0.45
+    ],
+    "usesCamera": true
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/reverse_effects/mandala/v1/shader.glsl",
+     "size_bytes": 4669,
+     "sha256": "74cecda70ede81978891616549efb1723053df929c73af86eba24238b8a09997"
+    }
+   ]
+  },
+  {
+   "id": 61,
+   "feature": "reverse_effects",
+   "code": "petal_storm",
+   "name": {
+    "en": "Petal storm"
+   },
+   "thumbnail_url": "https://example.com/effects/reverse_effects/petal_storm/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/reverse_effects/petal_storm/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     1,
+     0.58,
+     0.7
+    ],
+    "usesCamera": true
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/reverse_effects/petal_storm/v1/shader.glsl",
+     "size_bytes": 3772,
+     "sha256": "97e33709096ec0ee1d8786f91bcd3f8fff508930bdd82148d5dbffb730014c1c"
+    }
+   ]
+  },
+  {
+   "id": 62,
+   "feature": "reverse_effects",
+   "code": "underwater",
+   "name": {
+    "en": "Underwater"
+   },
+   "thumbnail_url": "https://example.com/effects/reverse_effects/underwater/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/reverse_effects/underwater/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     0.4,
+     1,
+     0.95
+    ],
+    "usesCamera": true
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/reverse_effects/underwater/v1/shader.glsl",
+     "size_bytes": 3352,
+     "sha256": "60ed68256d2fa3e79ee6ea474df40ade6bfc1920224e38ce835eafd90aece26e"
+    }
+   ]
+  },
+  {
+   "id": 63,
+   "feature": "reverse_effects",
+   "code": "pearl_silk",
+   "name": {
+    "en": "Pearl silk"
+   },
+   "thumbnail_url": "https://example.com/effects/reverse_effects/pearl_silk/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/reverse_effects/pearl_silk/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     0.95,
+     0.85,
+     1
+    ],
+    "usesCamera": true
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/reverse_effects/pearl_silk/v1/shader.glsl",
+     "size_bytes": 3504,
+     "sha256": "2e05537fc9622064bb1b755eedd597cac1a6110df404d268b85641b696053c1f"
+    }
+   ]
+  },
+  {
+   "id": 64,
+   "feature": "reverse_effects",
+   "code": "fire_ring",
+   "name": {
+    "en": "Ring of fire"
+   },
+   "thumbnail_url": "https://example.com/effects/reverse_effects/fire_ring/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/reverse_effects/fire_ring/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     1,
+     0.55,
+     0.18
+    ],
+    "usesCamera": true
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/reverse_effects/fire_ring/v1/shader.glsl",
+     "size_bytes": 3193,
+     "sha256": "17c26d0f1c5362c5044bb35152eabbe15f392bccf5b7abb9fc93e4ca448e5abf"
+    }
+   ]
+  },
+  {
+   "id": 65,
+   "feature": "reverse_effects",
+   "code": "hologram",
+   "name": {
+    "en": "Hologram"
+   },
+   "thumbnail_url": "https://example.com/effects/reverse_effects/hologram/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/reverse_effects/hologram/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     0.3,
+     0.9,
+     1
+    ],
+    "usesCamera": true
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/reverse_effects/hologram/v1/shader.glsl",
+     "size_bytes": 5123,
+     "sha256": "3a46c94a47270e0a7aa43528a4c9f4a59360a1d51e8812087e1437a99a2941c5"
+    }
+   ]
+  },
+  {
+   "id": 66,
+   "feature": "reverse_effects",
+   "code": "origami",
+   "name": {
+    "en": "Origami"
+   },
+   "thumbnail_url": "https://example.com/effects/reverse_effects/origami/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/reverse_effects/origami/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     1,
+     0.78,
+     0.7
+    ],
+    "usesCamera": true
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/reverse_effects/origami/v1/shader.glsl",
+     "size_bytes": 5663,
+     "sha256": "881378da949de5007ead4029385611fa3764141da44eb14bf853d0846075c07d"
+    }
+   ]
+  },
+  {
+   "id": 67,
+   "feature": "reverse_effects",
+   "code": "jungle",
+   "name": {
+    "en": "Jungle"
+   },
+   "thumbnail_url": "https://example.com/effects/reverse_effects/jungle/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/reverse_effects/jungle/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     0.7,
+     1,
+     0.5
+    ],
+    "usesCamera": true
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/reverse_effects/jungle/v1/shader.glsl",
+     "size_bytes": 6135,
+     "sha256": "9b697c8e305d3de18087d0526d54a244680ec353f0600b82a1f75fde78eae145"
+    }
+   ]
+  },
+  {
+   "id": 68,
+   "feature": "reverse_effects",
+   "code": "agate",
+   "name": {
+    "en": "Golden agate"
+   },
+   "thumbnail_url": "https://example.com/effects/reverse_effects/agate/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/reverse_effects/agate/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     1,
+     0.8,
+     0.45
+    ],
+    "usesCamera": true
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/reverse_effects/agate/v1/shader.glsl",
+     "size_bytes": 4416,
+     "sha256": "87d9c8273045f92c2fff56ec8aea49dbc772977b6cd90d3beadb0e7dee2098a4"
+    }
+   ]
+  },
+  {
+   "id": 69,
+   "feature": "reverse_effects",
+   "code": "digital_rain",
+   "name": {
+    "en": "Digital rain"
+   },
+   "thumbnail_url": "https://example.com/effects/reverse_effects/digital_rain/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/reverse_effects/digital_rain/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     0.35,
+     1,
+     0.55
+    ],
+    "usesCamera": true
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/reverse_effects/digital_rain/v1/shader.glsl",
+     "size_bytes": 3926,
+     "sha256": "46a092beeeca1ee7515e753f9a53c549f1def9183bb4c6f6d823f0b88725992d"
+    }
+   ]
+  },
+  {
+   "id": 70,
+   "feature": "reverse_effects",
+   "code": "thunder",
+   "name": {
+    "en": "Thunderstorm"
+   },
+   "thumbnail_url": "https://example.com/effects/reverse_effects/thunder/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/reverse_effects/thunder/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     0.65,
+     0.65,
+     1
+    ],
+    "usesCamera": true
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/reverse_effects/thunder/v1/shader.glsl",
+     "size_bytes": 4698,
+     "sha256": "095955927c977cd318452cd0fd77cd49790cf08a4ca4ebce00e72f32e4b673cd"
+    }
+   ]
+  },
+  {
+   "id": 71,
+   "feature": "reverse_effects",
+   "code": "bubbles",
+   "name": {
+    "en": "Soap bubbles"
+   },
+   "thumbnail_url": "https://example.com/effects/reverse_effects/bubbles/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/reverse_effects/bubbles/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     0.85,
+     0.9,
+     1
+    ],
+    "usesCamera": true
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/reverse_effects/bubbles/v1/shader.glsl",
+     "size_bytes": 4601,
+     "sha256": "ccad472a8008f22fbd702a1ceaf7da6ef54836e78b6fd44f3a3031eb791f562a"
+    }
+   ]
+  },
+  {
+   "id": 72,
+   "feature": "reverse_effects",
+   "code": "peacock",
+   "name": {
+    "en": "Peacock"
+   },
+   "thumbnail_url": "https://example.com/effects/reverse_effects/peacock/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/reverse_effects/peacock/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     0.3,
+     1,
+     0.8
+    ],
+    "usesCamera": true
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/reverse_effects/peacock/v1/shader.glsl",
+     "size_bytes": 5249,
+     "sha256": "045d55e38b18807e894d604d4c8c586ab83275ddce9f7529a677bd1be6ce934e"
+    }
+   ]
+  },
+  {
+   "id": 73,
+   "feature": "reverse_effects",
+   "code": "butterflies",
+   "name": {
+    "en": "Butterflies"
+   },
+   "thumbnail_url": "https://example.com/effects/reverse_effects/butterflies/v1/thumbnail.webp",
+   "preview_url": "https://example.com/effects/reverse_effects/butterflies/v1/preview.webp",
+   "access": "free",
+   "config": {
+    "rim": [
+     1,
+     0.72,
+     0.95
+    ],
+    "usesCamera": true
+   },
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "shader",
+     "url": "https://example.com/effects/reverse_effects/butterflies/v1/shader.glsl",
+     "size_bytes": 6029,
+     "sha256": "a8d1e22302fc415706facd37131902a585f1e3b8f780113e7a5f8e878af8fd4e"
+    }
+   ]
+  }
+ ]
+}

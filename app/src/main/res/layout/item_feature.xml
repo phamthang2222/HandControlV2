@@ -28,6 +28,21 @@
             app:shapeAppearanceOverlay="@style/shape_16dp"
             app:strokeColor="@color/color_C7F0BF71"
             app:strokeWidth="2.5dp" />
+
+        <TextView
+            android:id="@+id/tvPercent"
+            style="@style/AppText.Title"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:background="@drawable/bg_download"
+            android:gravity="center"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="@id/imgItem"
+            app:layout_constraintEnd_toEndOf="@id/imgItem"
+            app:layout_constraintStart_toStartOf="@id/imgItem"
+            app:layout_constraintTop_toTopOf="@id/imgItem"
+            tools:text="45%"
+            tools:visibility="visible" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <TextView

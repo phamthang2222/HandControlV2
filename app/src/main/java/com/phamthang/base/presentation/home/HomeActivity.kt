@@ -45,6 +45,9 @@ class HomeActivity : BaseActivity<HomeVM, ActivityHomeBinding>() {
         )
     }
 
+    /** The effects that were downloaded work offline, so losing the connection must not cover them. */
+    override fun onNetworkChanged(isConnected: Boolean) = Unit
+
     override fun bindViewModel() {
         val navHostFragment = supportFragmentManager.findFragmentById(R.id.fcvHome) as NavHostFragment
         val navController = navHostFragment.navController

@@ -1,7 +1,9 @@
-"""Makes the pictures in assets/templates out of what preview.js drew.
+"""Makes the pictures of the lists out of what preview.js drew.
 
     SCALE=2 node preview.js <photo.png> <drawn> 6
     python pictures.py <drawn> <templates>
+
+In server/effects, <name>.webp is thumbnail.webp and <name>_preview.webp is preview.webp.
 """
 import sys
 from pathlib import Path

@@ -9,9 +9,13 @@ const { chromium } = require('playwright');
 
 const ASSETS = path.join(__dirname, '../../app/src/main/assets/scenes');
 const [cameraFile, out, time, ...names] = process.argv.slice(2);
-const SCENES = path.join(__dirname, '../../app/src/main/java/com/phamthang/base/engine/render/scene/Scene.kt');
-const scenes = [...fs.readFileSync(SCENES, 'utf8').matchAll(/\("(\w+)", TemplateKind\.(\w+), listOf\(([^)]+)\)/g)]
-    .map(([, name, kind, rim]) => ({ name, isWindow: kind === 'HAND_TRACKING', rim: rim.split(',').map(parseFloat) }));
+const SERVER = path.join(__dirname, '../../server');
+const scenes = JSON.parse(fs.readFileSync(path.join(SERVER, 'effects.json'), 'utf8')).data
+    .filter(({ feature }) => feature !== 'effect_control')
+    .map(({ feature, code, config, files }) => ({
+        name: code, isWindow: feature === 'hand_tracking', rim: config.rim,
+        files: Object.fromEntries(files.map(({ type, url }) => [type, path.join(SERVER, new URL(url).pathname)]))
+    }));
 const read = name => fs.readFileSync(path.join(ASSETS, name), 'utf8');
 const url = file => `data:image/${path.extname(file).slice(1)};base64,` + fs.readFileSync(file).toString('base64');
 
@@ -123,13 +127,12 @@ async function draw(job) {
     const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
     const page = await browser.newPage();
     fs.mkdirSync(out, { recursive: true });
-    for (const { name, isWindow, rim } of scenes.filter(scene => !names.length || names.includes(scene.name))) {
-        const sprites = ['webp', 'png'].map(e => path.join(ASSETS, `${name}.${e}`)).find(fs.existsSync);
+    for (const { name, isWindow, rim, files } of scenes.filter(scene => !names.length || names.includes(scene.name))) {
         // Alpha is written through a canvas without alpha, so the scene is laid over the camera here.
         const job = {
             name, time: Number(time), isWindow, rim,
-            camera: url(cameraFile), noise: url(path.join(ASSETS, 'noise.png')), sprites: sprites && url(sprites),
-            scene: read('common.glsl') + read(`${name}.glsl`) + (isWindow ? read('main.glsl')
+            camera: url(cameraFile), noise: url(path.join(ASSETS, 'noise.png')), sprites: files.texture && url(files.texture),
+            scene: read('common.glsl') + fs.readFileSync(files.shader, 'utf8') + (isWindow ? read('main.glsl')
                 : read('main.glsl').replace('vec4(color.rgb + grain, color.a)', 'vec4(mix(camera(vPoint, 0.0), color.rgb, color.a) + grain, 1.0)')),
             composite: 'precision highp float; uniform sampler2D uCameraImage; vec3 cameraColor() { return texture2D(uCameraImage, vView).rgb; }'
                 .replace('uniform', 'varying vec2 vView; uniform') + read('composite.glsl'),
