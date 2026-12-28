@@ -63,16 +63,19 @@ fun interface Outline {
  * @param spin how far they turn on the way, in radians
  */
 internal class ShockWave(
-    private val outer: LightColor,
-    private val inner: LightColor,
     private val outline: Outline = Outline.CIRCLE,
     private val spin: Float = 0f
 ) {
     private var center = Vec3(0f, 0f, 0f)
     private var size = 0f
     private var age = Float.MAX_VALUE
+    private var outer = LightColor(0f, 0f, 0f)
+    private var inner = outer
 
-    fun start(hand: HandInSpace) {
+    /** @param colors of the outer and the inner outline */
+    fun start(hand: HandInSpace, colors: Pair<LightColor, LightColor>) {
+        outer = colors.first
+        inner = colors.second
         center = hand.center
         size = hand.size
         age = 0f

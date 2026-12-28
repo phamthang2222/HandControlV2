@@ -2,6 +2,7 @@ package com.phamthang.base.engine.render.effect
 
 import com.phamthang.base.domain.hand.Vec3
 import com.phamthang.base.engine.render.effect.shared.Joint
+import com.phamthang.base.engine.render.effect.shared.LightColor
 
 /** One copy of a shape that was modelled in Blender. Its radius there is 1. */
 interface EffectModel {
@@ -20,6 +21,13 @@ interface EffectModel {
      * @param spine tells where a bone goes that lies this far behind the head, in units of the scene
      */
     fun showAlong(size: Float, brightness: Float, spine: (behindHead: Float) -> Joint)
+
+    /**
+     * Gives the shape other colors than it has in Blender, until the next call.
+     *
+     * @param colors by the last word of the name of a material, such as "eye" for "red_eye". Others stay.
+     */
+    fun paint(colors: Map<String, LightColor>) = Unit
 
     fun hide()
 }
