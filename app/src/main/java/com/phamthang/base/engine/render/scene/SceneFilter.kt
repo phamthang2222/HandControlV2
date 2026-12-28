@@ -3,6 +3,8 @@ package com.phamthang.base.engine.render.scene
 import android.opengl.GLES20
 import com.otaliastudios.cameraview.filter.BaseFilter
 import com.phamthang.base.domain.template.TemplateKind
+import com.phamthang.base.engine.render.PictureTurn
+import com.phamthang.base.engine.render.turnedOver
 
 /**
  * Shows a scene inside the frame between the hands, or everywhere outside of it.
@@ -12,10 +14,11 @@ import com.phamthang.base.domain.template.TemplateKind
  */
 class SceneFilter private constructor(
     private val layer: SceneLayer,
+    private val turn: PictureTurn,
     private val isPreview: Boolean
 ) : BaseFilter() {
 
-    constructor(layer: SceneLayer) : this(layer, isPreview = true)
+    constructor(layer: SceneLayer) : this(layer, PictureTurn(), isPreview = true)
 
     private var width = 1
     private var height = 1
@@ -28,8 +31,10 @@ class SceneFilter private constructor(
     private var rim = -1
     private var rimOpacity = -1
     private var time = -1
+    private var upward = -1
+    private var isUpsideDown = false
 
-    override fun onCopy(): BaseFilter = SceneFilter(layer, isPreview = false)
+    override fun onCopy(): BaseFilter = SceneFilter(layer, turn, isPreview = false)
 
     override fun getVertexShader(): String = VERTEX_SHADER
 
@@ -53,16 +58,22 @@ class SceneFilter private constructor(
         rim = uniform("uRim")
         rimOpacity = uniform("uRimOpacity")
         time = uniform("uTime")
+        upward = uniform("uUpward")
         if (isPreview) layer.create()
     }
 
     override fun draw(timestampUs: Long, transformMatrix: FloatArray) {
-        if (isPreview) layer.draw(aspect(), transformMatrix)
-        super.draw(timestampUs, transformMatrix)
+        if (isPreview) {
+            turn.onPreview(transformMatrix)
+            layer.draw(aspect(), transformMatrix)
+        }
+        isUpsideDown = turn.isUpsideDown(transformMatrix)
+        super.draw(timestampUs, if (isUpsideDown) transformMatrix.turnedOver() else transformMatrix)
     }
 
     override fun onPreDraw(timestampUs: Long, transformMatrix: FloatArray) {
         super.onPreDraw(timestampUs, transformMatrix)
+        GLES20.glUniform1f(upward, if (isUpsideDown) -1f else 1f)
         GLES20.glUniform1i(sceneSampler, 1)
         val picture = layer.picture
         if (picture == null) {
@@ -100,12 +111,14 @@ class SceneFilter private constructor(
         const val VERTEX_SHADER = """
             uniform mat4 uMVPMatrix;
             uniform mat4 uTexMatrix;
+            uniform float uUpward;
             attribute vec4 aPosition;
             attribute vec4 aTextureCoord;
             varying vec2 vTextureCoord;
             varying vec2 vView;
             void main() {
                 gl_Position = uMVPMatrix * aPosition;
+                gl_Position.y *= uUpward;
                 vTextureCoord = (uTexMatrix * aTextureCoord).xy;
                 vView = aTextureCoord.xy;
             }

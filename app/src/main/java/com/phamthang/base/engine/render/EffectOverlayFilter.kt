@@ -10,15 +10,16 @@ import java.nio.ShortBuffer
 /**
  * Draws the effect on top of the camera image, which some effects bend, cut or freeze.
  *
- * CameraView runs the filter for the preview and runs a copy of it for the recorded video, so both
- * show the same picture.
+ * CameraView runs the filter for the preview and runs a copy of it for photos and videos, so all of
+ * them show the same picture.
  */
 class EffectOverlayFilter private constructor(
     private val layer: EffectLayer,
+    private val turn: PictureTurn,
     private val isPreview: Boolean
 ) : BaseFilter() {
 
-    constructor(layer: EffectLayer) : this(layer, isPreview = true)
+    constructor(layer: EffectLayer) : this(layer, PictureTurn(), isPreview = true)
 
     @Volatile
     private var outputWidth = DEFAULT_WIDTH
@@ -34,15 +35,17 @@ class EffectOverlayFilter private constructor(
     private var viewAspect = -1
     private var isBent = -1
     private var imageMatrix = -1
+    private var upward = -1
     private var position = -1
     private var source = -1
     private var shade = -1
 
     /** Read once per frame, so that all of a frame belongs together. */
     private var mesh: CameraMeshQueue.Frame? = null
+    private var isUpsideDown = false
     private var gridIndices: ShortBuffer? = null
 
-    override fun onCopy(): BaseFilter = EffectOverlayFilter(layer, isPreview = false)
+    override fun onCopy(): BaseFilter = EffectOverlayFilter(layer, turn, isPreview = false)
 
     override fun getVertexShader(): String = VERTEX_SHADER
 
@@ -64,6 +67,7 @@ class EffectOverlayFilter private constructor(
         viewAspect = GLES20.glGetUniformLocation(programHandle, "uViewAspect")
         isBent = GLES20.glGetUniformLocation(programHandle, "uIsBent")
         imageMatrix = GLES20.glGetUniformLocation(programHandle, "uImageMatrix")
+        upward = GLES20.glGetUniformLocation(programHandle, "uUpward")
         position = GLES20.glGetAttribLocation(programHandle, "aPosition")
         source = GLES20.glGetAttribLocation(programHandle, "aTextureCoord")
         shade = GLES20.glGetAttribLocation(programHandle, "aShade")
@@ -75,11 +79,13 @@ class EffectOverlayFilter private constructor(
 
     override fun draw(timestampUs: Long, transformMatrix: FloatArray) {
         if (isPreview) {
+            turn.onPreview(transformMatrix)
             layer.latch()
             layer.keepStill(transformMatrix)
         }
         mesh = layer.cameraMesh
-        super.draw(timestampUs, transformMatrix)
+        isUpsideDown = turn.isUpsideDown(transformMatrix)
+        super.draw(timestampUs, if (isUpsideDown) transformMatrix.turnedOver() else transformMatrix)
     }
 
     override fun onPreDraw(timestampUs: Long, transformMatrix: FloatArray) {
@@ -89,6 +95,7 @@ class EffectOverlayFilter private constructor(
         GLES20.glUniform1f(effectOpacity, if (layer.isReady) 1f else 0f)
         GLES20.glUniform1f(cameraBrightness, 1f - layer.darkness)
         GLES20.glUniform1f(isBent, if (mesh == null) 0f else 1f)
+        GLES20.glUniform1f(upward, if (isUpsideDown) -1f else 1f)
         GLES20.glUniformMatrix4fv(imageMatrix, 1, false, transformMatrix, 0)
         setStill()
         // The camera texture lives in unit 0 and CameraView expects it to stay active.
@@ -161,6 +168,7 @@ class EffectOverlayFilter private constructor(
         const val VERTEX_SHADER = """
             uniform mat4 uMVPMatrix;
             uniform mat4 uTexMatrix;
+            uniform float uUpward;
             attribute vec4 aPosition;
             attribute vec4 aTextureCoord;
             attribute float aShade;
@@ -170,6 +178,7 @@ class EffectOverlayFilter private constructor(
             varying float vShade;
             void main() {
                 gl_Position = uMVPMatrix * aPosition;
+                gl_Position.y *= uUpward;
                 vTextureCoord = (uTexMatrix * aTextureCoord).xy;
                 vEffectCoord = aPosition.xy * 0.5 + 0.5;
                 vImageCoord = aTextureCoord.xy;
