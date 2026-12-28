@@ -20,7 +20,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapNotNull
 
-/** The camera of Effect Control: hand gestures bring out the chosen effect. */
 @AndroidEntryPoint
 class CameraActivity : CaptureActivity<CameraVM>() {
 
@@ -45,8 +44,6 @@ class CameraActivity : CaptureActivity<CameraVM>() {
                 viewModel.onCameraFrame(frame, view.width / view.height.toFloat())
             }
         }
-        binding.rvEffects.adapter = effectAdapter
-        binding.btnThumbnail.tap { toggleEffects() }
         binding.btnSide.tap { GestureSheet().safeShow(supportFragmentManager) }
         showGesture(HandGesture.OPEN_PALM)
     }
@@ -63,11 +60,6 @@ class CameraActivity : CaptureActivity<CameraVM>() {
         )
     }
 
-    private fun toggleEffects() {
-        binding.rvEffects.isVisible = !binding.rvEffects.isVisible
-        val state = viewModel.uiState.value
-        binding.rvEffects.scrollToPosition(state.effects.indexOf(state.shown?.effect).coerceAtLeast(0))
-    }
 
     private fun render(state: CameraUiState) {
         state.shown?.let { shown ->
@@ -90,7 +82,6 @@ class CameraActivity : CaptureActivity<CameraVM>() {
             }
         }
         renderCapture(state.capture)
-        if (state.capture.recording != RecordingState.Idle) binding.rvEffects.isVisible = false
     }
 
     /** The button of the gesture list shows the gesture that the camera saw last. */

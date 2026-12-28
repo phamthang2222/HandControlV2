@@ -117,8 +117,8 @@ class CameraMesh(val columns: Int = 36, val rows: Int = 64, val pieceCapacity: I
     private var at = 0
 
     private fun move(x: Float, y: Float) {
-        offsets[at] += x
-        offsets[at + 1] += y
+        offsets[at] += x * 0.6f
+        offsets[at + 1] += y * 0.6f
     }
 
     /**

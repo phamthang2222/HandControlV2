@@ -21,7 +21,6 @@ class CollectionRepositoryImpl @Inject constructor(
     }
 
     override suspend fun save(capture: File): Result<File> = onDisk {
-        // A copy, because the cache and the collection can be on different storage.
         capture.copyTo(File(folder(MediaKind.of(capture)), capture.name), overwrite = true)
             .also { capture.delete() }
     }
