@@ -44,9 +44,11 @@ import com.phamthang.base.engine.render.effect.nature.dandelionForms
 import com.phamthang.base.engine.render.effect.nature.forestForms
 import com.phamthang.base.engine.render.effect.nature.gemForms
 import com.phamthang.base.engine.render.effect.party.FIREWORK_MODELS
+import com.phamthang.base.engine.render.effect.party.GOLDEN_GOAT_MODELS
 import com.phamthang.base.engine.render.effect.party.HALLOWEEN_MODELS
 import com.phamthang.base.engine.render.effect.party.HEART_MODELS
 import com.phamthang.base.engine.render.effect.party.fireworkForms
+import com.phamthang.base.engine.render.effect.party.goldenGoatForms
 import com.phamthang.base.engine.render.effect.party.halloweenForms
 import com.phamthang.base.engine.render.effect.party.heartForms
 import com.phamthang.base.engine.render.effect.tech.ARCADE_MODELS
@@ -102,6 +104,7 @@ val Effect.design: EffectDesign
         Effect.MOON_WAVE -> drawnDesign { moonWaveForms() }
         Effect.INK_BLOOM -> drawnDesign { inkBloomForms() }
         Effect.SILK_DANCE -> drawnDesign { silkDanceForms() }
+        Effect.GOLDEN_GOAT -> EffectDesign(GOLDEN_GOAT_MODELS) { goldenGoatForms(newModel = it) }
     }
 
 /** An effect without a Blender file: it bends, cuts or darkens the camera image and draws with light. */

@@ -636,6 +636,28 @@
    "files": []
   },
   {
+   "id": 74,
+   "feature": "effect_control",
+   "code": "golden_goat",
+   "name": {
+    "en": "Golden Goat"
+   },
+   "thumbnail_url": "https://example.com/effects/effect_control/golden_goat/v1/thumbnail.webp",
+   "preview_url": null,
+   "access": "free",
+   "config": {},
+   "version": 1,
+   "min_app_version": 100,
+   "files": [
+    {
+     "type": "model",
+     "url": "https://example.com/effects/effect_control/golden_goat/v1/model.glb",
+     "size_bytes": 6278244,
+     "sha256": "a4352047ba210d5e2ac40d7b74dd8071569e69a24e3f8e42a289572d66787d80"
+    }
+   ]
+  },
+  {
    "id": 34,
    "feature": "hand_tracking",
    "code": "galaxy",

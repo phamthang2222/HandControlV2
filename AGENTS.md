@@ -61,7 +61,7 @@ com.phamthang.base
 │           ├── creature/  # Dragon, Phoenix, Butterfly
 │           ├── cosmos/    # Star, Space, StarGate, MoonWave
 │           ├── magic/     # Energy, MagicCircle, Sword, TwinOrb
-│           ├── party/     # Heart, Firework, Halloween
+│           ├── party/     # Heart, Firework, Halloween, GoldenGoat (Lunar New Year, with Firecracker)
 │           ├── tech/      # Cyber, Arcade, NeonCut, PrismBeam
 │           ├── illusion/  # TimeTwist, BrokenGlass, Puzzle, FreezeFrame
 │           └── art/       # Music, InkBloom, SilkDance

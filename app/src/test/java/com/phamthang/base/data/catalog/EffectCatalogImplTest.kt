@@ -73,7 +73,7 @@ class EffectCatalogImplTest {
         assertNull(catalog.effects.value)
         assertTrue(catalog.refresh().isSuccess)
         val effects = catalog.effects.value.orEmpty()
-        assertEquals(mapOf(Feature.EFFECT_CONTROL to 33, Feature.HAND_TRACKING to 20, Feature.REVERSE_EFFECTS to 20),
+        assertEquals(mapOf(Feature.EFFECT_CONTROL to 34, Feature.HAND_TRACKING to 20, Feature.REVERSE_EFFECTS to 20),
             effects.groupingBy { it.feature }.eachCount())
         assertEquals(SceneLook(listOf(0.3f, 0.9f, 1f), usesCamera = false), catalog.effect(Feature.HAND_TRACKING, "ocean").look)
         assertEquals(SceneLook(null, null), catalog.effect(Feature.EFFECT_CONTROL, "fire").look)
@@ -163,9 +163,9 @@ class EffectCatalogImplTest {
         val catalog = catalog().apply { refresh() }
         list = """{"message":"Server Error"}"""
         assertTrue(catalog.refresh().isFailure)
-        assertEquals(73, catalog.effects.value?.size)
+        assertEquals(74, catalog.effects.value?.size)
         list = "<html>Error</html>"
         assertTrue(catalog.refresh().isFailure)
-        assertEquals(73, catalog.effects.value?.size)
+        assertEquals(74, catalog.effects.value?.size)
     }
 }

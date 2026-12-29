@@ -34,5 +34,6 @@ enum class Effect {
     NEON_CUT,
     MOON_WAVE,
     INK_BLOOM,
-    SILK_DANCE
+    SILK_DANCE,
+    GOLDEN_GOAT
 }

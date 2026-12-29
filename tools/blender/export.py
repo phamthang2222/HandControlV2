@@ -21,6 +21,8 @@ What the app expects of a file:
   but it hides the part of a ring that is behind it.
 - The app draws an object once for each of its materials. The newer files paint all their shapes with one
   material, "paint", which reads its colors from a small palette image. That keeps them light on phones.
+- golden_goat.blend is built by the scripts in the folder of the same name. Its light and reflections are baked into
+  two pictures, so its shapes should face the viewer.
 - A shape that the app bends lies stretched out along Z. Its bones have no parent and
   are named after it, such as "fist_dragon_bone_00" at the tail.
 """
@@ -53,6 +55,8 @@ def export(source):
         export_yup=True,
         # Only a palette needs these. In the other files they would be dead weight.
         export_texcoords=reads_an_image(),
+        # Baked light needs none, and they would be a fifth of the file.
+        export_normals=not bpy.context.scene.get("light_is_painted", False),
     )
 
 
