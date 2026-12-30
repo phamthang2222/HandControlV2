@@ -1,8 +1,7 @@
-package com.phamthang.base.presentation.camera
+package com.phamthang.base.presentation.camera.activity
 
 import android.content.Context
 import android.content.Intent
-import androidx.core.view.isVisible
 import com.bumptech.glide.Glide
 import com.phamthang.base.core.extension.collectLifecycleFlow
 import com.phamthang.base.core.extension.tap
@@ -13,6 +12,13 @@ import com.phamthang.base.engine.camera.CameraViewController
 import com.phamthang.base.engine.render.EffectLayer
 import com.phamthang.base.engine.render.EffectOverlayFilter
 import com.phamthang.base.engine.render.FilamentStage
+import com.phamthang.base.presentation.camera.CameraUiState
+import com.phamthang.base.presentation.camera.CameraVM
+import com.phamthang.base.presentation.camera.EffectAdapter
+import com.phamthang.base.presentation.camera.EffectItem
+import com.phamthang.base.presentation.camera.GestureSheet
+import com.phamthang.base.presentation.camera.picture
+import com.phamthang.base.presentation.camera.title
 import com.phamthang.base.presentation.feature.DownloadState
 import com.phamthang.base.presentation.feature.percentOf
 import com.phamthang.base.presentation.feature.showDownloadFailed

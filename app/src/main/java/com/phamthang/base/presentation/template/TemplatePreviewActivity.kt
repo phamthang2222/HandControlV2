@@ -10,7 +10,7 @@ import com.phamthang.base.core.extension.collectLifecycleFlow
 import com.phamthang.base.core.extension.tap
 import com.phamthang.base.databinding.ActivityTemplatePreviewBinding
 import com.phamthang.base.domain.template.TemplateKind
-import com.phamthang.base.presentation.camera.SceneCameraActivity
+import com.phamthang.base.presentation.camera.activity.SceneCameraActivity
 import com.phamthang.base.presentation.feature.DownloadState
 import com.phamthang.base.presentation.feature.showDownloadFailed
 import dagger.hilt.android.AndroidEntryPoint

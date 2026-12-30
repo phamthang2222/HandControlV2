@@ -1,4 +1,4 @@
-package com.phamthang.base.presentation.camera
+package com.phamthang.base.presentation.camera.activity
 
 import android.content.Context
 import android.content.Intent
@@ -12,6 +12,7 @@ import com.phamthang.base.core.extension.coverParent
 import com.phamthang.base.core.extension.tap
 import com.phamthang.base.databinding.ActivityCaptureResultBinding
 import com.phamthang.base.domain.collection.MediaKind
+import com.phamthang.base.presentation.camera.CaptureResultVM
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
 

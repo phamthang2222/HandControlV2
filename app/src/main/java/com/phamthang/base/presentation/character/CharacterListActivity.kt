@@ -5,7 +5,7 @@ import com.phamthang.base.core.base.BaseActivity
 import com.phamthang.base.core.extension.collectLifecycleFlow
 import com.phamthang.base.databinding.ActivityFeatureListBinding
 import com.phamthang.base.domain.character.CharacterSet
-import com.phamthang.base.presentation.camera.CharacterCameraActivity
+import com.phamthang.base.presentation.camera.activity.CharacterCameraActivity
 import com.phamthang.base.presentation.feature.FeatureAdapter
 import com.phamthang.base.presentation.feature.FeatureItem
 import com.phamthang.base.presentation.feature.ListUiState

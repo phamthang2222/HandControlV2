@@ -1,4 +1,4 @@
-package com.phamthang.base.presentation.camera
+package com.phamthang.base.presentation.camera.activity
 
 import android.content.Context
 import android.content.Intent
@@ -14,6 +14,7 @@ import com.phamthang.base.engine.render.scene.Scene
 import com.phamthang.base.engine.render.scene.SceneAssets
 import com.phamthang.base.engine.render.scene.SceneFilter
 import com.phamthang.base.engine.render.scene.SceneLayer
+import com.phamthang.base.presentation.camera.SceneCameraVM
 import com.phamthang.base.presentation.feature.DownloadState
 import com.phamthang.base.presentation.feature.showDownloadFailed
 import dagger.hilt.android.AndroidEntryPoint

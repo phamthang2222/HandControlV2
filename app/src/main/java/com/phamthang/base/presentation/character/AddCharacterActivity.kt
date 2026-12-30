@@ -11,7 +11,7 @@ import com.phamthang.base.databinding.ActivityAddCharacterBinding
 import com.phamthang.base.domain.character.Finger
 import com.phamthang.base.domain.character.FingerSlot
 import com.phamthang.base.domain.character.Hand
-import com.phamthang.base.presentation.camera.CharacterCameraActivity
+import com.phamthang.base.presentation.camera.activity.CharacterCameraActivity
 import dagger.hilt.android.AndroidEntryPoint
 
 /** Puts a character on each finger of both hands. */

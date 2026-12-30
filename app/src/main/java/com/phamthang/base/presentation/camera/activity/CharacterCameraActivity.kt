@@ -1,4 +1,4 @@
-package com.phamthang.base.presentation.camera
+package com.phamthang.base.presentation.camera.activity
 
 import android.content.Context
 import android.content.Intent
@@ -14,6 +14,7 @@ import com.phamthang.base.engine.camera.CameraController
 import com.phamthang.base.engine.camera.CameraViewController
 import com.phamthang.base.engine.render.character.CharacterFilter
 import com.phamthang.base.engine.render.character.CharacterLayer
+import com.phamthang.base.presentation.camera.CharacterCameraVM
 import com.phamthang.base.presentation.feature.showDownloadFailed
 import dagger.hilt.android.AndroidEntryPoint
 

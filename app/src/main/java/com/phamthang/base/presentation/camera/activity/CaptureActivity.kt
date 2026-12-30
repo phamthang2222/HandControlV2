@@ -1,4 +1,4 @@
-package com.phamthang.base.presentation.camera
+package com.phamthang.base.presentation.camera.activity
 
 import android.Manifest
 import android.util.Log
@@ -16,8 +16,12 @@ import com.phamthang.base.core.util.PermissionManager
 import com.phamthang.base.databinding.ActivityCameraBinding
 import com.phamthang.base.engine.camera.CameraController
 import com.phamthang.base.engine.camera.CameraEvent
+import com.phamthang.base.presentation.camera.CaptureMode
+import com.phamthang.base.presentation.camera.CaptureState
+import com.phamthang.base.presentation.camera.CaptureVM
+import com.phamthang.base.presentation.camera.RecordingState
+import com.phamthang.base.presentation.camera.SoundSheet
 import java.io.File
-import kotlinx.coroutines.launch
 
 /** A camera screen that records videos and takes photos. Subclasses add what is drawn on top. */
 abstract class CaptureActivity<VM : CaptureVM> : BaseActivity<VM, ActivityCameraBinding>() {

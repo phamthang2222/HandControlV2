@@ -23,12 +23,11 @@ val HandGesture.title: Int
 fun HandGesture.picture(context: Context): Drawable? = when (this) {
     HandGesture.ONE_FINGER -> AppCompatResources.getDrawable(context, R.drawable.img_gesture_one_finger)
     // The design has no picture of this gesture.
-    HandGesture.TWO_FINGERS -> TextDrawable(TWO_FINGERS_EMOJI)
+    HandGesture.TWO_FINGERS ->  AppCompatResources.getDrawable(context, R.drawable.img_gesture_two_finger)
     HandGesture.OPEN_PALM -> AppCompatResources.getDrawable(context, R.drawable.img_gesture_open_palm)
     HandGesture.FIST -> AppCompatResources.getDrawable(context, R.drawable.img_gesture_fist)
 }
 
-private const val TWO_FINGERS_EMOJI = "\u270C\uFE0F"
 
 /** Draws a short text, such as an emoji, as large as fits. */
 private class TextDrawable(private val text: String) : Drawable() {
