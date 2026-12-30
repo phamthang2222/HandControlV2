@@ -11,8 +11,15 @@ data class Fingertip(val finger: Finger, val place: ViewPoint, val isRaised: Boo
  *
  * @property number tells hands apart. A hand that comes back gets a new one.
  * @property size length of the palm, from the wrist to the middle finger, relative to the view height
+ * @property palm its middle, a little closer to the fingers. A closed fist is around it.
  */
-data class HandFingers(val number: Int, val hand: Hand, val size: Float, val tips: List<Fingertip>)
+data class HandFingers(
+    val number: Int,
+    val hand: Hand,
+    val size: Float,
+    val palm: ViewPoint,
+    val tips: List<Fingertip>
+)
 
 /** @property timeMillis when the camera frame arrived in which they were seen last */
 data class SeenFingers(val hands: List<HandFingers>, val timeMillis: Long)

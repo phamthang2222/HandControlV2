@@ -84,24 +84,21 @@ internal class FingerTrail {
     private fun curveSpeed(a: Float, b: Float, c: Float, d: Float, t: Float): Float =
         (c - a + t * (2 * (2 * a - 5 * b + 4 * c - d) + t * 3 * (3 * (b - c) + d - a))) / 2
 
-    companion object {
-        private const val SECONDS = 0.5f
-        private const val MAX_POINTS = 32
+    private companion object {
+        const val SECONDS = 0.5f
+        const val MAX_POINTS = 32
 
         /** Into how many bits to cut the curve between two points. */
-        private const val PARTS = 4
+        const val PARTS = 4
 
-        /** The most points that [ribbon] can give. */
-        const val MAX_EDGES = (MAX_POINTS - 1) * PARTS + 1
-
-        private const val SPEED_PART = 0.5f
+        const val SPEED_PART = 0.5f
 
         /** In palm lengths. */
-        private const val MIN_STEP = 0.02f
+        const val MIN_STEP = 0.02f
 
         /** In palm lengths per second. */
-        private const val SLOW = 1.2f
-        private const val FAST = 4.5f
+        const val SLOW = 1.2f
+        const val FAST = 4.5f
     }
 }
 

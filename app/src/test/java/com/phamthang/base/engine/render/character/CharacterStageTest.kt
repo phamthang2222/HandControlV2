@@ -22,7 +22,7 @@ class CharacterStageTest {
     }
 
     private fun seen(x: Float = 0.5f, raised: Set<Finger> = Finger.entries.toSet(), number: Int = 1) = SeenFingers(
-        listOf(HandFingers(number, Hand.LEFT, SIZE, Finger.entries.map { Fingertip(it, ViewPoint(x, 0.5f), it in raised) })), 0
+        listOf(HandFingers(number, Hand.LEFT, SIZE, ViewPoint(x, 0.7f), Finger.entries.map { Fingertip(it, ViewPoint(x, 0.5f), it in raised) })), 0
     )
 
     private fun draw(seen: SeenFingers, step: Float = 1 / 30f) = stage.draw(seen, ASPECT, 0, step) { looks[it] }
@@ -66,7 +66,7 @@ class CharacterStageTest {
             draw(seen(x))
         }
         val picture = checkNotNull(draw(seen(x)))
-        assertEquals(5, picture.of(Kind.TRAIL).size)
+        assertEquals("one part for all of them", 1, picture.of(Kind.TRAIL).size)
         assertTrue("trails are behind the characters", picture.parts.first().kind == Kind.TRAIL)
         val trail = picture.xs(picture.of(Kind.TRAIL).first())
         assertTrue("it reaches back", trail.min() < trail.first() - 0.3f)
