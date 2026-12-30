@@ -48,6 +48,7 @@ com.phamthang.base
 │   ├── collection/     # CollectionRepositoryImpl
 │   ├── effect/         # EffectRepositoryImpl
 │   ├── hand/           # MediaPipeHandDetector, SecondHandSearch
+│   ├── network/        # RetryInterceptor: asks again after a short failure, and logs every request under the tag `Api` in debug builds
 │   ├── local/          # AppPreferencesImpl
 │   ├── placeholder/    # Stand-in for sounds until there is real data
 │   └── video/          # VideoStoreImpl

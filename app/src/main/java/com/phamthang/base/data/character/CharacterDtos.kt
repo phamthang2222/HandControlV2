@@ -1,6 +1,7 @@
 package com.phamthang.base.data.character
 
 import com.google.gson.annotations.SerializedName
+import com.phamthang.base.domain.character.CharacterLibrary
 import com.phamthang.base.domain.character.CharacterSet
 import com.phamthang.base.domain.character.Finger
 import com.phamthang.base.domain.character.FingerCharacter
@@ -29,8 +30,6 @@ data class SetDto(
     /** The id of a character for each finger. */
     @SerializedName("fingers") val fingers: Map<String, Int?>? = null
 )
-
-class CharacterLibrary(val characters: List<FingerCharacter>, val sets: List<CharacterSet>)
 
 /** Leaves out what is broken, so that it does not take the rest with it. Null without a list. */
 fun CharacterAnswerDto.toLibrary(): CharacterLibrary? {
