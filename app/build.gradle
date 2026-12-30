@@ -167,6 +167,10 @@ dependencies {
     implementation(libs.filament.gltfio)
     implementation(libs.mediapipe.vision)
 
+    // Music: ExoPlayer plays it, Transformer puts it into the videos
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.transformer)
+
     //hilt
     implementation libs.hilt.android
     ksp libs.hilt.compiler

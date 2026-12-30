@@ -12,6 +12,7 @@ import com.phamthang.base.domain.hand.CameraFrame
 import com.phamthang.base.domain.hand.HandPose
 import com.phamthang.base.domain.hand.TrackHandsUseCase
 import com.phamthang.base.domain.hand.TrackingReport
+import com.phamthang.base.domain.sound.SoundMixer
 import com.phamthang.base.domain.video.VideoStore
 import com.phamthang.base.presentation.feature.DownloadState
 import com.phamthang.base.presentation.feature.EffectDownloader
@@ -31,10 +32,11 @@ import kotlinx.coroutines.launch
 class CameraVM @Inject constructor(
     private val savedState: SavedStateHandle,
     videoStore: VideoStore,
+    soundMixer: SoundMixer,
     private val effectRepository: EffectRepository,
     private val catalog: EffectCatalog,
     private val handTracking: TrackHandsUseCase
-) : CaptureVM(videoStore) {
+) : CaptureVM(videoStore, soundMixer) {
 
     private val downloader = EffectDownloader(viewModelScope, catalog)
     private val _uiState = MutableStateFlow(CameraUiState())

@@ -196,4 +196,36 @@
             app:strokeWidth="1.5dp"
             tools:src="@drawable/img_gesture_open_palm" />
     </LinearLayout>
+
+    <!-- Covers the screen after a recording. Clickable, so that nothing below it can be touched. -->
+    <LinearLayout
+        android:id="@+id/llSaving"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/color_99000000"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/progressSaving"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:indeterminate="true"
+            app:indicatorColor="@color/white"
+            app:indicatorSize="56dp"
+            app:trackColor="@color/color_4DFFFFFF"
+            app:trackCornerRadius="2dp"
+            app:trackThickness="4dp" />
+
+        <TextView
+            android:id="@+id/tvSaving"
+            style="@style/AppText.Subtitle"
+            android:layout_marginTop="16dp"
+            android:accessibilityLiveRegion="polite"
+            android:text="@string/saving_video" />
+    </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

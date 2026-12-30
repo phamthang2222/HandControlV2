@@ -1,7 +1,7 @@
 package com.phamthang.base.domain.sound
 
-/** A piece of music to record with. */
-data class Sound(val id: String, val name: String)
+/** A piece of music to record with. [uri] tells where the music is. */
+data class Sound(val id: String, val name: String, val uri: String)
 
 interface SoundRepository {
 

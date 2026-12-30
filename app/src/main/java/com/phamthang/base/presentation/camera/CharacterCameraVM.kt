@@ -10,6 +10,7 @@ import com.phamthang.base.domain.hand.CameraFrame
 import com.phamthang.base.domain.hand.SeenFingers
 import com.phamthang.base.domain.hand.TrackFingersUseCase
 import com.phamthang.base.domain.hand.TrackingReport
+import com.phamthang.base.domain.sound.SoundMixer
 import com.phamthang.base.domain.video.VideoStore
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -31,9 +32,10 @@ data class CharacterCameraUiState(
 class CharacterCameraVM @Inject constructor(
     savedState: SavedStateHandle,
     videoStore: VideoStore,
+    soundMixer: SoundMixer,
     private val characterRepository: CharacterRepository,
     private val handTracking: TrackFingersUseCase
-) : CaptureVM(videoStore) {
+) : CaptureVM(videoStore, soundMixer) {
 
     private val chosen: Map<FingerSlot, String> =
         FingerSlot.all.zip(savedState.get<Array<String>>(KEY_CAST).orEmpty()).filter { (_, id) -> id != NOBODY }.toMap()

@@ -8,6 +8,7 @@ import com.phamthang.base.domain.hand.HandFrame
 import com.phamthang.base.domain.hand.TrackHandFrameUseCase
 import com.phamthang.base.domain.hand.TrackingReport
 import com.phamthang.base.domain.template.TemplateKind
+import com.phamthang.base.domain.sound.SoundMixer
 import com.phamthang.base.domain.video.VideoStore
 import com.phamthang.base.presentation.feature.DownloadState
 import com.phamthang.base.presentation.feature.EffectDownloader
@@ -33,9 +34,10 @@ data class SceneCameraUiState(
 class SceneCameraVM @Inject constructor(
     savedState: SavedStateHandle,
     videoStore: VideoStore,
+    soundMixer: SoundMixer,
     private val catalog: EffectCatalog,
     private val handTracking: TrackHandFrameUseCase
-) : CaptureVM(videoStore) {
+) : CaptureVM(videoStore, soundMixer) {
 
     private val kind = TemplateKind.valueOf(checkNotNull(savedState[KEY_KIND]))
     private val code: String = checkNotNull(savedState[KEY_TEMPLATE]) { "No template was chosen" }

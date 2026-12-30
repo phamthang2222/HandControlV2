@@ -2,7 +2,9 @@ package com.phamthang.base.presentation.camera
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.phamthang.base.domain.sound.Mix
 import com.phamthang.base.domain.sound.Sound
+import com.phamthang.base.domain.sound.SoundMixer
 import com.phamthang.base.domain.video.VideoStore
 import java.io.File
 import kotlinx.coroutines.Job
@@ -11,12 +13,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 /** Runs the capture part of a camera screen. The rest of the screen's state is up to the subclass. */
-abstract class CaptureVM(private val videoStore: VideoStore) : ViewModel() {
+abstract class CaptureVM(
+    private val videoStore: VideoStore,
+    private val soundMixer: SoundMixer
+) : ViewModel() {
 
     abstract val uiState: StateFlow<CaptureUiState>
 
     private var timer: Job? = null
-    private var newCapture: File? = null
+
+    /** Whether the microphone was on before a sound was chosen, to turn it on again without one. */
+    private var wasMicrophoneOn = false
 
     protected abstract fun updateCapture(change: (CaptureState) -> CaptureState)
 
@@ -28,7 +35,17 @@ abstract class CaptureVM(private val videoStore: VideoStore) : ViewModel() {
 
     fun onMicrophoneRefused() = updateCapture { it.copy(isMicrophoneOn = false) }
 
-    fun onSoundChosen(sound: Sound?) = updateCapture { it.copy(sound = sound) }
+    /** Music turns the microphone off, like in other camera apps. It can be turned on again. */
+    fun onSoundChosen(sound: Sound?) {
+        val capture = uiState.value.capture
+        if (capture.sound == null && sound != null) wasMicrophoneOn = capture.isMicrophoneOn
+        val isMicrophoneOn = when {
+            capture.sound == null && sound != null -> false
+            capture.sound != null && sound == null -> capture.isMicrophoneOn || wasMicrophoneOn
+            else -> capture.isMicrophoneOn
+        }
+        updateCapture { it.copy(sound = sound, isMicrophoneOn = isMicrophoneOn) }
+    }
 
     fun newVideoFile(): Result<File> = videoStore.newVideoFile()
 
@@ -47,7 +64,7 @@ abstract class CaptureVM(private val videoStore: VideoStore) : ViewModel() {
 
     fun onRecordingStopping() {
         timer?.cancel()
-        show(RecordingState.Saving)
+        show(RecordingState.Saving())
     }
 
     fun onRecordingFinished() {
@@ -55,13 +72,34 @@ abstract class CaptureVM(private val videoStore: VideoStore) : ViewModel() {
         show(RecordingState.Idle)
     }
 
-    /** Keeps a new photo or video until the screen can show it. */
-    fun onCaptured(file: File) {
-        newCapture = file
+    /** Puts the chosen music into a new video. Without the music, the video is still worth keeping. */
+    fun onRecordingSaved(video: File) {
+        onRecordingStopping()
+        val sound = uiState.value.capture.sound
+        if (sound == null) {
+            onVideoReady(video)
+            return
+        }
+        viewModelScope.launch {
+            soundMixer.mix(video, sound).collect { mix ->
+                when (mix) {
+                    is Mix.Running -> show(RecordingState.Saving(mix.percent))
+                    is Mix.Ready -> onVideoReady(mix.video)
+                    is Mix.Failed -> onVideoReady(video, hasMixFailed = true)
+                }
+            }
+        }
     }
 
-    /** The photo or video that was not shown yet. The next call returns null. */
-    fun takeNewCapture(): File? = newCapture.also { newCapture = null }
+    private fun onVideoReady(video: File, hasMixFailed: Boolean = false) = updateCapture {
+        it.copy(recording = RecordingState.Idle, newCapture = video, hasMixFailed = hasMixFailed)
+    }
+
+    fun onPhotoSaved(photo: File) = updateCapture { it.copy(newCapture = photo) }
+
+    fun onNewCaptureShown() = updateCapture { it.copy(newCapture = null) }
+
+    fun onMixFailureShown() = updateCapture { it.copy(hasMixFailed = false) }
 
     private fun show(recording: RecordingState) = updateCapture { it.copy(recording = recording) }
 
