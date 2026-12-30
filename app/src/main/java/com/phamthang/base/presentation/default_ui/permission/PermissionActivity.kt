@@ -1,18 +1,14 @@
 package com.phamthang.base.presentation.default_ui.permission
 
 import android.Manifest
-import android.os.Build
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import com.phamthang.base.core.ads.AdsHelper
 import com.phamthang.base.core.ads.NativeType
 import com.phamthang.base.core.base.BaseBindingActivity
-import com.phamthang.base.core.extension.gone
-import com.phamthang.base.core.extension.isTiRaMiSu
 import com.phamthang.base.core.extension.openAppPermissionSettings
 import com.phamthang.base.core.extension.setupCtaZoomAnimation
 import com.phamthang.base.core.extension.tap
-import com.phamthang.base.core.extension.visible
 import com.phamthang.base.core.ui.dialog.DialogPer
 import com.phamthang.base.core.util.Constants
 import com.phamthang.base.core.util.PermissionManager
@@ -26,7 +22,7 @@ import dagger.hilt.android.AndroidEntryPoint
 class PermissionActivity : BaseBindingActivity<ActivityPermissionBinding>() {
 
     private lateinit var perCameraLauncher: ActivityResultLauncher<String>
-    private lateinit var perStorageLauncher: ActivityResultLauncher<String>
+    private lateinit var perMicroLauncher: ActivityResultLauncher<String>
 
     override fun inflateBinding(): ActivityPermissionBinding =
         ActivityPermissionBinding.inflate(layoutInflater)
@@ -52,23 +48,23 @@ class PermissionActivity : BaseBindingActivity<ActivityPermissionBinding>() {
             }
         }
 
-        perStorageLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
-            binding.swStorage.isChecked = isGranted
-            binding.swStorage.isEnabled = !isGranted
-            if (!isGranted && !PermissionManager.shouldShowRequestPermissionRationale(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
+        perMicroLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            binding.swMicro.isChecked = isGranted
+            binding.swMicro.isEnabled = !isGranted
+            if (!isGranted && !PermissionManager.shouldShowRequestPermissionRationale(this, Manifest.permission.RECORD_AUDIO)) {
                 showPermissionSettingsDialog()
             }
         }
 
         updatePermissionSwitchStates()
 
-        binding.swStorage.setOnCheckedChangeListener { button, isChecked ->
+        binding.swMicro.setOnCheckedChangeListener { button, isChecked ->
             if (button.isPressed && isChecked) {
-                handlePermissionRequest(Manifest.permission.WRITE_EXTERNAL_STORAGE, perStorageLauncher)
-                EventTrackingHelper.logEventWithAParam(this, Constants.TrackingKeys.permission_allow_click, "per_name", "STORAGE")
+                handlePermissionRequest(Manifest.permission.RECORD_AUDIO, perMicroLauncher)
+                EventTrackingHelper.logEventWithAParam(this, Constants.TrackingKeys.permission_allow_click, "per_name", "MICROPHONE")
                 AppOpenManager.getInstance().disableAppResumeWithActivity(PermissionActivity::class.java)
             } else if (button.isPressed && !isChecked) {
-                binding.swStorage.isChecked = true
+                binding.swMicro.isChecked = true
             }
         }
 
@@ -86,12 +82,6 @@ class PermissionActivity : BaseBindingActivity<ActivityPermissionBinding>() {
             EventTrackingHelper.logEvent(this, Constants.TrackingKeys.permission_continue_click)
             showActivity(HomeActivity::class.java, null)
             finishAffinity()
-        }
-
-        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
-            binding.rlWriteStorage.visible()
-        }else{
-            binding.rlWriteStorage.gone()
         }
 
         loadAds()
@@ -125,9 +115,9 @@ class PermissionActivity : BaseBindingActivity<ActivityPermissionBinding>() {
     }
 
     private fun updatePermissionSwitchStates() {
-        val isStorageGranted = PermissionManager.hasPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE, this)
-        binding.swStorage.isChecked = isStorageGranted
-        binding.swStorage.isEnabled = !isStorageGranted
+        val isMicroGranted = PermissionManager.hasPermission(Manifest.permission.RECORD_AUDIO, this)
+        binding.swMicro.isChecked = isMicroGranted
+        binding.swMicro.isEnabled = !isMicroGranted
 
         val isCameraGranted = PermissionManager.hasPermission(Manifest.permission.CAMERA, this)
         binding.swCamera.isChecked = isCameraGranted

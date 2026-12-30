@@ -242,6 +242,10 @@
         <item name="cornerSize">9dp</item>
     </style>
 
+    <style name="ShapeR12">
+        <item name="cornerSize">12dp</item>
+    </style>
+
     <style name="ShapeR24">
         <item name="cornerSize">24dp</item>
     </style>

@@ -12,98 +12,114 @@
         android:layout_height="64dp"
         android:layout_marginTop="@dimen/screen_top"
         android:gravity="center"
+        android:paddingTop="4dp"
         android:text="@string/label_permission" />
 
-    <androidx.core.widget.NestedScrollView
+    <!-- The picture gives way on short screens, so the button is never under the ad. -->
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:fillViewport="true">
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <ImageView
+            android:id="@+id/imgPermission"
+            android:layout_width="157dp"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:contentDescription="@null"
+            android:padding="9dp"
+            android:rotation="8.32"
+            android:scaleType="fitCenter"
+            android:src="@drawable/img_permission"
+            app:layout_constrainedHeight="true"
+            app:layout_constraintBottom_toTopOf="@id/imgShadow"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHeight_max="157dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_chainStyle="packed" />
 
-            <ImageView
-                android:layout_width="157dp"
-                android:layout_height="157dp"
-                android:layout_gravity="center_horizontal"
-                android:contentDescription="@null"
-                android:padding="9dp"
-                android:rotation="8.32"
-                android:src="@drawable/img_permission" />
+        <ImageView
+            android:id="@+id/imgShadow"
+            android:layout_width="51dp"
+            android:layout_height="3dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_shield_shadow"
+            app:layout_constraintBottom_toTopOf="@id/tvContent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/imgPermission" />
 
-            <ImageView
-                android:layout_width="51dp"
-                android:layout_height="3dp"
-                android:layout_gravity="center_horizontal"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_shield_shadow" />
+        <TextView
+            android:id="@+id/tvContent"
+            style="@style/AppText"
+            android:layout_width="match_parent"
+            android:layout_marginTop="8dp"
+            android:gravity="center_horizontal"
+            android:paddingStart="32dp"
+            android:paddingEnd="32dp"
+            android:text="@string/content_permission"
+            app:layout_constraintBottom_toTopOf="@id/rowCamera"
+            app:layout_constraintTop_toBottomOf="@id/imgShadow"
+            app:lineHeight="20sp" />
+
+        <RelativeLayout
+            android:id="@+id/rowCamera"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_permission_item"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            app:layout_constraintBottom_toTopOf="@id/rowMicro"
+            app:layout_constraintTop_toBottomOf="@id/tvContent">
 
             <TextView
                 style="@style/AppText"
-                android:layout_width="match_parent"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="24dp"
-                android:gravity="center"
-                android:paddingStart="32dp"
-                android:paddingEnd="32dp"
-                android:text="@string/content_permission"
-                app:lineHeight="20sp" />
+                android:layout_centerVertical="true"
+                android:text="@string/permission_camera" />
 
-            <RelativeLayout
-                android:id="@+id/rlWriteStorage"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="0dp"
-                android:background="@drawable/bg_item_r16"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp">
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/swCamera"
+                style="@style/AppSwitch"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:contentDescription="@string/permission_camera" />
+        </RelativeLayout>
 
-                <TextView
-                    style="@style/AppText"
-                    android:layout_centerVertical="true"
-                    android:text="@string/permission_storage" />
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/swStorage"
-                    style="@style/AppSwitch"
-                    android:layout_alignParentEnd="true"
-                    android:layout_centerVertical="true"
-                    android:contentDescription="@string/permission_storage" />
-            </RelativeLayout>
-
-            <RelativeLayout
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_item_r16"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp">
-
-                <TextView
-                    style="@style/AppText"
-                    android:layout_centerVertical="true"
-                    android:text="@string/permission_camera" />
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/swCamera"
-                    style="@style/AppSwitch"
-                    android:layout_alignParentEnd="true"
-                    android:layout_centerVertical="true"
-                    android:contentDescription="@string/permission_camera" />
-            </RelativeLayout>
+        <RelativeLayout
+            android:id="@+id/rowMicro"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_permission_item"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            app:layout_constraintBottom_toTopOf="@id/tv_continue"
+            app:layout_constraintTop_toBottomOf="@id/rowCamera">
 
             <TextView
-                android:id="@+id/tv_continue"
-                style="@style/AppButton"
-                android:layout_marginTop="24dp"
-                android:text="@string/_continue" />
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+                style="@style/AppText"
+                android:layout_centerVertical="true"
+                android:text="@string/permission_microphone" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/swMicro"
+                style="@style/AppSwitch"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:contentDescription="@string/permission_microphone" />
+        </RelativeLayout>
+
+        <TextView
+            android:id="@+id/tv_continue"
+            style="@style/AppButton"
+            android:layout_marginTop="24dp"
+            android:text="@string/_continue"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/rowMicro" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <FrameLayout
         android:id="@+id/fr_ads"

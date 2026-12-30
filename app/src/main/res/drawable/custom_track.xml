@@ -7,6 +7,10 @@
                 android:angle="270"
                 android:endColor="@color/color_9404D3"
                 android:startColor="@color/color_CD63FB" />
+            <!-- With two thumbs of 18dp this makes the switch 40dp wide. -->
+            <padding
+                android:left="2dp"
+                android:right="2dp" />
             <size
                 android:width="40dp"
                 android:height="24dp" />
@@ -16,6 +20,9 @@
         <shape>
             <corners android:radius="12dp" />
             <solid android:color="@color/color_575757" />
+            <padding
+                android:left="2dp"
+                android:right="2dp" />
             <size
                 android:width="40dp"
                 android:height="24dp" />
