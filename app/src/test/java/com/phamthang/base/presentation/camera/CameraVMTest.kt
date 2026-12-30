@@ -8,18 +8,22 @@ import com.phamthang.base.domain.catalog.catalogEffect
 import com.phamthang.base.domain.effect.Effect
 import com.phamthang.base.domain.effect.EffectRepository
 import com.phamthang.base.domain.hand.TrackHandsUseCase
+import com.phamthang.base.domain.sound.Mix
 import com.phamthang.base.domain.sound.Sound
 import com.phamthang.base.domain.sound.SoundMixer
 import com.phamthang.base.domain.video.VideoStore
 import com.phamthang.base.presentation.feature.DownloadState
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import java.io.File
 import java.io.IOException
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -108,16 +112,19 @@ class CameraVMTest {
 
     @Test
     fun `puts the chosen music into the video before it is shown`() = runTest {
-        val mixed = CompletableDeferred<Result<File>>()
-        coEvery { soundMixer.mix(File("effect.mp4"), sound) } coAnswers { mixed.await() }
+        val mix = MutableSharedFlow<Mix>()
+        every { soundMixer.mix(File("effect.mp4"), sound) } returns mix
         val viewModel = viewModel()
         viewModel.onSoundChosen(sound)
         viewModel.onRecordingSaved(File("effect.mp4"))
         testScheduler.advanceUntilIdle()
-        assertEquals(RecordingState.Saving, viewModel.uiState.value.capture.recording)
+        assertEquals(RecordingState.Saving(), viewModel.uiState.value.capture.recording)
+        mix.emit(Mix.Running(40))
+        testScheduler.advanceUntilIdle()
+        assertEquals(RecordingState.Saving(40), viewModel.uiState.value.capture.recording)
         assertNull(viewModel.uiState.value.capture.newCapture)
 
-        mixed.complete(Result.success(File("effect_music.mp4")))
+        mix.emit(Mix.Ready(File("effect_music.mp4")))
         testScheduler.advanceUntilIdle()
         assertEquals(RecordingState.Idle, viewModel.uiState.value.capture.recording)
         assertEquals(File("effect_music.mp4"), viewModel.uiState.value.capture.newCapture)
@@ -125,7 +132,7 @@ class CameraVMTest {
 
     @Test
     fun `keeps the video when the music cannot be added`() = runTest {
-        coEvery { soundMixer.mix(any(), any()) } returns Result.failure(IOException())
+        every { soundMixer.mix(any(), any()) } returns flowOf(Mix.Failed(IOException()))
         val viewModel = viewModel()
         viewModel.onSoundChosen(sound)
         viewModel.onRecordingSaved(File("effect.mp4"))
@@ -142,7 +149,7 @@ class CameraVMTest {
         viewModel.onRecordingSaved(File("effect.mp4"))
         testScheduler.advanceUntilIdle()
         assertEquals(File("effect.mp4"), viewModel.uiState.value.capture.newCapture)
-        coVerify(exactly = 0) { soundMixer.mix(any(), any()) }
+        verify(exactly = 0) { soundMixer.mix(any(), any()) }
     }
 
     @Test
@@ -221,7 +228,7 @@ class CameraVMTest {
             assertEquals(RecordingState.Recording(0), awaitItem().capture.recording)
             assertEquals(RecordingState.Recording(1), awaitItem().capture.recording)
             viewModel.onRecordingStopping()
-            assertEquals(RecordingState.Saving, awaitItem().capture.recording)
+            assertEquals(RecordingState.Saving(), awaitItem().capture.recording)
             viewModel.onRecordingFinished()
             assertEquals(RecordingState.Idle, awaitItem().capture.recording)
         }

@@ -27,5 +27,8 @@ sealed interface RecordingState {
     data class Recording(val seconds: Int) : RecordingState
 
     /** Recording has stopped, and the file is still being written or gets its music. */
-    data object Saving : RecordingState
+    data class Saving(
+        /** How much of the music is in the video, from 0 to 100, or null while there is nothing to tell. */
+        val percent: Int? = null
+    ) : RecordingState
 }

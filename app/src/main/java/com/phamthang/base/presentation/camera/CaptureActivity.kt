@@ -137,7 +137,7 @@ abstract class CaptureActivity<VM : CaptureVM> : BaseActivity<VM, ActivityCamera
                 camera.stopRecording()
             }
 
-            RecordingState.Saving -> Unit
+            is RecordingState.Saving -> Unit
         }
     }
 
@@ -187,7 +187,7 @@ abstract class CaptureActivity<VM : CaptureVM> : BaseActivity<VM, ActivityCamera
         recording?.let {
             tvRecordingTime.text = getString(R.string.recording_time, it.seconds / 60, it.seconds % 60)
         }
-        btnRecord.isEnabled = capture.recording != RecordingState.Saving
+        btnRecord.isEnabled = capture.recording !is RecordingState.Saving
         btnRecord.setImageResource(
             if (recording != null) R.drawable.ic_record_stop else R.drawable.ic_record_start
         )
@@ -198,6 +198,8 @@ abstract class CaptureActivity<VM : CaptureVM> : BaseActivity<VM, ActivityCamera
                 else -> R.string.take_photo
             }
         )
+
+        renderSaving(capture.recording as? RecordingState.Saving)
 
         // While recording, only the time and the record button are left.
         toolbar.isVisible = isIdle
@@ -223,6 +225,19 @@ abstract class CaptureActivity<VM : CaptureVM> : BaseActivity<VM, ActivityCamera
             toast(R.string.music_not_added)
         }
         if (capture.newCapture != null) showNewCapture()
+    }
+
+    private fun renderSaving(saving: RecordingState.Saving?) = with(binding) {
+        llSaving.isVisible = saving != null
+        val percent = saving?.percent
+        if (percent != null) {
+            progressSaving.setProgressCompat(percent, true)
+            tvSaving.text = getString(R.string.adding_music, percent)
+        } else {
+            // It can only go back to turning while it is hidden.
+            if (saving == null) progressSaving.isIndeterminate = true
+            tvSaving.setText(R.string.saving_video)
+        }
     }
 
     private fun showFailure(cause: Throwable) {
