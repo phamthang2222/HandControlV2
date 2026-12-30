@@ -5,9 +5,11 @@ import android.os.Build
 import android.view.View
 import androidx.annotation.RequiresApi
 import androidx.core.content.edit
+import com.phamthang.base.R
 import com.phamthang.base.core.ads.AdsHelper
 import com.phamthang.base.core.base.BaseBindingActivity
 import com.phamthang.base.core.extension.logDebug
+import com.phamthang.base.core.extension.setEnableState
 import com.phamthang.base.core.util.Constants
 import com.phamthang.base.core.util.SystemUtil
 import com.phamthang.base.databinding.ActivityLanguageSettingBinding
@@ -32,6 +34,7 @@ class LanguageSettingActivity : BaseBindingActivity<ActivityLanguageSettingBindi
         sharedPreferences = getSharedPreferences("MY_PRE", MODE_PRIVATE)
         setUpListLang()
         binding.rclLanguage.adapter = adapter
+        updateDoneState()
 
         AdsHelper.loadBannerAds(this,this,binding.bannerContainerView, Constants.AdsKey.banner_setting)
     }
@@ -40,9 +43,8 @@ class LanguageSettingActivity : BaseBindingActivity<ActivityLanguageSettingBindi
         adapter = LanguageAdapter(
             setLanguageDefault(),
             onClickSubLanguage = {
-                binding.ivDone.alpha = 1f
-                binding.ivDone.isEnabled = true
                 model = it
+                updateDoneState()
             },
             onClickDropDown = {
                 logDebug(message = "ChekClickLFO: onClickDropDown")
@@ -50,9 +52,15 @@ class LanguageSettingActivity : BaseBindingActivity<ActivityLanguageSettingBindi
             onClickSingleLanguage = {
                 logDebug(message = "ChekClickLFO: onClickSingleLanguage: ${it.languageName}-${it.isoLanguage}")
                 model = it
+                updateDoneState()
             }
         )
         binding.rclLanguage.adapter = adapter
+    }
+
+    /** The tick only works once there is a language to save. */
+    private fun updateDoneState() {
+        binding.ivDone.setEnableState(model != null, R.drawable.ic_tick_off, R.drawable.ic_tick_on)
     }
 
     override fun onBackPressCustom() {
@@ -89,12 +97,12 @@ class LanguageSettingActivity : BaseBindingActivity<ActivityLanguageSettingBindi
 
     @RequiresApi(Build.VERSION_CODES.N_MR1)
     fun ivDone(v: View) {
-        getSharedPreferences("MY_PRE", MODE_PRIVATE).edit() { putBoolean("openLanguage", true) }
-        if (model is LanguageSubModel) {
-            SystemUtil.setLanguage(this, (model as LanguageSubModel).isoLanguage, (model as LanguageSubModel).languageName)
-        } else {
-            SystemUtil.setLanguage(this, (model as LanguageModel).isoLanguage, (model as LanguageModel).languageName)
+        when (val chosen = model) {
+            is LanguageSubModel -> SystemUtil.setLanguage(this, chosen.isoLanguage, chosen.languageName)
+            is LanguageModel -> SystemUtil.setLanguage(this, chosen.isoLanguage, chosen.languageName)
+            else -> return
         }
+        getSharedPreferences("MY_PRE", MODE_PRIVATE).edit() { putBoolean("openLanguage", true) }
         SystemUtil.setLocale(this)
         startNextAct()
     }
