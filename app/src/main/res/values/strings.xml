@@ -102,6 +102,7 @@
     <string name="action">Action</string>
     <string name="sound">Sound</string>
     <string name="add_sound">Add sound</string>
+    <string name="music_not_added">The music could not be added to this video</string>
     <string name="turn_microphone_on">Turn the microphone on</string>
     <string name="turn_microphone_off">Turn the microphone off</string>
     <string name="take_photo">Take a photo</string>

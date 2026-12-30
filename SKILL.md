@@ -39,7 +39,7 @@ com.phamthang.base
 │   │                   # TrackHandFrameUseCase (thumbs and index fingers: HandFrameFollower, PointFlow),
 │   │                   # TrackFingersUseCase (all ten fingertips: FingersFollower), TrackingReport, MonotonicClock, DiagnosticLogger, models/filters
 │   ├── preferences/    # AppPreferences
-│   ├── sound/          # Sound, SoundRepository
+│   ├── sound/          # Sound, SoundRepository, SoundMixer
 │   ├── template/       # TemplateKind
 │   └── video/          # VideoStore
 ├── data/               # Concrete repository/store/preferences implementations
@@ -50,10 +50,11 @@ com.phamthang.base
 │   ├── hand/           # MediaPipeHandDetector, SecondHandSearch
 │   ├── network/        # RetryInterceptor: asks again after a short failure, and logs every request under the tag `Api` in debug builds
 │   ├── local/          # AppPreferencesImpl
-│   ├── placeholder/    # Stand-in for sounds until there is real data
+│   ├── sound/          # RawSoundRepository (the music in res/raw), Media3SoundMixer (puts it into a video)
 │   └── video/          # VideoStoreImpl
 ├── engine/             # Real-time camera & Filament 3D rendering engines
 │   ├── camera/         # CameraController, CameraViewController, ReopenPolicy
+│   ├── sound/          # SoundPlayer: plays the music while recording
 │   └── render/         # FilamentStage, EffectLayer, EffectOverlayFilter, CameraMeshQueue, GlbMaterials, meshes/loaders
 │       ├── scene/      # Hand Tracking and Reverse Effects: Scene, SceneLayer, SceneFilter. Shaders come from the server; what they share is in assets/scenes
 │       ├── character/  # Finger Character: CharacterLayer, CharacterStage (what to draw), HandEffects (what happens when a hand closes and opens, drawn by lot by HandShow), FingerTrail, CharacterSheet (GIF to texture), CharacterFilter

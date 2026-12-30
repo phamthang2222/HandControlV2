@@ -37,7 +37,7 @@ class SoundSheet : BaseBottomSheetFragment<DialogSoundsBinding>(isCancel = true)
             val isOff = sound.id == chosenId
             setFragmentResult(
                 REQUEST_KEY,
-                if (isOff) bundleOf() else bundleOf(KEY_ID to sound.id, KEY_NAME to sound.name)
+                if (isOff) bundleOf() else bundleOf(KEY_ID to sound.id, KEY_NAME to sound.name, KEY_URI to sound.uri)
             )
             safeDismiss()
         }
@@ -59,6 +59,7 @@ class SoundSheet : BaseBottomSheetFragment<DialogSoundsBinding>(isCancel = true)
         private const val REQUEST_KEY = "SoundSheet"
         private const val KEY_ID = "id"
         private const val KEY_NAME = "name"
+        private const val KEY_URI = "uri"
 
         fun newInstance(chosenId: String?): SoundSheet =
             SoundSheet().apply { arguments = bundleOf(KEY_ID to chosenId) }
@@ -68,7 +69,8 @@ class SoundSheet : BaseBottomSheetFragment<DialogSoundsBinding>(isCancel = true)
             activity.supportFragmentManager.setFragmentResultListener(REQUEST_KEY, activity) { _, result ->
                 val id = result.getString(KEY_ID)
                 val name = result.getString(KEY_NAME)
-                action(if (id != null && name != null) Sound(id, name) else null)
+                val uri = result.getString(KEY_URI)
+                action(if (id != null && name != null && uri != null) Sound(id, name, uri) else null)
             }
         }
     }
