@@ -32,27 +32,30 @@ com.phamthang.base
 │   └── util/           # Constants, SystemUtil, PermissionManager, AboutApp
 ├── domain/             # Pure Kotlin contracts, models, and pragmatic use cases
 │   ├── catalog/        # EffectCatalog, CatalogEffect: the effects on the server, and downloading them
-│   ├── character/      # FingerCharacter, CharacterSet, FingerSlot, CharacterRepository
+│   ├── character/      # FingerCharacter, CharacterSet, CastMember, FingerSlot, CharacterRepository
 │   ├── collection/     # MediaKind, CollectionRepository (saved photos and videos)
 │   ├── effect/         # Effect, EffectRepository
 │   ├── hand/           # CameraFrame, UprightImage, FrameConverter, HandDetector, BackgroundHandDetection, TrackHandsUseCase (gestures: HandsTracker, HandTracker),
-│   │                   # TrackHandFrameUseCase (fingertips: HandFrameFollower, PointFlow), TrackingReport, MonotonicClock, DiagnosticLogger, models/filters
+│   │                   # TrackHandFrameUseCase (thumbs and index fingers: HandFrameFollower, PointFlow),
+│   │                   # TrackFingersUseCase (all ten fingertips: FingersFollower), TrackingReport, MonotonicClock, DiagnosticLogger, models/filters
 │   ├── preferences/    # AppPreferences
 │   ├── sound/          # Sound, SoundRepository
 │   ├── template/       # TemplateKind
 │   └── video/          # VideoStore
 ├── data/               # Concrete repository/store/preferences implementations
+│   ├── character/      # CharacterRepositoryImpl, CharacterApi, DTOs. The list and the GIFs are kept for offline use
 │   ├── catalog/        # EffectCatalogImpl, CatalogApi, DTOs. Files are kept by their SHA-256 in noBackupFilesDir
 │   ├── collection/     # CollectionRepositoryImpl
 │   ├── effect/         # EffectRepositoryImpl
 │   ├── hand/           # MediaPipeHandDetector, SecondHandSearch
 │   ├── local/          # AppPreferencesImpl
-│   ├── placeholder/    # Stand-ins for characters and sounds until there is real data
+│   ├── placeholder/    # Stand-in for sounds until there is real data
 │   └── video/          # VideoStoreImpl
 ├── engine/             # Real-time camera & Filament 3D rendering engines
 │   ├── camera/         # CameraController, CameraViewController, ReopenPolicy
 │   └── render/         # FilamentStage, EffectLayer, EffectOverlayFilter, CameraMeshQueue, GlbMaterials, meshes/loaders
 │       ├── scene/      # Hand Tracking and Reverse Effects: Scene, SceneLayer, SceneFilter. Shaders come from the server; what they share is in assets/scenes
+│       ├── character/  # Finger Character: CharacterLayer, CharacterStage (what to draw), FingerTrail, CharacterSheet (GIF to texture), CharacterFilter
 │       └── effect/     # EffectDirector, EffectDesign (lists every effect), EffectForm, EffectModel, EffectMath, PoseGlide. Each effect is a *Forms.kt file in the folder of its group:
 │           ├── camera/    # What bends or darkens the camera image: CameraMesh, CameraLook, CameraDimmer, CameraPieces
 │           ├── shared/    # What effects are built from: HeldForm, ChargedForm, Floaters, FingerSpin, LightBatch, Particles, Curve, ...
@@ -71,10 +74,10 @@ com.phamthang.base
     ├── feature/        # Shared by the list screens: FeatureAdapter, ListUiState
     ├── effect/         # Effect Control: EffectListActivity, names and pictures of the effects
     ├── template/       # Hand Tracking and Reverse Effects: list and preview
-    ├── character/      # Finger Character: list and AddCharacterActivity (placeholder data)
+    ├── character/      # Finger Character: list and AddCharacterActivity
     ├── camera/         # CaptureActivity/CaptureVM (shared), CameraActivity (Effect Control),
     │                   # SceneCameraActivity (Hand Tracking, Reverse Effects),
-    │                   # PlainCameraActivity (features without effects yet), CaptureResultActivity
+    │                   # CharacterCameraActivity (Finger Character), CaptureResultActivity
     └── player/         # PlayerActivity: photo and video viewer
 ```
 
@@ -103,7 +106,7 @@ com.phamthang.base
 ## 4. Real-Time Camera & 3D Render Boundaries
 - Keep camera capture and Filament 3D rendering isolated inside `engine/camera/` and `engine/render/`.
 - Keep high-frequency frame/pose streams (e.g., `TrackHandsUseCase.hands: StateFlow<List<HandPose?>>`) separate from low-frequency `UiState` so UI updates are never spammed by per-frame emissions.
-- Never do slow work in the camera's frame callback: frames that wait there make the hands trail behind. Detection runs in `BackgroundHandDetection`, and `HandFrameFollower` moves the fingertips on with every frame in between.
+- Never do slow work in the camera's frame callback: frames that wait there make the hands trail behind. Detection runs in `BackgroundHandDetection`, and `HandFrameFollower` and `FingersFollower` move the fingertips on with every frame in between.
 - `TrackingReport` logs the speed of every step, and every failure of the hand detection, under the tag `HandPerf` in debug builds. It is not scoped, so take it from `BackgroundHandDetection.report` instead of injecting another one.
 - Always release GL/Filament and native detector resources (e.g., `stage.destroy()`, `handTracking.close()`) in `onDestroy()`.
 

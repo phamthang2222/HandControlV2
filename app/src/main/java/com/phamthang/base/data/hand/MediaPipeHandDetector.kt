@@ -8,6 +8,7 @@ import com.google.mediapipe.tasks.core.BaseOptions
 import com.google.mediapipe.tasks.vision.core.RunningMode
 import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarker
 import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarkerResult
+import com.phamthang.base.domain.character.Hand
 import com.phamthang.base.domain.hand.HandDetector
 import com.phamthang.base.domain.hand.HandObservation
 import com.phamthang.base.domain.hand.HandPoint
@@ -101,8 +102,18 @@ class MediaPipeHandDetector @Inject constructor(
     // Not worldLandmarks(): with one side of the hand towards the camera, they come out so distorted
     // that an open hand looks closed.
     private fun HandLandmarkerResult.hands(): List<HandObservation> = landmarks()
-        .filter { it.size >= HandPoint.COUNT }
-        .map { points -> HandObservation(points.map { Vec3(it.x(), it.y(), it.z()) }) }
+        .zip(handedness())
+        .filter { (points, _) -> points.size >= HandPoint.COUNT }
+        .map { (points, sides) ->
+            HandObservation(
+                points = points.map { Vec3(it.x(), it.y(), it.z()) },
+                looksLike = when (sides.firstOrNull()?.categoryName()) {
+                    "Left" -> Hand.LEFT
+                    "Right" -> Hand.RIGHT
+                    else -> null
+                }
+            )
+        }
 
     private companion object {
         const val MODEL_PATH = "mediapipe/hand_landmarker.task"

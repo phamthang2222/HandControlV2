@@ -19,9 +19,7 @@ class TrackingReportTest {
                 report.onDetected(4_000_000, modelMillis * 1_000_000, ageMillis = modelMillis + 5, hands)
                 report.onCorrected(0.01f)
             }
-            val corner = ViewPoint(0f, 0f)
-            val tips = Fingertips(corner, corner)
-            report.onDrawn(HandFrame(tips, tips, nowMillis - 20))
+            report.onDrawn(nowMillis - 20)
             nowMillis += millisPerFrame
         }
     }

@@ -1,11 +1,11 @@
 package com.phamthang.base.core.di
 
 import com.phamthang.base.data.catalog.EffectCatalogImpl
+import com.phamthang.base.data.character.CharacterRepositoryImpl
 import com.phamthang.base.data.collection.CollectionRepositoryImpl
 import com.phamthang.base.data.effect.EffectRepositoryImpl
 import com.phamthang.base.data.hand.MediaPipeHandDetector
 import com.phamthang.base.data.local.AppPreferencesImpl
-import com.phamthang.base.data.placeholder.PlaceholderCharacterRepository
 import com.phamthang.base.data.placeholder.PlaceholderSoundRepository
 import com.phamthang.base.data.video.VideoStoreImpl
 import com.phamthang.base.domain.catalog.EffectCatalog
@@ -55,7 +55,7 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindCharacterRepository(
-        placeholderCharacterRepository: PlaceholderCharacterRepository
+        characterRepositoryImpl: CharacterRepositoryImpl
     ): CharacterRepository
 
     @Binds

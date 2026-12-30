@@ -1,0 +1,968 @@
+{
+ "data": {
+  "characters": [
+   {
+    "id": 1,
+    "category": "Cartoon",
+    "code": "whale",
+    "thumbnail_url": "https://example.com/characters/v1/cartoon/whale.webp",
+    "gif_url": "https://example.com/characters/v1/cartoon/whale.gif",
+    "color": "#5190FF"
+   },
+   {
+    "id": 2,
+    "category": "Cartoon",
+    "code": "tiger",
+    "thumbnail_url": "https://example.com/characters/v1/cartoon/tiger.webp",
+    "gif_url": "https://example.com/characters/v1/cartoon/tiger.gif",
+    "color": "#FF802D"
+   },
+   {
+    "id": 3,
+    "category": "Cartoon",
+    "code": "frog",
+    "thumbnail_url": "https://example.com/characters/v1/cartoon/frog.webp",
+    "gif_url": "https://example.com/characters/v1/cartoon/frog.gif",
+    "color": "#A6FF2E"
+   },
+   {
+    "id": 4,
+    "category": "Cartoon",
+    "code": "koala",
+    "thumbnail_url": "https://example.com/characters/v1/cartoon/koala.webp",
+    "gif_url": "https://example.com/characters/v1/cartoon/koala.gif",
+    "color": "#8F66FF"
+   },
+   {
+    "id": 5,
+    "category": "Cartoon",
+    "code": "pig",
+    "thumbnail_url": "https://example.com/characters/v1/cartoon/pig.webp",
+    "gif_url": "https://example.com/characters/v1/cartoon/pig.gif",
+    "color": "#FF6668"
+   },
+   {
+    "id": 6,
+    "category": "Cartoon",
+    "code": "lion",
+    "thumbnail_url": "https://example.com/characters/v1/cartoon/lion.webp",
+    "gif_url": "https://example.com/characters/v1/cartoon/lion.gif",
+    "color": "#FF692E"
+   },
+   {
+    "id": 7,
+    "category": "Cartoon",
+    "code": "penguin",
+    "thumbnail_url": "https://example.com/characters/v1/cartoon/penguin.webp",
+    "gif_url": "https://example.com/characters/v1/cartoon/penguin.gif",
+    "color": "#327DFF"
+   },
+   {
+    "id": 8,
+    "category": "Cartoon",
+    "code": "bee",
+    "thumbnail_url": "https://example.com/characters/v1/cartoon/bee.webp",
+    "gif_url": "https://example.com/characters/v1/cartoon/bee.gif",
+    "color": "#FFB43E"
+   },
+   {
+    "id": 9,
+    "category": "Cartoon",
+    "code": "turtle",
+    "thumbnail_url": "https://example.com/characters/v1/cartoon/turtle.webp",
+    "gif_url": "https://example.com/characters/v1/cartoon/turtle.gif",
+    "color": "#66FFF3"
+   },
+   {
+    "id": 10,
+    "category": "Cartoon",
+    "code": "capybara",
+    "thumbnail_url": "https://example.com/characters/v1/cartoon/capybara.webp",
+    "gif_url": "https://example.com/characters/v1/cartoon/capybara.gif",
+    "color": "#FF8938"
+   },
+   {
+    "id": 11,
+    "category": "Cartoon",
+    "code": "bat",
+    "thumbnail_url": "https://example.com/characters/v1/cartoon/bat.webp",
+    "gif_url": "https://example.com/characters/v1/cartoon/bat.gif",
+    "color": "#DD66FF"
+   },
+   {
+    "id": 12,
+    "category": "Cartoon",
+    "code": "baby_turtle",
+    "thumbnail_url": "https://example.com/characters/v1/cartoon/baby_turtle.webp",
+    "gif_url": "https://example.com/characters/v1/cartoon/baby_turtle.gif",
+    "color": "#5DFFE9"
+   },
+   {
+    "id": 13,
+    "category": "Cartoon",
+    "code": "dragon",
+    "thumbnail_url": "https://example.com/characters/v1/cartoon/dragon.webp",
+    "gif_url": "https://example.com/characters/v1/cartoon/dragon.gif",
+    "color": "#66FFD4"
+   },
+   {
+    "id": 14,
+    "category": "Chibi",
+    "code": "chibi_01",
+    "thumbnail_url": "https://example.com/characters/v1/chibi/chibi_01.webp",
+    "gif_url": "https://example.com/characters/v1/chibi/chibi_01.gif",
+    "color": "#FF343D"
+   },
+   {
+    "id": 15,
+    "category": "Chibi",
+    "code": "chibi_02",
+    "thumbnail_url": "https://example.com/characters/v1/chibi/chibi_02.webp",
+    "gif_url": "https://example.com/characters/v1/chibi/chibi_02.gif",
+    "color": "#FF305F"
+   },
+   {
+    "id": 16,
+    "category": "Chibi",
+    "code": "chibi_03",
+    "thumbnail_url": "https://example.com/characters/v1/chibi/chibi_03.webp",
+    "gif_url": "https://example.com/characters/v1/chibi/chibi_03.gif",
+    "color": "#FF2A54"
+   },
+   {
+    "id": 17,
+    "category": "Chibi",
+    "code": "chibi_04",
+    "thumbnail_url": "https://example.com/characters/v1/chibi/chibi_04.webp",
+    "gif_url": "https://example.com/characters/v1/chibi/chibi_04.gif",
+    "color": "#FF353D"
+   },
+   {
+    "id": 18,
+    "category": "Chibi",
+    "code": "chibi_05",
+    "thumbnail_url": "https://example.com/characters/v1/chibi/chibi_05.webp",
+    "gif_url": "https://example.com/characters/v1/chibi/chibi_05.gif",
+    "color": "#B666FF"
+   },
+   {
+    "id": 19,
+    "category": "Chibi",
+    "code": "chibi_06",
+    "thumbnail_url": "https://example.com/characters/v1/chibi/chibi_06.webp",
+    "gif_url": "https://example.com/characters/v1/chibi/chibi_06.gif",
+    "color": "#FFC226"
+   },
+   {
+    "id": 20,
+    "category": "Chibi",
+    "code": "chibi_07",
+    "thumbnail_url": "https://example.com/characters/v1/chibi/chibi_07.webp",
+    "gif_url": "https://example.com/characters/v1/chibi/chibi_07.gif",
+    "color": "#FF7449"
+   },
+   {
+    "id": 21,
+    "category": "Chibi",
+    "code": "chibi_08",
+    "thumbnail_url": "https://example.com/characters/v1/chibi/chibi_08.webp",
+    "gif_url": "https://example.com/characters/v1/chibi/chibi_08.gif",
+    "color": "#FF6B0E"
+   },
+   {
+    "id": 22,
+    "category": "Chibi",
+    "code": "chibi_09",
+    "thumbnail_url": "https://example.com/characters/v1/chibi/chibi_09.webp",
+    "gif_url": "https://example.com/characters/v1/chibi/chibi_09.gif",
+    "color": "#9D4AFF"
+   },
+   {
+    "id": 23,
+    "category": "Chibi",
+    "code": "chibi_10",
+    "thumbnail_url": "https://example.com/characters/v1/chibi/chibi_10.webp",
+    "gif_url": "https://example.com/characters/v1/chibi/chibi_10.gif",
+    "color": "#7BE05A"
+   },
+   {
+    "id": 24,
+    "category": "Chibi",
+    "code": "chibi_11",
+    "thumbnail_url": "https://example.com/characters/v1/chibi/chibi_11.webp",
+    "gif_url": "https://example.com/characters/v1/chibi/chibi_11.gif",
+    "color": "#FF181D"
+   },
+   {
+    "id": 25,
+    "category": "Chibi",
+    "code": "chibi_12",
+    "thumbnail_url": "https://example.com/characters/v1/chibi/chibi_12.webp",
+    "gif_url": "https://example.com/characters/v1/chibi/chibi_12.gif",
+    "color": "#FF792D"
+   },
+   {
+    "id": 26,
+    "category": "Chibi",
+    "code": "chibi_13",
+    "thumbnail_url": "https://example.com/characters/v1/chibi/chibi_13.webp",
+    "gif_url": "https://example.com/characters/v1/chibi/chibi_13.gif",
+    "color": "#9855FF"
+   },
+   {
+    "id": 27,
+    "category": "Chibi",
+    "code": "chibi_14",
+    "thumbnail_url": "https://example.com/characters/v1/chibi/chibi_14.webp",
+    "gif_url": "https://example.com/characters/v1/chibi/chibi_14.gif",
+    "color": "#0FE8FF"
+   },
+   {
+    "id": 28,
+    "category": "Chibi",
+    "code": "chibi_15",
+    "thumbnail_url": "https://example.com/characters/v1/chibi/chibi_15.webp",
+    "gif_url": "https://example.com/characters/v1/chibi/chibi_15.gif",
+    "color": "#C2FF17"
+   },
+   {
+    "id": 29,
+    "category": "Chibi",
+    "code": "chibi_24",
+    "thumbnail_url": "https://example.com/characters/v1/chibi/chibi_24.webp",
+    "gif_url": "https://example.com/characters/v1/chibi/chibi_24.gif",
+    "color": "#B79BFF"
+   },
+   {
+    "id": 30,
+    "category": "Mecha",
+    "code": "beetle",
+    "thumbnail_url": "https://example.com/characters/v1/mecha/beetle.webp",
+    "gif_url": "https://example.com/characters/v1/mecha/beetle.gif",
+    "color": "#FFB524"
+   },
+   {
+    "id": 31,
+    "category": "Mecha",
+    "code": "ladybug",
+    "thumbnail_url": "https://example.com/characters/v1/mecha/ladybug.webp",
+    "gif_url": "https://example.com/characters/v1/mecha/ladybug.gif",
+    "color": "#FF4F41"
+   },
+   {
+    "id": 32,
+    "category": "Mecha",
+    "code": "peacock",
+    "thumbnail_url": "https://example.com/characters/v1/mecha/peacock.webp",
+    "gif_url": "https://example.com/characters/v1/mecha/peacock.gif",
+    "color": "#1FE0A8"
+   },
+   {
+    "id": 33,
+    "category": "Mecha",
+    "code": "crab",
+    "thumbnail_url": "https://example.com/characters/v1/mecha/crab.webp",
+    "gif_url": "https://example.com/characters/v1/mecha/crab.gif",
+    "color": "#FF4026"
+   },
+   {
+    "id": 34,
+    "category": "Mecha",
+    "code": "sheep",
+    "thumbnail_url": "https://example.com/characters/v1/mecha/sheep.webp",
+    "gif_url": "https://example.com/characters/v1/mecha/sheep.gif",
+    "color": "#C08BFF"
+   },
+   {
+    "id": 35,
+    "category": "Mecha",
+    "code": "seal",
+    "thumbnail_url": "https://example.com/characters/v1/mecha/seal.webp",
+    "gif_url": "https://example.com/characters/v1/mecha/seal.gif",
+    "color": "#66BFFF"
+   },
+   {
+    "id": 36,
+    "category": "Mecha",
+    "code": "hedgehog",
+    "thumbnail_url": "https://example.com/characters/v1/mecha/hedgehog.webp",
+    "gif_url": "https://example.com/characters/v1/mecha/hedgehog.gif",
+    "color": "#FF7B42"
+   },
+   {
+    "id": 37,
+    "category": "Mecha",
+    "code": "chameleon",
+    "thumbnail_url": "https://example.com/characters/v1/mecha/chameleon.webp",
+    "gif_url": "https://example.com/characters/v1/mecha/chameleon.gif",
+    "color": "#4EFFF3"
+   },
+   {
+    "id": 38,
+    "category": "Mecha",
+    "code": "rhino",
+    "thumbnail_url": "https://example.com/characters/v1/mecha/rhino.webp",
+    "gif_url": "https://example.com/characters/v1/mecha/rhino.gif",
+    "color": "#FF7E2B"
+   },
+   {
+    "id": 39,
+    "category": "Mecha",
+    "code": "duck",
+    "thumbnail_url": "https://example.com/characters/v1/mecha/duck.webp",
+    "gif_url": "https://example.com/characters/v1/mecha/duck.gif",
+    "color": "#FFA41B"
+   },
+   {
+    "id": 40,
+    "category": "Plush",
+    "code": "fox",
+    "thumbnail_url": "https://example.com/characters/v1/plush/fox.webp",
+    "gif_url": "https://example.com/characters/v1/plush/fox.gif",
+    "color": "#FF9D52"
+   },
+   {
+    "id": 41,
+    "category": "Plush",
+    "code": "bunny",
+    "thumbnail_url": "https://example.com/characters/v1/plush/bunny.webp",
+    "gif_url": "https://example.com/characters/v1/plush/bunny.gif",
+    "color": "#A9A2FF"
+   },
+   {
+    "id": 42,
+    "category": "Plush",
+    "code": "panda",
+    "thumbnail_url": "https://example.com/characters/v1/plush/panda.webp",
+    "gif_url": "https://example.com/characters/v1/plush/panda.gif",
+    "color": "#40CCFF"
+   },
+   {
+    "id": 43,
+    "category": "Plush",
+    "code": "axolotl",
+    "thumbnail_url": "https://example.com/characters/v1/plush/axolotl.webp",
+    "gif_url": "https://example.com/characters/v1/plush/axolotl.gif",
+    "color": "#FF64A3"
+   },
+   {
+    "id": 44,
+    "category": "Plush",
+    "code": "teddy_bear",
+    "thumbnail_url": "https://example.com/characters/v1/plush/teddy_bear.webp",
+    "gif_url": "https://example.com/characters/v1/plush/teddy_bear.gif",
+    "color": "#FFB94F"
+   },
+   {
+    "id": 45,
+    "category": "Plush",
+    "code": "unicorn",
+    "thumbnail_url": "https://example.com/characters/v1/plush/unicorn.webp",
+    "gif_url": "https://example.com/characters/v1/plush/unicorn.gif",
+    "color": "#C79BFF"
+   },
+   {
+    "id": 46,
+    "category": "Plush",
+    "code": "penguin",
+    "thumbnail_url": "https://example.com/characters/v1/plush/penguin.webp",
+    "gif_url": "https://example.com/characters/v1/plush/penguin.gif",
+    "color": "#327DFF"
+   },
+   {
+    "id": 47,
+    "category": "Plush",
+    "code": "bee",
+    "thumbnail_url": "https://example.com/characters/v1/plush/bee.webp",
+    "gif_url": "https://example.com/characters/v1/plush/bee.gif",
+    "color": "#FFBA3E"
+   },
+   {
+    "id": 48,
+    "category": "Plush",
+    "code": "capybara",
+    "thumbnail_url": "https://example.com/characters/v1/plush/capybara.webp",
+    "gif_url": "https://example.com/characters/v1/plush/capybara.gif",
+    "color": "#FF9644"
+   },
+   {
+    "id": 49,
+    "category": "Plush",
+    "code": "bat",
+    "thumbnail_url": "https://example.com/characters/v1/plush/bat.webp",
+    "gif_url": "https://example.com/characters/v1/plush/bat.gif",
+    "color": "#A766FF"
+   },
+   {
+    "id": 50,
+    "category": "Plush",
+    "code": "chick",
+    "thumbnail_url": "https://example.com/characters/v1/plush/chick.webp",
+    "gif_url": "https://example.com/characters/v1/plush/chick.gif",
+    "color": "#FFD264"
+   },
+   {
+    "id": 51,
+    "category": "Plush",
+    "code": "kitten",
+    "thumbnail_url": "https://example.com/characters/v1/plush/kitten.webp",
+    "gif_url": "https://example.com/characters/v1/plush/kitten.gif",
+    "color": "#A766FF"
+   },
+   {
+    "id": 52,
+    "category": "Roblox",
+    "code": "cool_crocodile",
+    "thumbnail_url": "https://example.com/characters/v1/roblox/cool_crocodile.webp",
+    "gif_url": "https://example.com/characters/v1/roblox/cool_crocodile.gif",
+    "color": "#82FF19"
+   },
+   {
+    "id": 53,
+    "category": "Roblox",
+    "code": "farmer_cow",
+    "thumbnail_url": "https://example.com/characters/v1/roblox/farmer_cow.webp",
+    "gif_url": "https://example.com/characters/v1/roblox/farmer_cow.gif",
+    "color": "#357CFF"
+   },
+   {
+    "id": 54,
+    "category": "Roblox",
+    "code": "scarf_giraffe",
+    "thumbnail_url": "https://example.com/characters/v1/roblox/scarf_giraffe.webp",
+    "gif_url": "https://example.com/characters/v1/roblox/scarf_giraffe.gif",
+    "color": "#FFBD2D"
+   },
+   {
+    "id": 55,
+    "category": "Roblox",
+    "code": "cool_flamingo",
+    "thumbnail_url": "https://example.com/characters/v1/roblox/cool_flamingo.webp",
+    "gif_url": "https://example.com/characters/v1/roblox/cool_flamingo.gif",
+    "color": "#FF3F87"
+   },
+   {
+    "id": 56,
+    "category": "Roblox",
+    "code": "ninja_raccoon",
+    "thumbnail_url": "https://example.com/characters/v1/roblox/ninja_raccoon.webp",
+    "gif_url": "https://example.com/characters/v1/roblox/ninja_raccoon.gif",
+    "color": "#862DFF"
+   },
+   {
+    "id": 57,
+    "category": "Roblox",
+    "code": "raccoon",
+    "thumbnail_url": "https://example.com/characters/v1/roblox/raccoon.webp",
+    "gif_url": "https://example.com/characters/v1/roblox/raccoon.gif",
+    "color": "#FFBB3B"
+   },
+   {
+    "id": 58,
+    "category": "Roblox",
+    "code": "crocodile",
+    "thumbnail_url": "https://example.com/characters/v1/roblox/crocodile.webp",
+    "gif_url": "https://example.com/characters/v1/roblox/crocodile.gif",
+    "color": "#0BFFAF"
+   },
+   {
+    "id": 59,
+    "category": "Roblox",
+    "code": "cow",
+    "thumbnail_url": "https://example.com/characters/v1/roblox/cow.webp",
+    "gif_url": "https://example.com/characters/v1/roblox/cow.gif",
+    "color": "#FF666E"
+   },
+   {
+    "id": 60,
+    "category": "Roblox",
+    "code": "giraffe",
+    "thumbnail_url": "https://example.com/characters/v1/roblox/giraffe.webp",
+    "gif_url": "https://example.com/characters/v1/roblox/giraffe.gif",
+    "color": "#FFA61D"
+   },
+   {
+    "id": 61,
+    "category": "Roblox",
+    "code": "flamingo",
+    "thumbnail_url": "https://example.com/characters/v1/roblox/flamingo.webp",
+    "gif_url": "https://example.com/characters/v1/roblox/flamingo.gif",
+    "color": "#FF546B"
+   },
+   {
+    "id": 62,
+    "category": "Roblox",
+    "code": "shark",
+    "thumbnail_url": "https://example.com/characters/v1/roblox/shark.webp",
+    "gif_url": "https://example.com/characters/v1/roblox/shark.gif",
+    "color": "#097FFF"
+   },
+   {
+    "id": 63,
+    "category": "Roblox",
+    "code": "monkey",
+    "thumbnail_url": "https://example.com/characters/v1/roblox/monkey.webp",
+    "gif_url": "https://example.com/characters/v1/roblox/monkey.gif",
+    "color": "#FF8A42"
+   },
+   {
+    "id": 64,
+    "category": "Roblox",
+    "code": "parrot",
+    "thumbnail_url": "https://example.com/characters/v1/roblox/parrot.webp",
+    "gif_url": "https://example.com/characters/v1/roblox/parrot.gif",
+    "color": "#FF2616"
+   },
+   {
+    "id": 65,
+    "category": "Roblox",
+    "code": "octopus",
+    "thumbnail_url": "https://example.com/characters/v1/roblox/octopus.webp",
+    "gif_url": "https://example.com/characters/v1/roblox/octopus.gif",
+    "color": "#D457FF"
+   },
+   {
+    "id": 66,
+    "category": "Roblox",
+    "code": "t_rex",
+    "thumbnail_url": "https://example.com/characters/v1/roblox/t_rex.webp",
+    "gif_url": "https://example.com/characters/v1/roblox/t_rex.gif",
+    "color": "#9CFF16"
+   },
+   {
+    "id": 67,
+    "category": "Toy Style",
+    "code": "toy_16",
+    "thumbnail_url": "https://example.com/characters/v1/toy_style/toy_16.webp",
+    "gif_url": "https://example.com/characters/v1/toy_style/toy_16.gif",
+    "color": "#14DCFF"
+   },
+   {
+    "id": 68,
+    "category": "Toy Style",
+    "code": "toy_17",
+    "thumbnail_url": "https://example.com/characters/v1/toy_style/toy_17.webp",
+    "gif_url": "https://example.com/characters/v1/toy_style/toy_17.gif",
+    "color": "#9B20FF"
+   },
+   {
+    "id": 69,
+    "category": "Toy Style",
+    "code": "toy_18",
+    "thumbnail_url": "https://example.com/characters/v1/toy_style/toy_18.webp",
+    "gif_url": "https://example.com/characters/v1/toy_style/toy_18.gif",
+    "color": "#FF7015"
+   },
+   {
+    "id": 70,
+    "category": "Toy Style",
+    "code": "toy_19",
+    "thumbnail_url": "https://example.com/characters/v1/toy_style/toy_19.webp",
+    "gif_url": "https://example.com/characters/v1/toy_style/toy_19.gif",
+    "color": "#4C98FF"
+   },
+   {
+    "id": 71,
+    "category": "Toy Style",
+    "code": "toy_20",
+    "thumbnail_url": "https://example.com/characters/v1/toy_style/toy_20.webp",
+    "gif_url": "https://example.com/characters/v1/toy_style/toy_20.gif",
+    "color": "#FF1C31"
+   },
+   {
+    "id": 72,
+    "category": "Toy Style",
+    "code": "toy_21",
+    "thumbnail_url": "https://example.com/characters/v1/toy_style/toy_21.webp",
+    "gif_url": "https://example.com/characters/v1/toy_style/toy_21.gif",
+    "color": "#FFA243"
+   },
+   {
+    "id": 73,
+    "category": "Toy Style",
+    "code": "toy_22",
+    "thumbnail_url": "https://example.com/characters/v1/toy_style/toy_22.webp",
+    "gif_url": "https://example.com/characters/v1/toy_style/toy_22.gif",
+    "color": "#FF668A"
+   },
+   {
+    "id": 74,
+    "category": "Toy Style",
+    "code": "toy_23",
+    "thumbnail_url": "https://example.com/characters/v1/toy_style/toy_23.webp",
+    "gif_url": "https://example.com/characters/v1/toy_style/toy_23.gif",
+    "color": "#7FE08A"
+   },
+   {
+    "id": 75,
+    "category": "Toy Style",
+    "code": "toy_25",
+    "thumbnail_url": "https://example.com/characters/v1/toy_style/toy_25.webp",
+    "gif_url": "https://example.com/characters/v1/toy_style/toy_25.gif",
+    "color": "#FF703B"
+   }
+  ],
+  "sets": [
+   {
+    "id": 1,
+    "category": "Cartoon",
+    "thumbnail_url": "https://example.com/character_sets/v1/cartoon/1.webp",
+    "fingers": {
+     "thumb": 11,
+     "index": 13,
+     "middle": 6,
+     "ring": 1,
+     "little": 8
+    }
+   },
+   {
+    "id": 2,
+    "category": "Cartoon",
+    "thumbnail_url": "https://example.com/character_sets/v1/cartoon/2.webp",
+    "fingers": {
+     "thumb": 9,
+     "index": 12,
+     "middle": 7,
+     "ring": 4,
+     "little": 1
+    }
+   },
+   {
+    "id": 3,
+    "category": "Cartoon",
+    "thumbnail_url": "https://example.com/character_sets/v1/cartoon/3.webp",
+    "fingers": {
+     "thumb": 3,
+     "index": 6,
+     "middle": 10,
+     "ring": 5,
+     "little": 2
+    }
+   },
+   {
+    "id": 4,
+    "category": "Cartoon",
+    "thumbnail_url": "https://example.com/character_sets/v1/cartoon/4.webp",
+    "fingers": {
+     "thumb": 13,
+     "index": 4,
+     "middle": 5,
+     "ring": 7,
+     "little": 11
+    }
+   },
+   {
+    "id": 5,
+    "category": "Cartoon",
+    "thumbnail_url": "https://example.com/character_sets/v1/cartoon/5.webp",
+    "fingers": {
+     "thumb": 2,
+     "index": 10,
+     "middle": 12,
+     "ring": 8,
+     "little": 9
+    }
+   },
+   {
+    "id": 6,
+    "category": "Chibi",
+    "thumbnail_url": "https://example.com/character_sets/v1/chibi/1.webp",
+    "fingers": {
+     "thumb": 27,
+     "index": 25,
+     "middle": 14,
+     "ring": 28,
+     "little": 16
+    }
+   },
+   {
+    "id": 7,
+    "category": "Chibi",
+    "thumbnail_url": "https://example.com/character_sets/v1/chibi/2.webp",
+    "fingers": {
+     "thumb": 26,
+     "index": 21,
+     "middle": 18,
+     "ring": 19,
+     "little": 23
+    }
+   },
+   {
+    "id": 8,
+    "category": "Chibi",
+    "thumbnail_url": "https://example.com/character_sets/v1/chibi/3.webp",
+    "fingers": {
+     "thumb": 17,
+     "index": 22,
+     "middle": 24,
+     "ring": 29,
+     "little": 20
+    }
+   },
+   {
+    "id": 9,
+    "category": "Chibi",
+    "thumbnail_url": "https://example.com/character_sets/v1/chibi/4.webp",
+    "fingers": {
+     "thumb": 29,
+     "index": 16,
+     "middle": 19,
+     "ring": 15,
+     "little": 18
+    }
+   },
+   {
+    "id": 10,
+    "category": "Chibi",
+    "thumbnail_url": "https://example.com/character_sets/v1/chibi/5.webp",
+    "fingers": {
+     "thumb": 23,
+     "index": 26,
+     "middle": 17,
+     "ring": 14,
+     "little": 27
+    }
+   },
+   {
+    "id": 11,
+    "category": "Mecha",
+    "thumbnail_url": "https://example.com/character_sets/v1/mecha/1.webp",
+    "fingers": {
+     "thumb": 37,
+     "index": 30,
+     "middle": 32,
+     "ring": 35,
+     "little": 39
+    }
+   },
+   {
+    "id": 12,
+    "category": "Mecha",
+    "thumbnail_url": "https://example.com/character_sets/v1/mecha/2.webp",
+    "fingers": {
+     "thumb": 38,
+     "index": 35,
+     "middle": 34,
+     "ring": 37,
+     "little": 36
+    }
+   },
+   {
+    "id": 13,
+    "category": "Mecha",
+    "thumbnail_url": "https://example.com/character_sets/v1/mecha/3.webp",
+    "fingers": {
+     "thumb": 31,
+     "index": 33,
+     "middle": 39,
+     "ring": 34,
+     "little": 30
+    }
+   },
+   {
+    "id": 14,
+    "category": "Mecha",
+    "thumbnail_url": "https://example.com/character_sets/v1/mecha/4.webp",
+    "fingers": {
+     "thumb": 32,
+     "index": 38,
+     "middle": 33,
+     "ring": 31,
+     "little": 35
+    }
+   },
+   {
+    "id": 15,
+    "category": "Mecha",
+    "thumbnail_url": "https://example.com/character_sets/v1/mecha/5.webp",
+    "fingers": {
+     "thumb": 30,
+     "index": 34,
+     "middle": 36,
+     "ring": 39,
+     "little": 37
+    }
+   },
+   {
+    "id": 16,
+    "category": "Plush",
+    "thumbnail_url": "https://example.com/character_sets/v1/plush/1.webp",
+    "fingers": {
+     "thumb": 46,
+     "index": 42,
+     "middle": 49,
+     "ring": 43,
+     "little": 47
+    }
+   },
+   {
+    "id": 17,
+    "category": "Plush",
+    "thumbnail_url": "https://example.com/character_sets/v1/plush/2.webp",
+    "fingers": {
+     "thumb": 40,
+     "index": 46,
+     "middle": 48,
+     "ring": 45,
+     "little": 51
+    }
+   },
+   {
+    "id": 18,
+    "category": "Plush",
+    "thumbnail_url": "https://example.com/character_sets/v1/plush/3.webp",
+    "fingers": {
+     "thumb": 44,
+     "index": 50,
+     "middle": 43,
+     "ring": 41,
+     "little": 40
+    }
+   },
+   {
+    "id": 19,
+    "category": "Plush",
+    "thumbnail_url": "https://example.com/character_sets/v1/plush/4.webp",
+    "fingers": {
+     "thumb": 42,
+     "index": 47,
+     "middle": 41,
+     "ring": 40,
+     "little": 48
+    }
+   },
+   {
+    "id": 20,
+    "category": "Plush",
+    "thumbnail_url": "https://example.com/character_sets/v1/plush/5.webp",
+    "fingers": {
+     "thumb": 51,
+     "index": 45,
+     "middle": 44,
+     "ring": 49,
+     "little": 50
+    }
+   },
+   {
+    "id": 21,
+    "category": "Roblox",
+    "thumbnail_url": "https://example.com/character_sets/v1/roblox/1.webp",
+    "fingers": {
+     "thumb": 52,
+     "index": 62,
+     "middle": 64,
+     "ring": 56,
+     "little": 60
+    }
+   },
+   {
+    "id": 22,
+    "category": "Roblox",
+    "thumbnail_url": "https://example.com/character_sets/v1/roblox/2.webp",
+    "fingers": {
+     "thumb": 57,
+     "index": 61,
+     "middle": 59,
+     "ring": 54,
+     "little": 55
+    }
+   },
+   {
+    "id": 23,
+    "category": "Roblox",
+    "thumbnail_url": "https://example.com/character_sets/v1/roblox/3.webp",
+    "fingers": {
+     "thumb": 58,
+     "index": 63,
+     "middle": 53,
+     "ring": 66,
+     "little": 65
+    }
+   },
+   {
+    "id": 24,
+    "category": "Roblox",
+    "thumbnail_url": "https://example.com/character_sets/v1/roblox/4.webp",
+    "fingers": {
+     "thumb": 59,
+     "index": 58,
+     "middle": 61,
+     "ring": 60,
+     "little": 63
+    }
+   },
+   {
+    "id": 25,
+    "category": "Roblox",
+    "thumbnail_url": "https://example.com/character_sets/v1/roblox/5.webp",
+    "fingers": {
+     "thumb": 65,
+     "index": 52,
+     "middle": 54,
+     "ring": 64,
+     "little": 66
+    }
+   },
+   {
+    "id": 26,
+    "category": "Toy Style",
+    "thumbnail_url": "https://example.com/character_sets/v1/toy_style/1.webp",
+    "fingers": {
+     "thumb": 70,
+     "index": 71,
+     "middle": 68,
+     "ring": 72,
+     "little": 73
+    }
+   },
+   {
+    "id": 27,
+    "category": "Toy Style",
+    "thumbnail_url": "https://example.com/character_sets/v1/toy_style/2.webp",
+    "fingers": {
+     "thumb": 67,
+     "index": 69,
+     "middle": 72,
+     "ring": 74,
+     "little": 70
+    }
+   },
+   {
+    "id": 28,
+    "category": "Toy Style",
+    "thumbnail_url": "https://example.com/character_sets/v1/toy_style/3.webp",
+    "fingers": {
+     "thumb": 73,
+     "index": 67,
+     "middle": 75,
+     "ring": 71,
+     "little": 69
+    }
+   },
+   {
+    "id": 29,
+    "category": "Toy Style",
+    "thumbnail_url": "https://example.com/character_sets/v1/toy_style/4.webp",
+    "fingers": {
+     "thumb": 72,
+     "index": 68,
+     "middle": 74,
+     "ring": 75,
+     "little": 71
+    }
+   },
+   {
+    "id": 30,
+    "category": "Toy Style",
+    "thumbnail_url": "https://example.com/character_sets/v1/toy_style/5.webp",
+    "fingers": {
+     "thumb": 69,
+     "index": 70,
+     "middle": 67,
+     "ring": 73,
+     "little": 68
+    }
+   }
+  ]
+ }
+}

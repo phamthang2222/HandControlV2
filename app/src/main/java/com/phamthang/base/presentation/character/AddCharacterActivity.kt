@@ -11,7 +11,7 @@ import com.phamthang.base.databinding.ActivityAddCharacterBinding
 import com.phamthang.base.domain.character.Finger
 import com.phamthang.base.domain.character.FingerSlot
 import com.phamthang.base.domain.character.Hand
-import com.phamthang.base.presentation.camera.PlainCameraActivity
+import com.phamthang.base.presentation.camera.CharacterCameraActivity
 import dagger.hilt.android.AndroidEntryPoint
 
 /** Puts a character on each finger of both hands. */
@@ -48,7 +48,8 @@ class AddCharacterActivity : BaseActivity<AddCharacterVM, ActivityAddCharacterBi
         binding.rvCharacters.adapter = characterAdapter
         fingers.forEach { (slot, view) -> view.tap { viewModel.onFingerClick(slot) } }
         binding.btnNext.tap {
-            startActivity(PlainCameraActivity.newIntent(this, R.drawable.img_add_character))
+            val cast = viewModel.uiState.value.placed
+            startActivity(CharacterCameraActivity.newIntent(this, cast, R.drawable.img_add_character))
         }
     }
 

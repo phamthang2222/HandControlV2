@@ -123,12 +123,12 @@ class TrackingReport @Inject constructor(
         period?.corrections?.add(distance)
     }
 
-    /** @param handFrame what was drawn, if anything */
+    /** @param seenMillis when the camera frame arrived that the drawn hands are from, or null without hands */
     @Synchronized
-    fun onDrawn(handFrame: HandFrame?) {
+    fun onDrawn(seenMillis: Long?) {
         val current = period ?: return
         // Without hands there is no delay to measure, but it still counts as a drawn picture.
-        current.draws.add(handFrame?.let { (clock.nowMillis() - it.timeMillis).toFloat() } ?: 0f)
+        current.draws.add(seenMillis?.let { (clock.nowMillis() - it).toFloat() } ?: 0f)
     }
 
     /** @param scale part of the full resolution */

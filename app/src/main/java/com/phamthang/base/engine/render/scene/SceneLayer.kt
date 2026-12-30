@@ -82,7 +82,7 @@ class SceneLayer(
         lastNanos = now
         val handFrame = handFrames.value
         val shown = opening.update(handFrame, step)
-        report.onDrawn(handFrame)
+        report.onDrawn(handFrame?.timeMillis)
         if (noise == 0 || wanted == failedScene) return
         preservingGlState {
             val current = programFor(wanted)

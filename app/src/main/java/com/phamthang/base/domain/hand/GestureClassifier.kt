@@ -17,7 +17,7 @@ class GestureClassifier {
      */
     fun classify(points: List<Vec3>, timeMillis: Long): HandGesture? {
         HandPoint.FINGERS.forEachIndexed { finger, base ->
-            isStraight[finger] = isStraight(points, base, wasStraight = isStraight[finger])
+            isStraight[finger] = isFingerStraight(points, base, wasStraight = isStraight[finger])
         }
         val seen = gestureOf(index = isStraight[0], middle = isStraight[1], isStraight[2], isStraight[3])
         if (seen != candidate) {
@@ -48,22 +48,7 @@ class GestureClassifier {
         else -> null
     }
 
-    /** Compares bones with each other, so it works however the hand is turned. */
-    private fun isStraight(points: List<Vec3>, base: Int, wasStraight: Boolean): Boolean {
-        val palm = (points[base] - points[HandPoint.WRIST]).normalizedOrNull() ?: return false
-        val lower = (points[base + 1] - points[base]).normalizedOrNull() ?: return false
-        val upper = (points[base + 3] - points[base + 1]).normalizedOrNull() ?: return false
-        val slack = if (wasStraight) SLACK else 0f
-        return (lower dot upper) > STRAIGHT_COSINE - slack && (palm dot lower) > RAISED_COSINE - slack
-    }
-
     private companion object {
-        const val STRAIGHT_COSINE = 0.75f
-        const val RAISED_COSINE = 0.5f
-
-        /** A straight finger has to bend this much further before it counts as bent. */
-        const val SLACK = 0.2f
-
         const val MILLIS_TO_CHANGE = 80L
         const val MILLIS_TO_LEAVE = 200L
 

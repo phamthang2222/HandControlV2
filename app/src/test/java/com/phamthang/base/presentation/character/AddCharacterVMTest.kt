@@ -21,8 +21,8 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class AddCharacterVMTest {
 
-    private val santa = FingerCharacter("santa", "Christmas", "santa.png")
-    private val rabbit = FingerCharacter("rabbit", "Animals", "rabbit.png")
+    private val santa = FingerCharacter("santa", "Christmas", "santa.webp", "santa.gif", 0xFF0000)
+    private val rabbit = FingerCharacter("rabbit", "Animals", "rabbit.webp", "rabbit.gif", 0x00FF00)
     private val fingers = FingerSlot.all
     private val repository = mockk<CharacterRepository> {
         coEvery { loadCharacters() } returns Result.success(listOf(santa, rabbit))

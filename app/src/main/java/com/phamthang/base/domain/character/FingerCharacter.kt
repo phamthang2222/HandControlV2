@@ -1,10 +1,36 @@
 package com.phamthang.base.domain.character
 
-/** A character that sits on a fingertip. [image] is the address of its picture. */
-data class FingerCharacter(val id: String, val category: String, val image: String)
+import java.io.File
 
-/** A ready-made choice of characters. [image] is the address of its picture. */
-data class CharacterSet(val id: String, val name: String, val image: String)
+/**
+ * A character that sits on a fingertip.
+ *
+ * @property image address of a small still picture
+ * @property animation address of the GIF that moves on the finger
+ * @property color of the trail that it leaves behind: red, green and blue, as in 0xFF8000
+ */
+data class FingerCharacter(
+    val id: String,
+    val category: String,
+    val image: String,
+    val animation: String,
+    val color: Int
+)
+
+/**
+ * A ready-made choice of characters, which is the same for both hands.
+ *
+ * @property image address of its picture
+ */
+data class CharacterSet(
+    val id: String,
+    val name: String,
+    val image: String,
+    val fingers: Map<Finger, FingerCharacter>
+)
+
+/** A character that is ready to show, with the file of its GIF. */
+data class CastMember(val character: FingerCharacter, val animation: File)
 
 enum class Hand { LEFT, RIGHT }
 

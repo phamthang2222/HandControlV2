@@ -80,11 +80,11 @@ class HandsFollower @Inject constructor() {
         lastDetectionMillis = lastFrameMillis
         // Where detection keeps up with the camera, there is nothing to smooth.
         turnSeconds = maxOf(0f, interval - SMOOTH_SECONDS) * TURN_PART
-        val window = Window(newest, frames.turn, viewAspect)
+        val window = ViewWindow(newest, frames.turn, viewAspect)
         slots.forEachIndexed { index, slot -> slot.onDetected(poses.getOrNull(index), frameNumber, window) }
     }
 
-    private fun Slot.onDetected(pose: HandPose?, frameNumber: Long, window: Window) {
+    private fun Slot.onDetected(pose: HandPose?, frameNumber: Long, window: ViewWindow) {
         val isNew = target == null
         target = pose
         if (pose == null) return
@@ -109,7 +109,7 @@ class HandsFollower @Inject constructor() {
     /** One pose for each place in the list, for the newest frame. */
     fun poses(viewAspect: Float): List<HandPose?> {
         val luma = frames.newest ?: return emptyList()
-        val window = Window(luma, frames.turn, viewAspect)
+        val window = ViewWindow(luma, frames.turn, viewAspect)
         return slots.map { slot ->
             slot.target?.copy(
                 center = slot.view(CENTER, window),
@@ -191,7 +191,7 @@ class HandsFollower @Inject constructor() {
         normal = (mixed - up * (mixed dot up)).normalizedOrNull() ?: pose.normal
     }
 
-    private fun Slot.view(point: Int, window: Window): ViewPoint {
+    private fun Slot.view(point: Int, window: ViewWindow): ViewPoint {
         val speedX = speed[2 * point]
         val speedY = speed[2 * point + 1]
         // Looking ahead makes a hand that is held still tremble, so only do it for one that moves.
@@ -202,7 +202,7 @@ class HandsFollower @Inject constructor() {
         )
     }
 
-    private fun HandPose.points(window: Window): FloatArray {
+    private fun HandPose.points(window: ViewWindow): FloatArray {
         // The length of the palm is relative to the height of the view.
         fun alongPalm(part: Float) =
             ViewPoint(center.x + up.x * size * part / window.viewAspect, center.y - up.y * size * part)
@@ -210,27 +210,6 @@ class HandsFollower @Inject constructor() {
         val points = FloatArray(2 * POINTS)
         inView.forEachIndexed { index, point -> window.toLuma(point, points, 2 * index) }
         return points
-    }
-
-    /** Goes between the view and the luma image. The view crops the image at the sides or at the top and bottom. */
-    private class Window(val luma: LumaPyramid, private val turn: ImageTurn, val viewAspect: Float) {
-        private val sensorAspect = luma.width / luma.height.toFloat()
-        private val imageAspect = if (turn.isSideways) 1 / sensorAspect else sensorAspect
-        private val visibleWidth = minOf(1f, viewAspect / imageAspect)
-        private val visibleHeight = minOf(1f, imageAspect / viewAspect)
-
-        fun toView(x: Float, y: Float): ViewPoint {
-            val upright = turn.toUpright((x + 0.5f) / luma.width, (y + 0.5f) / luma.height)
-            return ViewPoint((upright.x - 0.5f) / visibleWidth + 0.5f, (upright.y - 0.5f) / visibleHeight + 0.5f)
-        }
-
-        fun toLuma(point: ViewPoint, into: FloatArray, at: Int) {
-            val sensor = turn.toSensor(
-                (point.x - 0.5f) * visibleWidth + 0.5f, (point.y - 0.5f) * visibleHeight + 0.5f
-            )
-            into[at] = sensor.x * luma.width - 0.5f
-            into[at + 1] = sensor.y * luma.height - 0.5f
-        }
     }
 
     private companion object {

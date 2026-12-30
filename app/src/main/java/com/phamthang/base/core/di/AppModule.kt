@@ -7,6 +7,8 @@ import android.util.Log
 import com.phamthang.base.BuildConfig
 import com.phamthang.base.data.catalog.CatalogApi
 import com.phamthang.base.data.catalog.CatalogFolder
+import com.phamthang.base.data.character.CharacterApi
+import com.phamthang.base.data.character.CharacterFolder
 import com.phamthang.base.domain.hand.BackgroundThread
 import com.phamthang.base.domain.hand.DeviceName
 import com.phamthang.base.domain.hand.DiagnosticLogger
@@ -61,14 +63,25 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideCatalogApi(): CatalogApi = Retrofit.Builder()
+    fun provideRetrofit(): Retrofit = Retrofit.Builder()
         .baseUrl(BuildConfig.EFFECT_SERVER)
         .addConverterFactory(GsonConverterFactory.create())
         .build()
-        .create(CatalogApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideCatalogApi(retrofit: Retrofit): CatalogApi = retrofit.create(CatalogApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideCharacterApi(retrofit: Retrofit): CharacterApi = retrofit.create(CharacterApi::class.java)
 
     /** Not backed up, as everything in it can be downloaded again. */
     @Provides
     fun provideCatalogFolder(@ApplicationContext context: Context): CatalogFolder =
         CatalogFolder(File(context.noBackupFilesDir, "effects"))
+
+    @Provides
+    fun provideCharacterFolder(@ApplicationContext context: Context): CharacterFolder =
+        CharacterFolder(File(context.noBackupFilesDir, "characters"))
 }
