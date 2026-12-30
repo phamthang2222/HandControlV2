@@ -56,6 +56,7 @@ class CharacterCameraVMTest {
             )
         ),
         mockk(),
+        mockk(),
         repository,
         mockk<TrackFingersUseCase>(relaxed = true)
     )

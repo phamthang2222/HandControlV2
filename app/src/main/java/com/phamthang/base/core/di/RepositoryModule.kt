@@ -6,7 +6,8 @@ import com.phamthang.base.data.collection.CollectionRepositoryImpl
 import com.phamthang.base.data.effect.EffectRepositoryImpl
 import com.phamthang.base.data.hand.MediaPipeHandDetector
 import com.phamthang.base.data.local.AppPreferencesImpl
-import com.phamthang.base.data.placeholder.PlaceholderSoundRepository
+import com.phamthang.base.data.sound.Media3SoundMixer
+import com.phamthang.base.data.sound.RawSoundRepository
 import com.phamthang.base.data.video.VideoStoreImpl
 import com.phamthang.base.domain.catalog.EffectCatalog
 import com.phamthang.base.domain.character.CharacterRepository
@@ -14,6 +15,7 @@ import com.phamthang.base.domain.collection.CollectionRepository
 import com.phamthang.base.domain.effect.EffectRepository
 import com.phamthang.base.domain.hand.HandDetector
 import com.phamthang.base.domain.preferences.AppPreferences
+import com.phamthang.base.domain.sound.SoundMixer
 import com.phamthang.base.domain.sound.SoundRepository
 import com.phamthang.base.domain.video.VideoStore
 import dagger.Binds
@@ -60,9 +62,11 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
-    abstract fun bindSoundRepository(
-        placeholderSoundRepository: PlaceholderSoundRepository
-    ): SoundRepository
+    abstract fun bindSoundRepository(rawSoundRepository: RawSoundRepository): SoundRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSoundMixer(media3SoundMixer: Media3SoundMixer): SoundMixer
 
     // Not a singleton: every camera screen loads and closes its own model.
     @Binds
