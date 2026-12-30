@@ -183,6 +183,7 @@ class FingersFollower @Inject constructor() {
                 number = slot.number,
                 hand = if (slot.isLeft()) Hand.LEFT else Hand.RIGHT,
                 size = slot.size,
+                palm = slot.palmIn(window),
                 tips = Finger.entries.map { finger ->
                     Fingertip(
                         finger = finger,
@@ -272,6 +273,15 @@ class FingersFollower @Inject constructor() {
         )
     }
 
+    private fun Slot.palmIn(window: ViewWindow): ViewPoint {
+        val wrist = view(WRIST, window)
+        val base = view(MIDDLE_BASE, window)
+        return ViewPoint(
+            wrist.x + (base.x - wrist.x) * PALM_PLACE,
+            wrist.y + (base.y - wrist.y) * PALM_PLACE
+        )
+    }
+
     /** Between the middles of two palms. */
     private fun distance(first: FloatArray, second: FloatArray) = hypot(
         (first[2 * WRIST] + first[2 * MIDDLE_BASE] - second[2 * WRIST] - second[2 * MIDDLE_BASE]) / 2,
@@ -287,6 +297,9 @@ class FingersFollower @Inject constructor() {
         const val WRIST = 0
         const val MIDDLE_BASE = 2
         const val PALM_POINTS = 4
+
+        /** On the way from the wrist to the middle finger, from 0 to 1. */
+        const val PALM_PLACE = 0.65f
         const val FINGERS = 5
         const val POINTS = PALM_POINTS + 2 * FINGERS
         val FOLLOWED = listOf(HandPoint.WRIST, HandPoint.INDEX_BASE, HandPoint.MIDDLE_BASE, HandPoint.LITTLE_BASE) +

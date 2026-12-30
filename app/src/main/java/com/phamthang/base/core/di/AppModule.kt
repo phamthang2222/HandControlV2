@@ -9,6 +9,7 @@ import com.phamthang.base.data.catalog.CatalogApi
 import com.phamthang.base.data.catalog.CatalogFolder
 import com.phamthang.base.data.character.CharacterApi
 import com.phamthang.base.data.character.CharacterFolder
+import com.phamthang.base.data.network.RetryInterceptor
 import com.phamthang.base.domain.hand.BackgroundThread
 import com.phamthang.base.domain.hand.DeviceName
 import com.phamthang.base.domain.hand.DiagnosticLogger
@@ -21,6 +22,8 @@ import dagger.hilt.components.SingletonComponent
 import java.io.File
 import java.util.concurrent.Executors
 import javax.inject.Singleton
+import okhttp3.Dispatcher
+import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
@@ -62,7 +65,16 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideRetrofit(): Retrofit = Retrofit.Builder()
+    fun provideHttpClient(logger: DiagnosticLogger): OkHttpClient = OkHttpClient.Builder()
+        .addInterceptor(RetryInterceptor(logger))
+        // All requests go to one server. Two hands can need ten characters at once.
+        .dispatcher(Dispatcher().apply { maxRequestsPerHost = 10 })
+        .build()
+
+    @Provides
+    @Singleton
+    fun provideRetrofit(client: OkHttpClient): Retrofit = Retrofit.Builder()
+        .client(client)
         .baseUrl(BuildConfig.EFFECT_SERVER)
         .addConverterFactory(GsonConverterFactory.create())
         .build()

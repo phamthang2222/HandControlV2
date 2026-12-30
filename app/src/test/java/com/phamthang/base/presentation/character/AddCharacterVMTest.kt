@@ -1,12 +1,17 @@
 package com.phamthang.base.presentation.character
 
+import com.phamthang.base.domain.character.CharacterLibrary
 import com.phamthang.base.domain.character.CharacterRepository
 import com.phamthang.base.domain.character.FingerCharacter
 import com.phamthang.base.domain.character.FingerSlot
 import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -25,7 +30,8 @@ class AddCharacterVMTest {
     private val rabbit = FingerCharacter("rabbit", "Animals", "rabbit.webp", "rabbit.gif", 0x00FF00)
     private val fingers = FingerSlot.all
     private val repository = mockk<CharacterRepository> {
-        coEvery { loadCharacters() } returns Result.success(listOf(santa, rabbit))
+        every { library } returns MutableStateFlow(CharacterLibrary(listOf(santa, rabbit), emptyList()))
+        coEvery { loadAnimation(any()) } returns Result.success(File("character.gif"))
     }
 
     private val state get() = viewModel.uiState.value
@@ -73,5 +79,12 @@ class AddCharacterVMTest {
         viewModel.onCharacterClick(rabbit)
         assertEquals(rabbit, state.placed[fingers[3]])
         assertNull(state.target)
+    }
+
+    @Test
+    fun `gets a character as soon as it is chosen`() {
+        coVerify(exactly = 0) { repository.loadAnimation(any()) }
+        viewModel.onCharacterClick(rabbit)
+        coVerify(exactly = 1) { repository.loadAnimation(rabbit) }
     }
 }

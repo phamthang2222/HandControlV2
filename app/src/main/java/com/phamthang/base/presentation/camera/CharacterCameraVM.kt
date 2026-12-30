@@ -56,10 +56,13 @@ class CharacterCameraVM @Inject constructor(
     fun loadCast() {
         loading?.cancel()
         loading = viewModelScope.launch {
-            val characters = characterRepository.loadCharacters()
-                .onFailure { _uiState.update { it.copy(hasFailed = true) } }
-                .getOrNull() ?: return@launch
-            characters.filter { it.id in chosen.values }.forEach { launch { load(it) } }
+            if (characterRepository.library.value == null) characterRepository.refresh()
+            val library = characterRepository.library.value
+            if (library == null) {
+                _uiState.update { it.copy(hasFailed = true) }
+                return@launch
+            }
+            library.characters.filter { it.id in chosen.values }.forEach { launch { load(it) } }
         }
     }
 

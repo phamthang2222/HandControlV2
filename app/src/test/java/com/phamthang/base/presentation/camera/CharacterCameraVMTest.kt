@@ -1,6 +1,7 @@
 package com.phamthang.base.presentation.camera
 
 import androidx.lifecycle.SavedStateHandle
+import com.phamthang.base.domain.character.CharacterLibrary
 import com.phamthang.base.domain.character.CharacterRepository
 import com.phamthang.base.domain.character.Finger
 import com.phamthang.base.domain.character.FingerCharacter
@@ -9,12 +10,14 @@ import com.phamthang.base.domain.character.Hand
 import com.phamthang.base.domain.hand.TrackFingersUseCase
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -35,7 +38,7 @@ class CharacterCameraVMTest {
     private val rightThumb = FingerSlot(Hand.RIGHT, Finger.THUMB)
     private val rightIndex = FingerSlot(Hand.RIGHT, Finger.INDEX)
     private val repository = mockk<CharacterRepository> {
-        coEvery { loadCharacters() } returns Result.success(listOf(whale, tiger, lion))
+        every { library } returns MutableStateFlow(CharacterLibrary(listOf(whale, tiger, lion), emptyList()))
         coEvery { loadAnimation(any()) } answers { Result.success(File(firstArg<FingerCharacter>().animation)) }
     }
 
@@ -89,5 +92,20 @@ class CharacterCameraVMTest {
         viewModel.loadCast()
         assertEquals(3, viewModel.cast().size)
         assertFalse(viewModel.uiState.value.hasFailed)
+    }
+
+    @Test
+    fun `asks for the list when it is not there yet`() {
+        val library = MutableStateFlow<CharacterLibrary?>(null)
+        every { repository.library } returns library
+        coEvery { repository.refresh() } returns Result.failure(IOException())
+        val viewModel = viewModel()
+        assertTrue(viewModel.uiState.value.hasFailed)
+        coEvery { repository.refresh() } answers {
+            library.value = CharacterLibrary(listOf(whale, tiger, lion), emptyList())
+            Result.success(Unit)
+        }
+        viewModel.loadCast()
+        assertEquals(3, viewModel.cast().size)
     }
 }
