@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<inset xmlns:android="http://schemas.android.com/apk/res/android" android:inset="3dp">
-    <shape android:shape="oval">
-        <solid android:color="#F8F8FD" />
-        <size
-            android:width="18dp"
-            android:height="18dp" />
-    </shape>
-</inset>
+<!-- Not an inset: SwitchCompat would make the track smaller by the same amount. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:bottom="3dp"
+        android:top="3dp">
+        <shape android:shape="oval">
+            <solid android:color="#F8F8FD" />
+            <size
+                android:width="18dp"
+                android:height="18dp" />
+        </shape>
+    </item>
+</layer-list>
