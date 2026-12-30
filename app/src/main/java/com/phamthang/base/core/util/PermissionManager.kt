@@ -4,7 +4,6 @@ import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
-import android.os.Build
 import androidx.activity.result.ActivityResultLauncher
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -17,15 +16,11 @@ import kotlin.let
 
 object PermissionManager {
 
-    val PERMISSION_IN_APP: Array<String> = buildList {
-        add(Manifest.permission.CAMERA)
-        add(Manifest.permission.POST_NOTIFICATIONS)
-        add(Manifest.permission.RECORD_AUDIO)
-
-        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
-            add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-        }
-    }.toTypedArray()
+    /** Captures are saved in the folder of the app, so the storage permission is not needed. */
+    val PERMISSION_IN_APP: Array<String> = arrayOf(
+        Manifest.permission.CAMERA,
+        Manifest.permission.RECORD_AUDIO
+    )
 
     /**
      * Kiểm tra nếu tất cả các quyền đều được cấp.

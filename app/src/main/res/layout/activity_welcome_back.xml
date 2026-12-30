@@ -12,6 +12,7 @@
         android:gravity="center"
         android:orientation="vertical"
         android:paddingStart="16dp"
+        android:paddingTop="53dp"
         android:paddingEnd="16dp">
 
         <ImageView
@@ -23,7 +24,9 @@
         <TextView
             style="@style/AppText.Heading"
             android:layout_width="match_parent"
+            android:layout_marginTop="8dp"
             android:gravity="center"
+            android:minHeight="32dp"
             android:text="@string/welcome" />
 
         <TextView

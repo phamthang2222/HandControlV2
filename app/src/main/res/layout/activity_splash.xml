@@ -27,25 +27,32 @@
         android:layout_width="184dp"
         android:layout_height="184dp"
         android:background="@drawable/img_logo_glow"
-        app:layout_constraintBottom_toBottomOf="@id/imgLogo"
-        app:layout_constraintEnd_toEndOf="@id/imgLogo"
-        app:layout_constraintStart_toStartOf="@id/imgLogo"
-        app:layout_constraintTop_toTopOf="@id/imgLogo" />
+        app:layout_constraintBottom_toBottomOf="@id/logoBorder"
+        app:layout_constraintEnd_toEndOf="@id/logoBorder"
+        app:layout_constraintStart_toStartOf="@id/logoBorder"
+        app:layout_constraintTop_toTopOf="@id/logoBorder" />
+
+    <View
+        android:id="@+id/logoBorder"
+        android:layout_width="136dp"
+        android:layout_height="136dp"
+        android:background="@drawable/bg_logo_border"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/guideline" />
 
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/imgLogo"
-        android:layout_width="136dp"
-        android:layout_height="136dp"
+        android:layout_width="128dp"
+        android:layout_height="128dp"
         android:contentDescription="@string/app_name"
-        android:padding="2dp"
         android:scaleType="centerCrop"
         android:src="@drawable/logo"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/guideline"
-        app:shapeAppearanceOverlay="@style/shape_16dp"
-        app:strokeColor="@color/color_CD63FB"
-        app:strokeWidth="4dp" />
+        app:layout_constraintBottom_toBottomOf="@id/logoBorder"
+        app:layout_constraintEnd_toEndOf="@id/logoBorder"
+        app:layout_constraintStart_toStartOf="@id/logoBorder"
+        app:layout_constraintTop_toTopOf="@id/logoBorder"
+        app:shapeAppearanceOverlay="@style/ShapeR12" />
 
     <TextView
         android:id="@+id/textView"
@@ -64,7 +71,7 @@
         app:autoSizeTextType="uniform"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/imgLogo" />
+        app:layout_constraintTop_toBottomOf="@id/logoBorder" />
 
     <LinearLayout
         android:id="@+id/layout_load_ads"
@@ -81,24 +88,26 @@
             android:id="@+id/tvPercent"
             style="@style/AppText.Subtitle"
             android:gravity="center"
+            android:minHeight="20dp"
             android:text="@string/loading"
             android:textSize="14sp" />
 
-        <com.google.android.material.progressindicator.LinearProgressIndicator
+        <ProgressBar
             android:id="@+id/progress_indicator"
+            style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="233dp"
-            android:layout_height="wrap_content"
+            android:layout_height="4dp"
             android:layout_marginTop="12dp"
             android:max="100"
-            app:indicatorColor="@color/color_9404D3"
-            app:trackColor="@color/white"
-            app:trackCornerRadius="2dp"
-            app:trackThickness="4dp" />
+            android:maxHeight="4dp"
+            android:minHeight="4dp"
+            android:progressDrawable="@drawable/progress_splash" />
 
         <TextView
             style="@style/AppText.Small"
             android:layout_marginTop="12dp"
             android:gravity="center"
+            android:minHeight="16dp"
             android:text="@string/this_action_may_contain_advertising"
             android:textColor="@color/color_E8E8E8" />
     </LinearLayout>

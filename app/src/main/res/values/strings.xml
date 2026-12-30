@@ -75,9 +75,6 @@
     <string name="next">Next</string>
     <string name="permission_camera">Camera</string>
     <string name="permission_microphone">Microphone</string>
-    <string name="permission_notification">Notification</string>
-    <string name="permission_storage">Storage</string>
-    <string name="permission_overlay">Display over other apps</string>
     <!-- Home -->
     <string name="logo_hand" translatable="false">Hand</string>
     <string name="logo_magic" translatable="false">Magic</string>
