@@ -12,7 +12,6 @@ import com.phamthang.base.presentation.feature.ListUiState
 import com.phamthang.base.presentation.feature.showProgress
 import dagger.hilt.android.AndroidEntryPoint
 
-/** The sets of Finger Character. The first card is for choosing a character for each finger. */
 @AndroidEntryPoint
 class CharacterListActivity : BaseActivity<CharacterListVM, ActivityFeatureListBinding>() {
 
@@ -41,12 +40,10 @@ class CharacterListActivity : BaseActivity<CharacterListVM, ActivityFeatureListB
     private fun render(state: ListUiState<CharacterSet>) {
         binding.showProgress(state, onRetry = viewModel::load)
         if (state !is ListUiState.Ready) return
-        val addCharacter =
-            FeatureItem(ADD_CHARACTER, getString(R.string.add_character), R.drawable.img_add_character)
+        val addCharacter = FeatureItem(ADD_CHARACTER, getString(R.string.add_character), R.drawable.img_add_character)
         adapter.submitList(listOf(addCharacter) + state.items.map { FeatureItem(it.id, it.name, it.image) })
     }
 
-    /** The list from last time works offline, so losing the connection must not cover it. */
     override fun onNetworkChanged(isConnected: Boolean) = Unit
 
     private companion object {

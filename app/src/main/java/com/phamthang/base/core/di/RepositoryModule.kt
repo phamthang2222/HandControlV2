@@ -64,7 +64,6 @@ abstract class RepositoryModule {
         placeholderSoundRepository: PlaceholderSoundRepository
     ): SoundRepository
 
-    // Not a singleton: every camera screen loads and closes its own model.
     @Binds
     abstract fun bindHandDetector(mediaPipeHandDetector: MediaPipeHandDetector): HandDetector
 }

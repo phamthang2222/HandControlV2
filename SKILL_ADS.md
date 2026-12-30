@@ -94,7 +94,6 @@ Dựa vào mô tả trong cột **Placement** trên Google Sheet để chọn `N
       adsKeyMain = Constants.AdsKey.<ads_key>,
       type = NativeType.<TYPE>
   )
-  binding.frAds.setupCtaZoomAnimation()
   ```
 
 - **Quy tắc riêng cho `NativeType.NATIVE_DROPDOWN`** (ví dụ: `native_home_dropdown`, `native_play_dropdown`, `native_search_dropdown`, `native_continue_watching_dropdown`):

@@ -32,7 +32,6 @@ object AppModule {
     @Singleton
     fun provideMonotonicClock(): MonotonicClock = MonotonicClock(System::nanoTime)
 
-    /** Not a singleton: every camera screen has its own and closes it. */
     @Provides
     fun provideBackgroundThread(): BackgroundThread = object : BackgroundThread {
         private val executor = Executors.newSingleThreadExecutor { Thread(it, "hand-detection") }
@@ -76,7 +75,6 @@ object AppModule {
     @Singleton
     fun provideCharacterApi(retrofit: Retrofit): CharacterApi = retrofit.create(CharacterApi::class.java)
 
-    /** Not backed up, as everything in it can be downloaded again. */
     @Provides
     fun provideCatalogFolder(@ApplicationContext context: Context): CatalogFolder =
         CatalogFolder(File(context.noBackupFilesDir, "effects"))
