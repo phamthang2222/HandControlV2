@@ -63,3 +63,4 @@
 
 # Read and written as JSON
 -keep class com.phamthang.base.data.catalog.*Dto { *; }
+-keep class com.phamthang.base.data.character.*Dto { *; }
