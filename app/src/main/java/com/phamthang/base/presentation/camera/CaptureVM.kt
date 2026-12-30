@@ -2,6 +2,7 @@ package com.phamthang.base.presentation.camera
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.phamthang.base.domain.sound.Mix
 import com.phamthang.base.domain.sound.Sound
 import com.phamthang.base.domain.sound.SoundMixer
 import com.phamthang.base.domain.video.VideoStore
@@ -63,7 +64,7 @@ abstract class CaptureVM(
 
     fun onRecordingStopping() {
         timer?.cancel()
-        show(RecordingState.Saving)
+        show(RecordingState.Saving())
     }
 
     fun onRecordingFinished() {
@@ -74,16 +75,24 @@ abstract class CaptureVM(
     /** Puts the chosen music into a new video. Without the music, the video is still worth keeping. */
     fun onRecordingSaved(video: File) {
         onRecordingStopping()
+        val sound = uiState.value.capture.sound
+        if (sound == null) {
+            onVideoReady(video)
+            return
+        }
         viewModelScope.launch {
-            val mixed = uiState.value.capture.sound?.let { soundMixer.mix(video, it) }
-            updateCapture {
-                it.copy(
-                    recording = RecordingState.Idle,
-                    newCapture = mixed?.getOrNull() ?: video,
-                    hasMixFailed = mixed?.isFailure == true
-                )
+            soundMixer.mix(video, sound).collect { mix ->
+                when (mix) {
+                    is Mix.Running -> show(RecordingState.Saving(mix.percent))
+                    is Mix.Ready -> onVideoReady(mix.video)
+                    is Mix.Failed -> onVideoReady(video, hasMixFailed = true)
+                }
             }
         }
+    }
+
+    private fun onVideoReady(video: File, hasMixFailed: Boolean = false) = updateCapture {
+        it.copy(recording = RecordingState.Idle, newCapture = video, hasMixFailed = hasMixFailed)
     }
 
     fun onPhotoSaved(photo: File) = updateCapture { it.copy(newCapture = photo) }

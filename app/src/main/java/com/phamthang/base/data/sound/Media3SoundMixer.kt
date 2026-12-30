@@ -3,6 +3,8 @@ package com.phamthang.base.data.sound
 import android.content.Context
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.os.SystemClock
+import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
@@ -16,7 +18,9 @@ import androidx.media3.transformer.EditedMediaItemSequence
 import androidx.media3.transformer.Effects
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
+import androidx.media3.transformer.ProgressHolder
 import androidx.media3.transformer.Transformer
+import com.phamthang.base.domain.sound.Mix
 import com.phamthang.base.domain.sound.Sound
 import com.phamthang.base.domain.sound.SoundMixer
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -26,6 +30,11 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.ProducerScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 
@@ -35,20 +44,40 @@ class Media3SoundMixer @Inject constructor(
     @param:ApplicationContext private val context: Context
 ) : SoundMixer {
 
-    override suspend fun mix(video: File, sound: Sound): Result<File> {
+    override fun mix(video: File, sound: Sound): Flow<Mix> = channelFlow {
         val output = File(video.parentFile, "${video.nameWithoutExtension}_music.${video.extension}")
-        return try {
+        val start = SystemClock.elapsedRealtime()
+        try {
             val hasVoice = withContext(Dispatchers.IO) { hasAudio(video) }
             // Transformer reports to the thread that it was started on, and works on its own.
-            withContext(Dispatchers.Main) { export(composition(video, sound, hasVoice), output) }
+            withContext(Dispatchers.Main) {
+                val transformer = Transformer.Builder(context).setAudioMimeType(MimeTypes.AUDIO_AAC).build()
+                val progress = launch { reportProgress(transformer) }
+                try {
+                    transformer.export(composition(video, sound, hasVoice), output)
+                } finally {
+                    progress.cancel()
+                }
+            }
+            Log.d(TAG, "Added the music in ${SystemClock.elapsedRealtime() - start} ms")
             video.delete()
-            Result.success(output)
+            send(Mix.Ready(output))
         } catch (e: CancellationException) {
             output.delete()
             throw e
         } catch (e: Exception) {
             output.delete()
-            Result.failure(e)
+            send(Mix.Failed(e))
+        }
+    }
+
+    private suspend fun ProducerScope<Mix>.reportProgress(transformer: Transformer) {
+        val holder = ProgressHolder()
+        while (true) {
+            if (transformer.getProgress(holder) == Transformer.PROGRESS_STATE_AVAILABLE) {
+                send(Mix.Running(holder.progress))
+            }
+            delay(PROGRESS_INTERVAL)
         }
     }
 
@@ -88,30 +117,29 @@ class Media3SoundMixer @Inject constructor(
         return Effects(listOf<AudioProcessor>(mixing), emptyList())
     }
 
-    private suspend fun export(composition: Composition, output: File) =
+    private suspend fun Transformer.export(composition: Composition, output: File) =
         suspendCancellableCoroutine { continuation ->
-            val transformer = Transformer.Builder(context)
-                .setAudioMimeType(MimeTypes.AUDIO_AAC)
-                .addListener(object : Transformer.Listener {
-                    override fun onCompleted(composition: Composition, exportResult: ExportResult) {
-                        if (continuation.isActive) continuation.resume(Unit)
-                    }
+            addListener(object : Transformer.Listener {
+                override fun onCompleted(composition: Composition, exportResult: ExportResult) {
+                    if (continuation.isActive) continuation.resume(Unit)
+                }
 
-                    override fun onError(
-                        composition: Composition,
-                        exportResult: ExportResult,
-                        exportException: ExportException
-                    ) {
-                        if (continuation.isActive) continuation.resumeWithException(exportException)
-                    }
-                })
-                .build()
+                override fun onError(
+                    composition: Composition,
+                    exportResult: ExportResult,
+                    exportException: ExportException
+                ) {
+                    if (continuation.isActive) continuation.resumeWithException(exportException)
+                }
+            })
             // The screen's scope is cancelled on the main thread, where cancel() has to be called.
-            continuation.invokeOnCancellation { transformer.cancel() }
-            transformer.start(composition, output.path)
+            continuation.invokeOnCancellation { cancel() }
+            start(composition, output.path)
         }
 
     private companion object {
+        const val TAG = "SoundMixer"
+        const val PROGRESS_INTERVAL = 100L
         const val STEREO = 2
         const val FULL_VOLUME = 1f
         const val VOLUME_UNDER_VOICE = 0.4f
