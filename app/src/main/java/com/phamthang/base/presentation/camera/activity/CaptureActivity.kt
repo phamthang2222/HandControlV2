@@ -22,10 +22,8 @@ import com.phamthang.base.presentation.camera.CaptureState
 import com.phamthang.base.presentation.camera.CaptureVM
 import com.phamthang.base.presentation.camera.RecordingState
 import com.phamthang.base.presentation.camera.SoundSheet
-import java.io.File
 import com.phamthang.base.engine.sound.SoundPlayer
 
-/** A camera screen that records videos and takes photos. Subclasses add what is drawn on top. */
 abstract class CaptureActivity<VM : CaptureVM> : BaseActivity<VM, ActivityCameraBinding>() {
 
     protected lateinit var camera: CameraController
@@ -88,7 +86,6 @@ abstract class CaptureActivity<VM : CaptureVM> : BaseActivity<VM, ActivityCamera
         super.onDestroy()
     }
 
-    /** The camera works offline, so losing the connection must not cover it. */
     override fun onNetworkChanged(isConnected: Boolean) = Unit
 
     private fun startCamera() {

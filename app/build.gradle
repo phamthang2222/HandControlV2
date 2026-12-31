@@ -19,7 +19,6 @@ android {
         targetSdk 37
         versionCode 100
         versionName "1.0.0"
-        // The server with the effects, with a slash at the end. Set it in gradle.properties.
         buildConfigField "String", "EFFECT_SERVER", "\"${project.property('effectServer')}\""
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -32,8 +31,8 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
-            minifyEnabled false
-            shrinkResources false
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
