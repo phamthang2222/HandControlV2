@@ -56,7 +56,7 @@ com.phamthang.base
 │   ├── camera/         # CameraController, CameraViewController, ReopenPolicy
 │   └── render/         # FilamentStage, EffectLayer, EffectOverlayFilter, CameraMeshQueue, GlbMaterials, meshes/loaders
 │       ├── scene/      # Hand Tracking and Reverse Effects: Scene, SceneLayer, SceneFilter. Shaders come from the server; what they share is in assets/scenes
-│       ├── character/  # Finger Character: CharacterLayer, CharacterStage (what to draw), FingerTrail, CharacterSheet (GIF to texture), CharacterFilter
+│       ├── character/  # Finger Character: CharacterLayer, CharacterStage (what to draw), HandEffects (what happens when a hand closes and opens, drawn by lot by HandShow), FingerTrail, CharacterSheet (GIF to texture), CharacterFilter
 │       └── effect/     # EffectDirector, EffectDesign (lists every effect), EffectForm, EffectModel, EffectMath, PoseGlide. Each effect is a *Forms.kt file in the folder of its group:
 │           ├── camera/    # What bends or darkens the camera image: CameraMesh, CameraLook, CameraDimmer, CameraPieces
 │           ├── shared/    # What effects are built from: HeldForm, ChargedForm, Floaters, FingerSpin, LightBatch, Particles, Curve, ...

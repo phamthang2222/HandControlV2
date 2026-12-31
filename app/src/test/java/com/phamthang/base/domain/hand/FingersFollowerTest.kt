@@ -54,6 +54,7 @@ class FingersFollowerTest {
         assertEquals(Finger.entries, hand.tips.map { it.finger })
         assertEquals(Finger.entries, raised())
         assertEquals(0.202f, hand.size, 0.01f)
+        assertEquals("between the wrist and the middle finger", 0.8f - 0.65f * 0.2f, hand.palm.y, 1e-3f)
         val index = hand.tips[Finger.INDEX.ordinal].place
         assertEquals(0.5f + 0.06f / VIEW, index.x, 1e-3f)
         assertEquals(0.45f, index.y, 1e-3f)
