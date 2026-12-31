@@ -69,3 +69,6 @@
 -keep class com.phamthang.base.data.character.LibraryDto { *; }
 -keep class com.phamthang.base.data.character.CharacterDto { *; }
 -keep class com.phamthang.base.data.character.SetDto { *; }
+
+# MediaPipe logger: it reads the call stack, so R8 must not inline it
+-keep class com.google.common.flogger.** { *; }
