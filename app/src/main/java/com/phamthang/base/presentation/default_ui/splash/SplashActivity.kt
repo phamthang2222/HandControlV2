@@ -158,7 +158,7 @@ class SplashActivity : BaseBindingActivity<ActivitySplashBinding>() {
                 jsonIdAdsDefault = jsonIdAdsDefault
             )
             //Test TechManager
-            AsyncSplash.getInstance().setDebug(true) //Production set to false
+            AsyncSplash.getInstance().setDebug(false) //Production set to false
             AsyncSplash.getInstance().setAsyncSplashAds()
             AsyncSplash.getInstance().setListTurnOffRemoteKeys(addListTurnOffRemoteKeys())
             AsyncSplash.getInstance().setInitWelcomeBackAboveResumeAds(WelcomeBackActivity::class.java)

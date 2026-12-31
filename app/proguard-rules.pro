@@ -61,5 +61,11 @@
 -keep class com.google.android.filament.** { *; }
 
 # Read and written as JSON
--keep class com.phamthang.base.data.catalog.*Dto { *; }
--keep class com.phamthang.base.data.character.*Dto { *; }
+-keep class com.phamthang.base.data.catalog.CatalogDto { *; }
+-keep class com.phamthang.base.data.catalog.EffectDto { *; }
+-keep class com.phamthang.base.data.catalog.ConfigDto { *; }
+-keep class com.phamthang.base.data.catalog.FileDto { *; }
+-keep class com.phamthang.base.data.character.CharacterAnswerDto { *; }
+-keep class com.phamthang.base.data.character.LibraryDto { *; }
+-keep class com.phamthang.base.data.character.CharacterDto { *; }
+-keep class com.phamthang.base.data.character.SetDto { *; }
